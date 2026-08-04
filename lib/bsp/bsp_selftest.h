@@ -17,5 +17,11 @@
 /** 跑一遍全部自动检测项（PSRAM/Flash/I2C/SD/WiFi/电池），结果打印到串口+屏幕。 */
 void bsp_selftest(void);
 
-/** 交互式按键测试：屏幕提示按 BOOT/KEY/PWR，全部按到即通过。 */
-void bsp_selftest_buttons(void);
+/**
+ * 实时按键监视器 —— 在 loop() 里反复调用（内部自带节流，可直接每轮调）。
+ *
+ * 屏幕常驻显示 BOOT / KEY / PWR 三个键：按住时方块变亮绿、松开变暗，
+ * 右侧 "*" 表示这个键自开机以来被按到过。随时按随时有反馈，不限时间窗口。
+ * 状态变化时同步打印到串口。
+ */
+void bsp_button_monitor(void);

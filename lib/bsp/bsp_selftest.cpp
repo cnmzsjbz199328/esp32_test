@@ -185,45 +185,76 @@ void bsp_selftest(void)
     lcd.printf("P%d W%d F%d", s_pass, s_warn, s_fail);
 }
 
-void bsp_selftest_buttons(void)
+// ---------------------------------------------------------------------------
+// 实时按键监视器
+// ---------------------------------------------------------------------------
+struct btn_view_t {
+    uint8_t     pin;
+    const char* name;
+    bool        down;       // 当前是否按下
+    bool        seen;       // 自开机以来是否被按到过
+};
+
+static btn_view_t s_btns[] = {
+    { BSP_BTN_BOOT, "BOOT", false, false },
+    { BSP_BTN_KEY,  "KEY ", false, false },
+    { BSP_BTN_PWR,  "PWR ", false, false },
+};
+
+static const int BTN_ROW_Y = 30;     // 三行按键状态的起始 y
+static const int BTN_ROW_H = 22;
+
+static void draw_btn_row(const btn_view_t& b, int idx)
 {
-    struct { uint8_t pin; const char* name; } btns[] = {
-        { BSP_BTN_BOOT, "BOOT" },
-        { BSP_BTN_KEY,  "KEY"  },
-        { BSP_BTN_PWR,  "PWR"  },
-    };
+    const int y = BTN_ROW_Y + idx * BTN_ROW_H;
 
-    Serial.println("\n--- 按键测试：按提示依次按下 ---");
-    Serial.printf("空闲电平 BOOT=%d KEY=%d PWR=%d（应全为 1）\n",
-                  digitalRead(BSP_BTN_BOOT), digitalRead(BSP_BTN_KEY), digitalRead(BSP_BTN_PWR));
-    Serial.println("注意：若通过 DTR/RTS 复位板子，GPIO0 可能被复位电路拉低，此项需人工复位后再测。");
+    lcd.setTextSize(1);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    lcd.setCursor(4, y + 4);
+    lcd.print(b.name);
 
-    for (auto& b : btns) {
+    // 状态方块：按下=亮绿，松开=暗灰
+    lcd.fillRect(46, y, 46, 16, b.down ? TFT_GREEN : TFT_DARKGREY);
+
+    // 曾经按到过的标记
+    lcd.setTextColor(b.seen ? TFT_GREEN : TFT_DARKGREY, TFT_BLACK);
+    lcd.setCursor(100, y + 4);
+    lcd.print(b.seen ? "*" : " ");
+}
+
+void bsp_button_monitor(void)
+{
+    static bool     inited = false;
+    static uint32_t last   = 0;
+
+    if (!inited) {
+        inited = true;
         lcd.fillScreen(TFT_BLACK);
-        lcd.setTextColor(TFT_WHITE, TFT_BLACK);
-        lcd.setCursor(0, 40);
-        lcd.setTextSize(2);
-        lcd.printf("Press\n%s", b.name);
         lcd.setTextSize(1);
-        Serial.printf("请按 %s (GPIO%d)...\n", b.name, b.pin);
+        lcd.setTextColor(TFT_CYAN, TFT_BLACK);
+        lcd.setCursor(4, 6);
+        lcd.print("BUTTON MONITOR");
+        lcd.setTextColor(TFT_DARKGREY, TFT_BLACK);
+        lcd.setCursor(4, 16);
+        lcd.print("press any key");
+        for (int i = 0; i < 3; i++) draw_btn_row(s_btns[i], i);
 
-        uint32_t t0 = millis();
-        while (!bsp_button_pressed(b.pin)) {
-            if (millis() - t0 > 10000) {           // 10 秒超时，跳过
-                Serial.printf("  %s 超时未按下\n", b.name);
-                break;
-            }
-            delay(10);
-        }
-        if (bsp_button_pressed(b.pin)) {
-            Serial.printf("  %s OK\n", b.name);
-            while (bsp_button_pressed(b.pin)) delay(10);   // 等松手
-        }
-        delay(150);   // 消抖
+        Serial.println("\n--- 实时按键监视：随时按，按下会立刻打印 ---");
+        Serial.printf("空闲电平 BOOT=%d KEY=%d PWR=%d（未按下应全为 1）\n",
+                      digitalRead(BSP_BTN_BOOT), digitalRead(BSP_BTN_KEY), digitalRead(BSP_BTN_PWR));
     }
 
-    lcd.fillScreen(TFT_BLACK);
-    lcd.setCursor(0, 56);
-    lcd.setTextColor(TFT_GREEN, TFT_BLACK);
-    lcd.println(" Buttons done");
+    if (millis() - last < 20) return;    // 20ms 采样，兼作消抖
+    last = millis();
+
+    for (int i = 0; i < 3; i++) {
+        bool now = bsp_button_pressed(s_btns[i].pin);
+        if (now == s_btns[i].down) continue;         // 无变化则不重绘
+
+        s_btns[i].down = now;
+        if (now) s_btns[i].seen = true;
+        draw_btn_row(s_btns[i], i);
+        Serial.printf("%s (GPIO%-2d) %s\n", s_btns[i].name, s_btns[i].pin,
+                      now ? "按下" : "松开");
+    }
 }

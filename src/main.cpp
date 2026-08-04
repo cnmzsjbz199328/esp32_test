@@ -30,20 +30,23 @@ void setup()
 
     // 2. 自动检测项
     bsp_selftest();
-    delay(4000);
-
-    // 3. 按键
-    bsp_selftest_buttons();
-    delay(1000);
+    delay(6000);       // 留时间看清屏幕上的自检结果
 }
 
 void loop()
 {
-    lcd.setTextSize(1);
-    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
-    lcd.setCursor(0, 100);
-    lcd.printf("up   %6lus\n", millis() / 1000);
-    lcd.printf("heap %6u\n", (unsigned)ESP.getFreeHeap());
-    lcd.printf("psram%6u\n", (unsigned)ESP.getFreePsram());
-    delay(500);
+    // 3. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
+    bsp_button_monitor();
+
+    // 底部状态行
+    static uint32_t last = 0;
+    if (millis() - last > 500) {
+        last = millis();
+        lcd.setTextSize(1);
+        lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+        lcd.setCursor(4, 104);
+        lcd.printf("up %lus  ", millis() / 1000);
+        lcd.setCursor(4, 114);
+        lcd.printf("psram %uk ", (unsigned)(ESP.getFreePsram() / 1024));
+    }
 }
