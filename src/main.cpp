@@ -67,15 +67,42 @@ void loop()
     }
     key_prev = key_now;
 
-    // 底部状态行
+    // 7. 长按 PWR 2 秒关机 —— 同时验证电源锁存 GPIO2 的关断方向
+    static uint32_t pwr_down_at = 0;
+    if (bsp_button_pressed(BSP_BTN_PWR)) {
+        if (pwr_down_at == 0) pwr_down_at = millis();
+        else if (millis() - pwr_down_at > 2000) {
+            lcd.fillScreen(TFT_BLACK);
+            lcd.setTextColor(TFT_RED, TFT_BLACK);
+            lcd.setCursor(20, 56);
+            lcd.setTextSize(2);
+            lcd.print("BYE");
+            bsp_led_clear();
+            delay(400);
+            bsp_power_off();      // 拉低锁存：电池供电时会真正断电
+            delay(2000);          // 插着 USB 不会断，这里等一下再恢复显示
+            pwr_down_at = 0;
+            lcd.setTextSize(1);
+            lcd.fillScreen(TFT_BLACK);
+            lcd.setCursor(2, 56);
+            lcd.print("USB powered:\nlatch off has\nno effect");
+            delay(1500);
+        }
+    } else {
+        pwr_down_at = 0;
+    }
+
+    // 底部状态行：电池实时状态（拔掉 USB 后靠它确认还在电池上跑）
     static uint32_t last = 0;
     if (millis() - last > 500) {
         last = millis();
         lcd.setTextSize(1);
         lcd.setTextColor(TFT_WHITE, TFT_BLACK);
-        lcd.setCursor(4, 104);
-        lcd.printf("up %lus  ", millis() / 1000);
-        lcd.setCursor(4, 114);
-        lcd.printf("psram %uk ", (unsigned)(ESP.getFreePsram() / 1024));
+        lcd.setCursor(2, 116);
+        lcd.printf("%lus %umV %d%% c%d ",
+                   millis() / 1000,
+                   (unsigned)bsp_battery_mv(),
+                   bsp_battery_level(),
+                   digitalRead(BSP_CHARGE_STAT) == LOW ? 1 : 0);
     }
 }

@@ -152,10 +152,18 @@ static void test_buttons_idle(void)
 
 static void test_power(void)
 {
-    const uint32_t mv = bsp_battery_mv();
+    const uint32_t mv  = bsp_battery_mv();
+    const int      lvl = bsp_battery_level();
+    const int      raw = digitalRead(BSP_CHARGE_STAT);   // 原始电平，不经"满电即 false"的过滤
+
     char buf[96];
-    snprintf(buf, sizeof(buf), "%u mV  %d%%  charging=%d",
-             (unsigned)mv, bsp_battery_level(), bsp_is_charging());
+    snprintf(buf, sizeof(buf), "%u mV  %d%%  charging=%d (GPIO%d raw=%d)",
+             (unsigned)mv, lvl, bsp_is_charging(), BSP_CHARGE_STAT, raw);
+
+    // 满电时 bsp_is_charging() 恒为 false（官方逻辑），此时该项无法验证充电检测，
+    // 必须看 raw 电平才知道 GPIO3 到底有没有在工作
+    Serial.printf("       充电检测：raw=%d（0=充电中）%s\n", raw,
+                  lvl == 100 ? "  ← 电池已满，此项无法证伪，需放电后复测" : "");
 
     // 分压系数已由官方 BSP 确认(×3.0)，但未接电池时读数无意义 —— 用范围粗判
     if (mv >= 3000 && mv <= 4400) {
@@ -265,7 +273,7 @@ void bsp_mic_meter(void)
     if (peak > peak_hold) peak_hold = peak;
     else                  peak_hold = (uint16_t)(peak_hold * 0.9f);   // 缓慢回落
 
-    const int y = 88;
+    const int y = 100;          // 避开上方三行按键状态（30/52/74，每行高 16）
     const int w = lcd.width();
     const int bar  = (int)((uint32_t)peak      * w / 32768);
     const int hold = (int)((uint32_t)peak_hold * w / 32768);
