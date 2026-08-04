@@ -48,9 +48,9 @@
 // 电源 / 电池
 // ============================================================================
 #define BSP_PWR_LATCH       2    // [OK] OUTPUT，必须尽早拉高，否则电池供电会断电
-#define BSP_BAT_ADC         1    // [DOC] ADC1_CH0，读电池电压
-#define BSP_BAT_ADC_RATIO   3.0f // [DOC] 分压补偿系数，需实测标定
-#define BSP_CHARGE_STAT     3    // [DOC] INPUT_PULLUP，低电平 = 正在充电
+#define BSP_BAT_ADC         1    // [OK] ADC1_CH0，官方 bsp_power_manager.c 确认
+#define BSP_BAT_ADC_RATIO   3.0f // [OK] 官方源码即为 ×3.0，非估算值
+#define BSP_CHARGE_STAT     3    // [OK] INPUT_PULLUP，低电平 = 正在充电
 
 // ============================================================================
 // I2C — ES8311 / ES7210 等编解码器的控制通道
@@ -68,8 +68,13 @@
 #define BSP_I2S_BCLK        9    // [OK]
 #define BSP_I2S_LRCK        10   // [OK] 官方名 I2S_LRC
 #define BSP_I2S_DOUT        12   // [OK] ESP32 → 编解码器（放音）
+#define BSP_I2S_DIN         11   // [REF] 编解码器 → ESP32（录音），官方 ESP-IDF bsp_codec.c
 #define BSP_PA_CTRL         7    // [OK] 功放使能，高电平开
-// ⚠️ 官方示例只做放音，未给出 I2S_DIN（录音数据线）。做麦克风前需查原理图。
+
+// 放音：I2S0 标准模式（STD），立体声 16bit
+// 录音：I2S1 **TDM 模式**，4 个 slot（ES7210 四麦），16bit —— 与放音端口/模式都不同
+#define BSP_I2S_RATE        16000   // 官方放音/录音均用 16kHz
+#define BSP_I2S_MCLK_MULT   256     // MCLK = 256 × fs
 
 // ============================================================================
 // Micro SD — 注意是 SD_MMC 4-bit (SDIO)，不是 SPI！

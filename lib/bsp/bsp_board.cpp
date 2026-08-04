@@ -1,4 +1,5 @@
 #include "bsp_board.h"
+#include <math.h>
 
 // 背光 PWM
 static const uint8_t  BL_LEDC_CH   = 0;
@@ -50,6 +51,9 @@ bool bsp_button_pressed(uint8_t pin)
 
 uint32_t bsp_battery_mv(void)
 {
+    // 官方用 ADC_ATTEN_DB_12（Arduino 里即 11db，同一档），量程约 0~3.1V
+    analogSetPinAttenuation(BSP_BAT_ADC, ADC_11db);
+
     uint32_t sum = 0;
     for (int i = 0; i < 16; i++) {
         sum += analogReadMilliVolts(BSP_BAT_ADC);
@@ -57,7 +61,30 @@ uint32_t bsp_battery_mv(void)
     return (uint32_t)((sum / 16.0f) * BSP_BAT_ADC_RATIO);
 }
 
+int bsp_battery_level(void)
+{
+    static float last_v     = 0.0f;
+    static int   last_level = 0;
+
+    const float v = bsp_battery_mv() / 1000.0f;
+
+    // 0.1V 迟滞：电压没明显变化就不重算档位，避免边界抖动
+    if (fabsf(v - last_v) < 0.1f) return last_level;
+    last_v = v;
+
+    if      (v < 3.52f) last_level = 1;
+    else if (v < 3.64f) last_level = 20;
+    else if (v < 3.76f) last_level = 40;
+    else if (v < 3.88f) last_level = 60;
+    else if (v < 4.00f) last_level = 80;
+    else                last_level = 100;
+
+    return last_level;
+}
+
 bool bsp_is_charging(void)
 {
+    // 与官方逻辑一致：满电时不报"充电中"
+    if (bsp_battery_level() == 100) return false;
     return digitalRead(BSP_CHARGE_STAT) == LOW;
 }

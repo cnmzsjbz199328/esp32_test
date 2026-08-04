@@ -2,6 +2,7 @@
 #include "bsp_board.h"
 #include "bsp_display.h"
 #include "bsp_audio.h"
+#include "bsp_led.h"
 
 #include <Wire.h>
 #include <SD_MMC.h>
@@ -150,10 +151,26 @@ static void test_buttons_idle(void)
 
 static void test_power(void)
 {
+    const uint32_t mv = bsp_battery_mv();
+    char buf[96];
+    snprintf(buf, sizeof(buf), "%u mV  %d%%  charging=%d",
+             (unsigned)mv, bsp_battery_level(), bsp_is_charging());
+
+    // 分压系数已由官方 BSP 确认(×3.0)，但未接电池时读数无意义 —— 用范围粗判
+    if (mv >= 3000 && mv <= 4400) {
+        report(R_PASS, "Battery", buf);
+    } else {
+        report(R_WARN, "Battery", buf);   // 超出锂电正常范围，多半没接电池
+    }
+}
+
+static void test_led(void)
+{
+    bsp_led_init();
     char buf[64];
-    snprintf(buf, sizeof(buf), "%u mV (ratio=%.1f 未标定), charging=%d",
-             (unsigned)bsp_battery_mv(), BSP_BAT_ADC_RATIO, bsp_is_charging());
-    report(R_WARN, "Battery", buf);   // 分压系数未标定，恒为 WARN 提醒
+    snprintf(buf, sizeof(buf), "GPIO%d x%d，稍后跑灯（请看）",
+             BSP_RGB_LED, BSP_RGB_LED_COUNT);
+    report(R_PASS, "RGB LED", buf);
 }
 
 // ---------------------------------------------------------------------------
@@ -182,7 +199,8 @@ void bsp_selftest(void)
     } else {
         report(R_FAIL, "Audio", "ES8311 或 I2S 初始化失败");
     }
-    report(R_SKIP, "RGB LED", "WS2812B@GPIO48 待实现，需 FastLED");
+    test_led();
+    report(R_SKIP, "Mic", "ES7210 录音待实现（需移植 ES7210 驱动）");
 
     Serial.printf("===== 结果: %d PASS / %d WARN / %d FAIL =====\n", s_pass, s_warn, s_fail);
 

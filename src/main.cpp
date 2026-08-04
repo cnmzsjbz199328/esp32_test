@@ -14,6 +14,7 @@
 #include "bsp_board.h"
 #include "bsp_display.h"
 #include "bsp_audio.h"
+#include "bsp_led.h"
 #include "bsp_selftest.h"
 
 void setup()
@@ -37,13 +38,23 @@ void setup()
         bsp_audio_beep_startup();
     }
 
+    // 4. 跑灯：逐颗点亮可数出实际灯珠数，再跑三原色确认颜色顺序
+    bsp_led_selftest_sweep();
+
     delay(5000);       // 留时间看清屏幕上的自检结果
 }
 
 void loop()
 {
-    // 4. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
+    // 5. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
     bsp_button_monitor();
+
+    // 慢速彩虹跑马灯，兼作"程序还活着"的指示
+    static uint32_t led_last = 0;
+    if (millis() - led_last > 60) {
+        led_last = millis();
+        bsp_led_rainbow_step();
+    }
 
     // KEY 键重放提示音，方便反复听
     static bool key_prev = false;
