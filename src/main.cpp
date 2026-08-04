@@ -13,6 +13,7 @@
 #include <Arduino.h>
 #include "bsp_board.h"
 #include "bsp_display.h"
+#include "bsp_audio.h"
 #include "bsp_selftest.h"
 
 void setup()
@@ -28,15 +29,29 @@ void setup()
     bsp_display_calibration_pattern();
     delay(3000);
 
-    // 2. 自动检测项
+    // 2. 自动检测项（内含 ES8311 初始化）
     bsp_selftest();
-    delay(6000);       // 留时间看清屏幕上的自检结果
+
+    // 3. 提示音：确认扬声器通路真的响
+    if (bsp_audio_ready()) {
+        bsp_audio_beep_startup();
+    }
+
+    delay(5000);       // 留时间看清屏幕上的自检结果
 }
 
 void loop()
 {
-    // 3. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
+    // 4. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
     bsp_button_monitor();
+
+    // KEY 键重放提示音，方便反复听
+    static bool key_prev = false;
+    bool key_now = bsp_button_pressed(BSP_BTN_KEY);
+    if (key_now && !key_prev && bsp_audio_ready()) {
+        bsp_audio_tone(1000, 250);
+    }
+    key_prev = key_now;
 
     // 底部状态行
     static uint32_t last = 0;

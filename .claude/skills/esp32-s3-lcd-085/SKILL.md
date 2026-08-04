@@ -41,6 +41,7 @@ description: Waveshare ESP32-S3-LCD-0.85 开发板的板级约定。当任务涉
 | 串口完全没输出 | 本板无独立 UART 桥，必须 `-DARDUINO_USB_CDC_ON_BOOT=1` |
 | 判断 PSRAM 用 `>= 8*1024*1024` 失败 | 实际可用 8386231 字节，阈值要放宽到 7MB |
 | SD 卡怎么都初始化不了 | 它是 **SD_MMC 4-bit (SDIO)**，不是 SPI。文档写错了 |
+| 按 KEY 触发的是 PWR 的功能（或反之）| 文档把两者写反了。实测 **KEY=GPIO4、PWR=GPIO5** |
 
 官方文档给的 `offset (2,1)` 不是笔误，它是给官方 `Arduino_GC9107` 驱动的——
 那个驱动 rotation=0 时下发 `MADCTL=MY|MX|BGR (0xC8)`，偏移从 GRAM 另一端反着数。

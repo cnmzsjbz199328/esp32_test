@@ -1,6 +1,7 @@
 #include "bsp_selftest.h"
 #include "bsp_board.h"
 #include "bsp_display.h"
+#include "bsp_audio.h"
 
 #include <Wire.h>
 #include <SD_MMC.h>
@@ -175,7 +176,12 @@ void bsp_selftest(void)
     test_wifi();
     test_buttons_idle();
     test_power();
-    report(R_SKIP, "Audio", "ES8311 放音 / 麦克风录音待实现（阶段二）");
+    // 音频：初始化成功与否可自动判定；真正有没有声音只能靠耳朵
+    if (bsp_audio_init()) {
+        report(R_PASS, "Audio", "ES8311+I2S 初始化成功，即将播放提示音（请听）");
+    } else {
+        report(R_FAIL, "Audio", "ES8311 或 I2S 初始化失败");
+    }
     report(R_SKIP, "RGB LED", "WS2812B@GPIO48 待实现，需 FastLED");
 
     Serial.printf("===== 结果: %d PASS / %d WARN / %d FAIL =====\n", s_pass, s_warn, s_fail);
