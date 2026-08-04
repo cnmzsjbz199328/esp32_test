@@ -64,11 +64,11 @@
 // ============================================================================
 // I2S — ES8311 音频编解码 + NS4150 功放
 // ============================================================================
-#define BSP_I2S_MCLK        8    // [REF] 官方 01_i2s_audio
-#define BSP_I2S_BCLK        9    // [REF]
-#define BSP_I2S_LRCK        10   // [REF] 官方名 I2S_LRC
-#define BSP_I2S_DOUT        12   // [REF] ESP32 → 编解码器（放音）
-#define BSP_PA_CTRL         7    // [REF] 功放使能，高电平开
+#define BSP_I2S_MCLK        8    // [OK] 放音实机出声，整条链路验证通过
+#define BSP_I2S_BCLK        9    // [OK]
+#define BSP_I2S_LRCK        10   // [OK] 官方名 I2S_LRC
+#define BSP_I2S_DOUT        12   // [OK] ESP32 → 编解码器（放音）
+#define BSP_PA_CTRL         7    // [OK] 功放使能，高电平开
 // ⚠️ 官方示例只做放音，未给出 I2S_DIN（录音数据线）。做麦克风前需查原理图。
 
 // ============================================================================
