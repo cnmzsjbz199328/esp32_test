@@ -68,7 +68,7 @@
 #define BSP_I2S_BCLK        9    // [OK]
 #define BSP_I2S_LRCK        10   // [OK] 官方名 I2S_LRC
 #define BSP_I2S_DOUT        12   // [OK] ESP32 → 编解码器（放音）
-#define BSP_I2S_DIN         11   // [REF] 编解码器 → ESP32（录音），官方 ESP-IDF bsp_codec.c
+#define BSP_I2S_DIN         11   // [OK] 编解码器 → ESP32（录音），电平表实测有响应
 #define BSP_PA_CTRL         7    // [OK] 功放使能，高电平开
 
 // 放音：I2S0 标准模式（STD），立体声 16bit
@@ -89,5 +89,5 @@
 // ============================================================================
 // WS2812B RGB 灯
 // ============================================================================
-#define BSP_RGB_LED         48   // [REF] 官方 03_ws2812b_example: DATA_PIN
-#define BSP_RGB_LED_COUNT   8    // [REF] 官方示例值，本板实际数量待确认
+#define BSP_RGB_LED         48   // [OK] 跑灯实测正常
+#define BSP_RGB_LED_COUNT   8    // [OK] 逐颗点亮实测确认为 8 颗
