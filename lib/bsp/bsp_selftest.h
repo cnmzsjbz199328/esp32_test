@@ -25,3 +25,10 @@ void bsp_selftest(void);
  * 状态变化时同步打印到串口。
  */
 void bsp_button_monitor(void);
+
+/**
+ * 麦克风电平条 —— 在 loop() 里反复调用（自带节流）。
+ * 屏幕底部画一条电平柱：安静时几乎不动，对着麦克风说话应明显冲高。
+ * 这是验证 ES7210 录音通路的唯一可靠办法（初始化成功不代表真收到声音）。
+ */
+void bsp_mic_meter(void);

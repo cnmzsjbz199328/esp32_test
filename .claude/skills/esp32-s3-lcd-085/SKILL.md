@@ -65,9 +65,34 @@ pio device monitor -p COM7 -b 115200       # 串口
 
 无 RST 键，进 bootloader：按住 BOOT → 拔 USB → 插 USB → 松开 BOOT。
 
-## 当前未解决的阻塞点
+## 缺引脚时去哪找（重要）
 
-- **I2S_DIN（录音数据线）引脚未知** —— 官方 Arduino 示例只演示放音。
-  要做麦克风必须先查官方仓库 `hardware/` 里的原理图。ES7210 本身已确认在线(0x40)。
-- **电池 ADC 分压系数是假设值 3.0** —— 需万用表实测电池电压反算，否则电量显示不可信。
-- **WS2812B 数量存疑** —— 官方示例写 `NUM_LEDS 8`，可能来自别的板型。
+**不要只看 Arduino 示例**，它是不完整的。官方仓库里这个路径才是全的：
+
+```
+example/ESP-IDF-5.5.1/01_factory/ESP32-S3-LCD-0.85/components/esp_bsp/
+    bsp_codec.c          → I2S 全部引脚（含 DIN=11）、采样率、TDM 配置
+    bsp_power_manager.c  → 电池 ADC/充电/使能引脚、分压系数、电量分档曲线
+    bsp_led.h / bsp_sdcard.h / bsp_i2c.h
+```
+
+原理图（备用）：仓库 `hardware/schematics/ESP32-S3-LCD-0.85-Schematics.pdf`。
+
+第三方驱动来源：ES8311 与 ES7210 的寄存器序列都出自 Espressif 的
+`esp_codec_dev`（esp-adf 仓库 `components/esp_codec_dev/device/`，Apache-2.0）。
+
+## 音频的硬约束
+
+**ES7210（录音）和 ES8311（放音）共用 MCLK/BCLK/LRCK（GPIO 8/9/10）。**
+所以两者必须跑在**同一个 I2S 端口的全双工模式**（`I2S_MODE_TX | I2S_MODE_RX`），
+不能各占一个 I2S 端口——否则两个外设争抢同一组时钟引脚。
+I2S 的安装统一由 `bsp_audio_init()` 负责，`bsp_mic_init()` 必须在它之后调用。
+
+当前录音只启用 MIC1+MIC2（标准 I2S 立体声）。ES7210 选到 3 路及以上会自动
+切 TDM 模式，届时 I2S 侧也要改成 TDM 时隙配置，两边必须一致。
+
+## 剩余待办
+
+- **SD 卡**未插卡验证过（引脚已配好，插卡跑自检即可）
+- **充电检测 GPIO3** 需接电池且处于充电状态才能验证
+- **BLE** 未单独测（与 WiFi 共用射频，WiFi 已通过）

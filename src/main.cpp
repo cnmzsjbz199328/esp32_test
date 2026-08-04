@@ -49,6 +49,9 @@ void loop()
     // 5. 实时按键监视：常驻，随时按随时有反馈（不再是开机后限时几秒）
     bsp_button_monitor();
 
+    // 6. 麦克风电平条：对着麦克风说话应明显冲高
+    bsp_mic_meter();
+
     // 慢速彩虹跑马灯，兼作"程序还活着"的指示
     static uint32_t led_last = 0;
     if (millis() - led_last > 60) {

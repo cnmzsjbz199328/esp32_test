@@ -51,7 +51,9 @@ static bool codec_init(uint32_t sample_rate, int volume)
 static bool i2s_init(uint32_t sample_rate)
 {
     i2s_config_t cfg = {};
-    cfg.mode                 = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX);
+    // 全双工：ES8311(放音) 与 ES7210(录音) 共用 MCLK/BCLK/LRCK，
+    // 必须在同一个 I2S 端口上同时开 TX 和 RX，不能各占一个端口（时钟脚会打架）
+    cfg.mode                 = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX | I2S_MODE_RX);
     cfg.sample_rate          = sample_rate;
     cfg.bits_per_sample      = I2S_BITS_PER_SAMPLE_16BIT;
     cfg.channel_format       = I2S_CHANNEL_FMT_RIGHT_LEFT;   // 双声道，单声道数据复制两份
@@ -74,7 +76,7 @@ static bool i2s_init(uint32_t sample_rate)
     pins.bck_io_num   = BSP_I2S_BCLK;
     pins.ws_io_num    = BSP_I2S_LRCK;
     pins.data_out_num = BSP_I2S_DOUT;
-    pins.data_in_num  = I2S_PIN_NO_CHANGE;   // 录音线未知，暂不接
+    pins.data_in_num  = BSP_I2S_DIN;         // ES7210 录音数据线
 
     if (i2s_set_pin(I2S_PORT, &pins) != ESP_OK) {
         Serial.println("[audio] i2s_set_pin 失败");

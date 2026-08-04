@@ -3,6 +3,7 @@
 #include "bsp_display.h"
 #include "bsp_audio.h"
 #include "bsp_led.h"
+#include "bsp_mic.h"
 
 #include <Wire.h>
 #include <SD_MMC.h>
@@ -200,7 +201,12 @@ void bsp_selftest(void)
         report(R_FAIL, "Audio", "ES8311 或 I2S 初始化失败");
     }
     test_led();
-    report(R_SKIP, "Mic", "ES7210 录音待实现（需移植 ES7210 驱动）");
+
+    if (bsp_mic_init()) {
+        report(R_PASS, "Mic", "ES7210 初始化成功，进电平表后对着说话验证");
+    } else {
+        report(R_FAIL, "Mic", "ES7210 初始化失败");
+    }
 
     Serial.printf("===== 结果: %d PASS / %d WARN / %d FAIL =====\n", s_pass, s_warn, s_fail);
 
@@ -244,6 +250,34 @@ static void draw_btn_row(const btn_view_t& b, int idx)
     lcd.setTextColor(b.seen ? TFT_GREEN : TFT_DARKGREY, TFT_BLACK);
     lcd.setCursor(100, y + 4);
     lcd.print(b.seen ? "*" : " ");
+}
+
+void bsp_mic_meter(void)
+{
+    static uint32_t last = 0;
+    static uint16_t peak_hold = 0;
+
+    if (!bsp_mic_ready()) return;
+    if (millis() - last < 50) return;
+    last = millis();
+
+    const uint16_t peak = bsp_mic_peak_level();
+    if (peak > peak_hold) peak_hold = peak;
+    else                  peak_hold = (uint16_t)(peak_hold * 0.9f);   // 缓慢回落
+
+    const int y = 88;
+    const int w = lcd.width();
+    const int bar  = (int)((uint32_t)peak      * w / 32768);
+    const int hold = (int)((uint32_t)peak_hold * w / 32768);
+
+    lcd.fillRect(0, y, w, 10, TFT_BLACK);
+    lcd.fillRect(0, y, bar, 10, peak > 8000 ? TFT_RED : TFT_GREEN);
+    if (hold > 1) lcd.drawFastVLine(hold - 1, y, 10, TFT_YELLOW);   // 峰值保持线
+
+    lcd.setTextSize(1);
+    lcd.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    lcd.setCursor(4, y - 10);
+    lcd.printf("MIC %5u ", peak);
 }
 
 void bsp_button_monitor(void)
