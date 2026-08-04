@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "name": "ESP32-S3 (PlatformIO)",
+            "includePath": [
+                "${workspaceFolder}/src",
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/lib/**",
+                "${workspaceFolder}/.pio/libdeps/esp32-s3-devkitc-1/**",
+                "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/cores/esp32",
+                "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/variants/esp32s3",
+                "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/libraries/**",
+                "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32s3/include/**",
+                "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/xtensa-esp32s3-elf/include",
+                "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/lib/gcc/xtensa-esp32s3-elf/8.4.0/include",
+                "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/lib/gcc/xtensa-esp32s3-elf/8.4.0/include-fixed"
+            ],
+            "defines": [
+                "ARDUINO=10816",
+                "ARDUINO_ESP32S3_DEV",
+                "ARDUINO_ARCH_ESP32",
+                "ESP32",
+                "ESP_PLATFORM",
+                "LGFX_USE_V1",
+                "F_CPU=240000000L",
+                "ARDUINO_BOARD=\"ESP32S3_DEV\"",
+                "ARDUINO_VARIANT=\"esp32s3\""
+            ],
+            "compilerPath": "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/bin/xtensa-esp32s3-elf-gcc.exe",
+            "cStandard": "gnu17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "gcc-x64",
+            "browse": {
+                "path": [
+                    "${workspaceFolder}",
+                    "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/cores/esp32",
+                    "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32s3/include"
+                ],
+                "limitSymbolsToIncludedHeaders": false
+            }
+        }
+    ],
+    "version": 4
+}
