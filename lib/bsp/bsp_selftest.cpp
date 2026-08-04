@@ -1,0 +1,229 @@
+#include "bsp_selftest.h"
+#include "bsp_board.h"
+#include "bsp_display.h"
+
+#include <Wire.h>
+#include <SD_MMC.h>
+#include <WiFi.h>
+
+// ---------------------------------------------------------------------------
+// 结果输出：同一行同时写串口和屏幕
+// ---------------------------------------------------------------------------
+enum res_t { R_PASS, R_FAIL, R_WARN, R_SKIP };
+
+static int s_line = 0;
+static int s_pass = 0, s_fail = 0, s_warn = 0;
+
+static void report(res_t r, const char* name, const char* detail)
+{
+    const char* tag;
+    uint16_t color;
+    switch (r) {
+        case R_PASS: tag = "PASS"; color = TFT_GREEN;    s_pass++; break;
+        case R_FAIL: tag = "FAIL"; color = TFT_RED;      s_fail++; break;
+        case R_WARN: tag = "WARN"; color = TFT_YELLOW;   s_warn++; break;
+        default:     tag = "SKIP"; color = TFT_DARKGREY;           break;
+    }
+
+    Serial.printf("[%s] %-10s %s\n", tag, name, detail);
+
+    // 屏幕：128x128 / 6x8 字体 = 21 列 x 16 行
+    if (s_line < 15) {
+        lcd.setTextColor(color, TFT_BLACK);
+        lcd.setCursor(0, s_line * 8);
+        lcd.printf("%-4s%-9s", tag, name);
+        s_line++;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 各检测项
+// ---------------------------------------------------------------------------
+static void test_psram(void)
+{
+    size_t sz = ESP.getPsramSize();
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%u bytes (%.1f MB)", (unsigned)sz, sz / 1048576.0);
+    // 注意：8MB 模组实际可用约 8386231 字节（少量被保留），不要拿 8*1024*1024 卡
+    if (sz >= 7u * 1024 * 1024) {
+        report(R_PASS, "PSRAM", buf);
+    } else if (sz > 0) {
+        report(R_WARN, "PSRAM", buf);   // 认出来了但明显偏小，多半 memory_type 配错
+    } else {
+        report(R_FAIL, "PSRAM", "0 — 检查 board_build.arduino.memory_type=qio_opi");
+    }
+}
+
+static void test_flash(void)
+{
+    uint32_t sz = ESP.getFlashChipSize();
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%u bytes (%.1f MB)", (unsigned)sz, sz / 1048576.0);
+    report(sz >= 8u * 1024 * 1024 ? R_PASS : R_WARN, "Flash", buf);
+}
+
+static void test_i2c(void)
+{
+    Wire.begin(BSP_I2C_SDA, BSP_I2C_SCL, BSP_I2C_FREQ);
+
+    int found = 0;
+    bool es8311 = false, es7210 = false;
+    char list[96] = {0};
+    size_t used = 0;
+
+    for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+        Wire.beginTransmission(addr);
+        if (Wire.endTransmission() != 0) continue;
+
+        found++;
+        const char* who = "?";
+        if (addr == 0x18 || addr == 0x19)              { es8311 = true; who = "ES8311"; }
+        else if (addr >= 0x40 && addr <= 0x43)         { es7210 = true; who = "ES7210"; }
+        Serial.printf("       0x%02X  %s\n", addr, who);
+
+        if (used < sizeof(list) - 8) {
+            used += snprintf(list + used, sizeof(list) - used, "%02X ", addr);
+        }
+    }
+
+    if (found == 0) {
+        report(R_FAIL, "I2C", "总线上没有任何设备 — 检查 SDA=42 / SCL=41");
+    } else if (es8311) {
+        report(R_PASS, "I2C", list);    // 至少放音编解码器在线
+    } else {
+        report(R_WARN, "I2C", list);
+    }
+    Serial.printf("       ES8311(放音)=%s  ES7210(麦克风)=%s\n",
+                  es8311 ? "found" : "MISSING", es7210 ? "found" : "MISSING");
+}
+
+static void test_sdcard(void)
+{
+    if (!SD_MMC.setPins(BSP_SD_CLK, BSP_SD_CMD, BSP_SD_D0, BSP_SD_D1, BSP_SD_D2, BSP_SD_D3)) {
+        report(R_FAIL, "SD", "setPins 失败 — 引脚不合法");
+        return;
+    }
+    if (!SD_MMC.begin()) {
+        report(R_WARN, "SD", "挂载失败（未插卡？）");
+        return;
+    }
+    uint8_t type = SD_MMC.cardType();
+    if (type == CARD_NONE) {
+        report(R_WARN, "SD", "未检测到卡");
+    } else {
+        char buf[64];
+        snprintf(buf, sizeof(buf), "type=%u size=%lluMB", type, SD_MMC.cardSize() / 1048576ULL);
+        report(R_PASS, "SD", buf);
+    }
+    SD_MMC.end();
+}
+
+static void test_wifi(void)
+{
+    WiFi.mode(WIFI_STA);
+    WiFi.disconnect();
+    int n = WiFi.scanNetworks();
+    char buf[64];
+    if (n > 0) {
+        snprintf(buf, sizeof(buf), "扫到 %d 个 AP，最强 %d dBm", n, WiFi.RSSI(0));
+        report(R_PASS, "WiFi", buf);
+    } else {
+        report(R_WARN, "WiFi", "扫不到 AP — 天线未接？");
+    }
+    WiFi.scanDelete();
+    WiFi.mode(WIFI_OFF);
+}
+
+// 无需人工干预：读三个按键的空闲电平。上拉生效时应全为 1；
+// 若某个恒为 0，说明引脚号错了或该脚被别的功能占用。
+static void test_buttons_idle(void)
+{
+    int b = digitalRead(BSP_BTN_BOOT);
+    int k = digitalRead(BSP_BTN_KEY);
+    int p = digitalRead(BSP_BTN_PWR);
+
+    char buf[64];
+    snprintf(buf, sizeof(buf), "idle BOOT=%d KEY=%d PWR=%d (未按下应全为 1)", b, k, p);
+    report((b && k && p) ? R_PASS : R_WARN, "Buttons", buf);
+}
+
+static void test_power(void)
+{
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%u mV (ratio=%.1f 未标定), charging=%d",
+             (unsigned)bsp_battery_mv(), BSP_BAT_ADC_RATIO, bsp_is_charging());
+    report(R_WARN, "Battery", buf);   // 分压系数未标定，恒为 WARN 提醒
+}
+
+// ---------------------------------------------------------------------------
+void bsp_selftest(void)
+{
+    s_line = 0;
+    s_pass = s_fail = s_warn = 0;
+
+    lcd.fillScreen(TFT_BLACK);
+    lcd.setTextSize(1);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+
+    Serial.println("\n===== BSP SELFTEST: Waveshare ESP32-S3-LCD-0.85 =====");
+
+    report(R_PASS, "LCD", "GC9107 已初始化（几何见标定图）");
+    test_psram();
+    test_flash();
+    test_i2c();
+    test_sdcard();
+    test_wifi();
+    test_buttons_idle();
+    test_power();
+    report(R_SKIP, "Audio", "ES8311 放音 / 麦克风录音待实现（阶段二）");
+    report(R_SKIP, "RGB LED", "WS2812B@GPIO48 待实现，需 FastLED");
+
+    Serial.printf("===== 结果: %d PASS / %d WARN / %d FAIL =====\n", s_pass, s_warn, s_fail);
+
+    lcd.setCursor(0, 15 * 8);
+    lcd.setTextColor(s_fail ? TFT_RED : TFT_GREEN, TFT_BLACK);
+    lcd.printf("P%d W%d F%d", s_pass, s_warn, s_fail);
+}
+
+void bsp_selftest_buttons(void)
+{
+    struct { uint8_t pin; const char* name; } btns[] = {
+        { BSP_BTN_BOOT, "BOOT" },
+        { BSP_BTN_KEY,  "KEY"  },
+        { BSP_BTN_PWR,  "PWR"  },
+    };
+
+    Serial.println("\n--- 按键测试：按提示依次按下 ---");
+    Serial.printf("空闲电平 BOOT=%d KEY=%d PWR=%d（应全为 1）\n",
+                  digitalRead(BSP_BTN_BOOT), digitalRead(BSP_BTN_KEY), digitalRead(BSP_BTN_PWR));
+    Serial.println("注意：若通过 DTR/RTS 复位板子，GPIO0 可能被复位电路拉低，此项需人工复位后再测。");
+
+    for (auto& b : btns) {
+        lcd.fillScreen(TFT_BLACK);
+        lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+        lcd.setCursor(0, 40);
+        lcd.setTextSize(2);
+        lcd.printf("Press\n%s", b.name);
+        lcd.setTextSize(1);
+        Serial.printf("请按 %s (GPIO%d)...\n", b.name, b.pin);
+
+        uint32_t t0 = millis();
+        while (!bsp_button_pressed(b.pin)) {
+            if (millis() - t0 > 10000) {           // 10 秒超时，跳过
+                Serial.printf("  %s 超时未按下\n", b.name);
+                break;
+            }
+            delay(10);
+        }
+        if (bsp_button_pressed(b.pin)) {
+            Serial.printf("  %s OK\n", b.name);
+            while (bsp_button_pressed(b.pin)) delay(10);   // 等松手
+        }
+        delay(150);   // 消抖
+    }
+
+    lcd.fillScreen(TFT_BLACK);
+    lcd.setCursor(0, 56);
+    lcd.setTextColor(TFT_GREEN, TFT_BLACK);
+    lcd.println(" Buttons done");
+}

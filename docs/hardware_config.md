@@ -5,6 +5,10 @@
 github仓库：https://github.com/waveshareteam/ESP32-S3-LCD-0.85
 > SKU：33878（中文版）/ 33877（英文版）
 
+> 📌 **代码里取引脚请用 [`lib/bsp/bsp_pins.h`](../lib/bsp/bsp_pins.h)，不要从本文档手抄。**
+> 本文档解释"为什么是这个值"，`bsp_pins.h` 才是编译期的唯一真值来源。
+> 验证方法：烧录 `bsp_selftest()`（见 `src/main.cpp`）。
+
 ---
 
 ## 芯片
@@ -102,11 +106,35 @@ GC9107 的 GRAM 是 **132×160**，物理面板只有 **128×128**，面板的�
 
 ## 音频
 
-| 芯片 | 功能 |
+| 芯片 | 功能 | I2C 地址 |
+|------|------|----------|
+| ES8311 | 音频编解码（放音）| **0x18** ✅ 扫描确认在线 |
+| ES7210 | 四麦克风阵列编解码（录音）| **0x40** ✅ 扫描确认在线 |
+| NS4150 | 音频功率放大器 | — |
+
+### I2C（编解码器控制总线）
+
+| 功能 | GPIO | 状态 |
+|------|------|------|
+| SDA | **42** | ✅ 已验证 |
+| SCL | **41** | ✅ 已验证 |
+
+### I2S（音频数据）
+
+来源：官方 `01_i2s_audio.ino`，**尚未实测**。
+
+| 功能 | GPIO |
 |------|------|
-| ES8311 | 音频编解码（I2C 控制 + I2S 数据）|
-| NS4150 | 音频功率放大器 |
-| ES7210 | 四麦克风阵列编解码 |
+| MCLK | 8 |
+| BCLK | 9 |
+| LRCK（WS）| 10 |
+| DOUT（放音，ESP32→编解码器）| 12 |
+| PA_CTRL（NS4150 功放使能，高有效）| 7 |
+
+> ⚠️ 官方示例只演示放音，**未给出 I2S_DIN（录音数据线）**。
+> 要用 ES7210 录音需先查 `hardware/` 目录里的原理图。
+>
+> 示例参数：采样率 16000 Hz，MCLK = 256×fs = 4.096 MHz。
 
 ---
 
@@ -114,7 +142,25 @@ GC9107 的 GRAM 是 **132×160**，物理面板只有 **128×128**，面板的�
 
 | 外设 | 接口 | 备注 |
 |------|------|------|
-| Micro SD 卡槽 | SPI | 支持读写，可用于音频/数据 |
+| Micro SD 卡槽 | **SD_MMC 4-bit (SDIO)** | ❗不是 SPI！文档旧版写错了 |
+
+引脚来源：官方 `07_sd_card_test.ino`，**未插卡实测**（自检显示 `0x107 = 无卡`）。
+
+| 功能 | GPIO |
+|------|------|
+| CLK | 16 |
+| CMD | 15 |
+| D0 / D1 / D2 / D3 | 17 / 18 / 13 / 14 |
+
+用法：`SD_MMC.setPins(16, 15, 17, 18, 13, 14); SD_MMC.begin();`
+
+---
+
+## WS2812B RGB 灯
+
+| 功能 | GPIO | 数量 | 状态 |
+|------|------|------|------|
+| DATA | 48 | 8 | 来源官方 `03_ws2812b_example`，未实测 |
 
 ---
 
@@ -186,18 +232,26 @@ public:
 
 ## PlatformIO 配置（platformio.ini）
 
+完整配置见项目根目录的 [`platformio.ini`](../platformio.ini)。三个**必须手动补**的点：
+
 ```ini
-[env:esp32-s3-devkitc-1]
-platform = espressif32
-board = esp32-s3-devkitc-1
-framework = arduino
-lib_deps =
-    lovyan03/LovyanGFX @ ^1.2.0
-monitor_speed = 115200
+; board = esp32-s3-devkitc-1 默认按 N8（无 PSRAM / 4MB 分区）配置，
+; 而本板模组是 ESP32-S3-PICO-1-N8R8（8MB Flash + 8MB OPI PSRAM）
+board_build.arduino.memory_type = qio_opi   ; ← 不加这句，8MB PSRAM 完全用不了
+board_upload.flash_size = 8MB
+board_build.partitions = default_8MB.csv    ; ← 不加则 app 分区只有 1.3MB
+
+build_flags =
+    -DBOARD_HAS_PSRAM
+    -DARDUINO_USB_MODE=1
+    -DARDUINO_USB_CDC_ON_BOOT=1             ; ← 本板无独立 UART 桥，日志必须走 USB CDC
 ```
 
-> ⚠️ **Serial 注意**：使用 `Serial.println()` 需在 Arduino IDE 的 Tools 菜单中启用
-> **"USB CDC On Boot"** 选项，或在代码中声明 HWCDC 对象。
+> ⚠️ 这三项漏配不会报错，只会在后期以"malloc 失败""固件装不下""串口没输出"
+> 的形式爆出来，比花屏难查得多。自检程序会检查前两项。
+
+**实测值**：PSRAM 8386231 字节（注意不是整 8388608，有少量保留，
+判断是否启用请用 `> 7MB` 而不是 `>= 8MB`）；Flash 8388608 字节；app 分区 3342336 字节。
 
 ---
 
@@ -210,7 +264,39 @@ monitor_speed = 115200
 
 ---
 
-## 板上已验证的引脚配置
+## 外设验证总表
+
+最近一次 `bsp_selftest()` 实测结果（2026-08-04）：**6 PASS / 2 WARN / 0 FAIL**
+
+| 外设 | 状态 | 实测结论 |
+|------|------|----------|
+| LCD GC9107 | ✅ 已验证 | 标定图四边最外侧全红、无雪花 |
+| PSRAM | ✅ 已验证 | 8386231 字节（8MB OPI）|
+| Flash | ✅ 已验证 | 8388608 字节，app 分区 3.3MB |
+| I2C 总线 | ✅ 已验证 | SDA=42 / SCL=41，扫到 0x18、0x40 |
+| ES8311（放音编解码）| ✅ 在线 | 0x18，**驱动未实现** |
+| ES7210（麦克风编解码）| ✅ 在线 | 0x40，**驱动未实现** |
+| WiFi | ✅ 已验证 | 扫到 4 个 AP，最强 -38 dBm，天线正常 |
+| 按键 ×3 | ✅ 已验证 | 空闲上拉均为 1；BOOT/PWR 按下动作已确认 |
+| 电源锁存 GPIO2 | ✅ 已验证 | — |
+| 背光 GPIO46 | ✅ 已验证 | 已改为 LEDC PWM 可调亮度 |
+| SD 卡 | ⚠️ 未完成 | 引脚已配置，**未插卡**，报 `0x107 无卡` |
+| 电池 ADC | ⚠️ 未标定 | 读数 4105 mV（ratio=3.0 为假设值，**需万用表实测校准**）|
+| 充电检测 GPIO3 | ⚠️ 未验证 | 需插电池 + 充电状态下复测 |
+| I2S 放音 | ❌ 未实现 | 引脚已知，ES8311 驱动待移植 |
+| 麦克风录音 | ❌ 阻塞 | **官方示例未给出 I2S_DIN 引脚**，需查原理图 |
+| WS2812B | ❌ 未验证 | GPIO48×8，需引入 FastLED |
+| 蓝牙 BLE | ❌ 未测 | 与 WiFi 共用射频，WiFi 通过则大概率正常 |
+
+### 后续开发的已知阻塞点
+
+1. **I2S_DIN 引脚未知** —— 挡住所有录音功能。去 `hardware/` 目录查原理图。
+2. **电池分压系数未标定** —— 需要万用表量实际电池电压，反算 `BSP_BAT_ADC_RATIO`。
+3. **WS2812B 数量存疑** —— 官方示例的 `NUM_LEDS 8` 可能来自别的板型。
+
+---
+
+## LCD 标定记录
 
 经实机烧录测试确认（2026-08-04）：
 
