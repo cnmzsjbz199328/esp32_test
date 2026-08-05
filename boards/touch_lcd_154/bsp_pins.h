@@ -57,17 +57,24 @@
 #define BSP_I2C_ADDR_DEV3   0x6B // [OK] 扫描在线，疑似 QMI8658，身份未证
 
 // ============================================================================
-// 触摸 — CST816（v0.2.0 扫描未找到，怀疑是复位脚未释放，本版已在自检中先拉高）
+// 触摸 — CST816
+//
+// v0.3.0 释放 TP_RST 后 0x15 应答，芯片确认存在；v0.2.0 扫不到确系复位脚未驱动。
+// 但同一轮里全总线扫描仍漏掉 0x15（只报 4 个），说明复位后到能应答需要的时间
+// 比 100ms 长 —— v0.4.0 已把等待拉长。驱动仍未实现。
 // ============================================================================
 #define BSP_PIN_TP_INT      48   // [REF] 官方示例 09_lvgl_arduino_v9
-#define BSP_PIN_TP_RST      47   // [REF] 官方示例 09_lvgl_arduino_v9
+#define BSP_PIN_TP_RST      47   // [OK] 拉高后 0x15 才应答，复位脚身份确认
+#define BSP_I2C_ADDR_TOUCH  0x15 // [OK] 释放复位后应答，疑似 CST816，身份未证
 
 // ============================================================================
 // 按键（均为低电平有效，需 INPUT_PULLUP）
 //
-// 空闲电平已实测为高（自检 Btn 项 idle B1 K1 P1），但**逐个按下尚未验证**，
-// 所以仍是 [REF]：空闲为高只能证明脚上有上拉，不能证明它接的是按键。
+// ⚠️ v0.3.0 把 KEY/PWR 记反了。官方示例 02_button_example 只给出
+//    PIN_INPUT1/2/3 = 0/5/4，**没有说明哪个对应哪颗物理键** —— KEY=5/PWR=4
+//    是当时的推断，实机逐个按下证明是反的。这是推断错，不是来源错。
+//    与 0.85 板同款陷阱（那次是 Waveshare 文档把两者写反）。
 // ============================================================================
 #define BSP_PIN_BTN_BOOT    0    // [REF] 官方示例 02_button_example 的 PIN_INPUT1
-#define BSP_PIN_BTN_KEY     5    // [REF] 官方示例 02_button_example 的 PIN_INPUT2
-#define BSP_PIN_BTN_PWR     4    // [REF] 官方示例 02_button_example 的 PIN_INPUT3
+#define BSP_PIN_BTN_KEY     4    // [OK] 实测：物理 KEY 键 = GPIO4
+#define BSP_PIN_BTN_PWR     5    // [OK] 实测：物理 PWR 键 = GPIO5

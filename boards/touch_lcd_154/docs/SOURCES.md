@@ -53,13 +53,15 @@
 | BSP_I2C_ADDR_DEV2 | 0x6A | 实机 | 扫描在线，疑似 QMI8658，身份未证 |
 | BSP_I2C_ADDR_DEV3 | 0x6B | 实机 | 扫描在线，疑似 QMI8658，身份未证 |
 | BSP_PIN_TP_INT | 48 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
-| BSP_PIN_TP_RST | 47 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
+| BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
+| BSP_I2C_ADDR_TOUCH | 0x15 | 实机 | 释放复位后应答，疑似 CST816，身份未证 |
 | BSP_PIN_BTN_BOOT | 0 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT1 |
-| BSP_PIN_BTN_KEY | 5 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT2 |
-| BSP_PIN_BTN_PWR | 4 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT3 |
+| BSP_PIN_BTN_KEY | 4 | 实机 | 实测：物理 KEY 键 = GPIO4 |
+| BSP_PIN_BTN_PWR | 5 | 实机 | 实测：物理 PWR 键 = GPIO5 |
 
-**已知缺口**：CST816 是否存在及其从机地址、四个 I2C 地址上器件的真实身份（未读 chip-id）、
-音频 I2S 与 SD 卡引脚、按键逐个按下的对应关系、背光是否 PWM 可调、rotation≠0 时的 GRAM 行为。
+**已知缺口**：五个 I2C 地址上器件的真实身份（一个 chip-id 都没读）、
+音频 I2S 与 SD 卡引脚、BOOT 键是否已逐个按下确认、背光是否 PWM 可调、
+rotation≠0 时的 GRAM 行为。
 
 ## 4. 存疑与冲突
 
@@ -93,17 +95,32 @@ ES8311/ES7210（与 0.85 板同款，地址一致），`0x6A`/`0x6B` 疑似 QMI8
 
 触摸中断脚是否需要上拉、`LCD_BL` 是否 PWM 可调、rotation≠0 时的 GRAM 窗口行为。
 
-### 4.5 CST816 未找到，`BSP_HAS_TOUCH` 由 1 降为 0
+### 4.5 触摸芯片确实存在，但 `BSP_HAS_TOUCH` 仍维持 0
 
-v0.2.0 的 I2C 扫描没有找到 CST816（常见地址 0x15）。当时 `BSP_PIN_TP_RST`(GPIO47)
-从未被驱动，芯片可能一直处于复位状态，所以那次扫描不足以定论。
-v0.3.0 已在扫描前拉低再拉高 TP_RST 并等待 100ms，用来区分两种情况。
+v0.2.0 的 I2C 扫描找不到触摸芯片，原因是 `BSP_PIN_TP_RST`(GPIO47) 从未被驱动，
+芯片一直处于复位状态。v0.3.0 拉低再拉高该脚后 **0x15 应答** —— 触摸芯片存在，
+GPIO47 是复位脚这一点也随之坐实（转 `[OK]`）。
 
-在此期间 `BSP_HAS_TOUCH` 从 1 降为 0：触摸接口在 `bsp.h` 里一行都没有，
-无论芯片在不在，置 1 都是无凭据的能力声明。
+`BSP_HAS_TOUCH` 仍为 0：`bsp.h` 里至今没有任何触摸接口，能力宏置 1 的含义是
+「有此外设**且接口已实现**」。写完驱动再改回 1，那是 MINOR ①。
 
-同时 `BSP_PIN_TP_SDA/SCL` 改名为 `BSP_PIN_I2C_SDA/SCL` —— 这条总线上挂着四个器件，
+同时 `BSP_PIN_TP_SDA/SCL` 改名为 `BSP_PIN_I2C_SDA/SCL` —— 这条总线上挂着五个器件，
 把它叫「触摸总线」会误导后来者以为它是触摸专用的。
+
+### 4.6 已撤回：KEY / PWR 的键位映射（**推断错，非来源错**）
+
+v0.3.0 记 `BSP_PIN_BTN_KEY = 5`、`BSP_PIN_BTN_PWR = 4`，实机逐个按下证明**两者是反的**。
+
+责任在推断而不在来源：官方示例 `02_button_example` 只写了
+`PIN_INPUT1/2/3 = 0/5/4`，**从未说明哪个编号对应哪颗物理键**，
+「PIN_INPUT2 就是 KEY」是当时补上去的假设，且这个假设当时没有被标注为假设。
+
+这与 0.85 板是同款陷阱（那次是 Waveshare 文档直接把 KEY/PWR 写反），
+说明**键位映射这一类参数不存在可信的文档来源，只能实机判读**。
+
+另需注意：自检的 `Btn` 项在 v0.3.0 报的是 PASS。它只检查空闲电平全为高，
+**结构上查不出两个键接反**。逻辑键↔物理键的对应只能靠逐个按下看
+`bsp_button_monitor()` 的输出。
 
 ## 5. 本板与 0.85 的结构性差异
 

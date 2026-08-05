@@ -7,7 +7,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8 (16MB Flash / 8MB PSRAM)"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     3
+#define BSP_BOARD_VER_MINOR     4
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -16,9 +16,9 @@
 #define BSP_HAS_DISPLAY         1
 #define BSP_HAS_BACKLIGHT       1
 #define BSP_UI_REALTIME         1
-// v0.3.0 由 1 降为 0：能力宏置 1 的含义是「有此外设**且 bsp_* 接口已实现**」
-// （VERSIONING.md §2.1）。触摸接口一行没写，且 I2C 扫描未找到 CST816，
-// 置 1 属于无凭据的能力声明。取证并实现驱动后再改回。见 SOURCES.md §4.5。
+// 维持 0。v0.4.0 已确认 0x15 上有触摸芯片，但能力宏置 1 的含义是
+// 「有此外设**且 bsp_* 接口已实现**」（VERSIONING.md §2.1），而 bsp.h 里
+// 至今没有任何触摸接口。写完驱动再改回 1，那是 MINOR ①。见 SOURCES.md §4.5。
 #define BSP_HAS_TOUCH           0
 #define BSP_HAS_AUDIO_OUT       0
 #define BSP_HAS_AUDIO_IN        0

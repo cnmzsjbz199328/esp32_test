@@ -19,20 +19,30 @@ static void test_display(void)
                         "LCD", "%dx%d off%d,%d", w, h, BSP_LCD_OFFSET_X, BSP_LCD_OFFSET_Y);
 }
 
+/* 本板已实测在线的全部 I2C 地址。少一个就是回归。 */
+static const uint8_t k_expected[] = {
+    BSP_I2C_ADDR_TOUCH,   // 0x15
+    BSP_I2C_ADDR_DEV0,    // 0x18
+    BSP_I2C_ADDR_DEV1,    // 0x40
+    BSP_I2C_ADDR_DEV2,    // 0x6A
+    BSP_I2C_ADDR_DEV3,    // 0x6B
+};
+
 static void test_i2c(void)
 {
-    /* v0.2.0 这一项报 WARN 且只扫到 18/40/6A/6B，没有 CST816。当时怀疑是
-     * 复位脚一直被摁着 —— 本版在扫描前先把 TP_RST 拉高释放复位，用来区分
-     * 「触摸芯片不在这条总线上」和「它还在复位里」。 */
+    /* TP_RST 必须先驱动：v0.2.0 从没碰过这个脚，0x15 一直被摁在复位里扫不到。
+     * 等待要给足 —— v0.3.0 只等 100ms，触摸芯片在全总线扫描扫到 0x15 时还没就绪
+     * （扫完一轮后单独探 0x15 反而应答了），所以这里加长到 300ms。 */
     pinMode(BSP_PIN_TP_INT, INPUT_PULLUP);
     pinMode(BSP_PIN_TP_RST, OUTPUT);
     digitalWrite(BSP_PIN_TP_RST, LOW);
     delay(20);
     digitalWrite(BSP_PIN_TP_RST, HIGH);
-    delay(100);          // CST816 上电到就绪需要几十 ms
+    delay(300);
 
     Wire.begin(BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL, BSP_I2C_FREQ);
 
+    bool seen[0x78] = { false };
     int found = 0;
     char list[64] = {0};
     size_t used = 0;
@@ -40,33 +50,36 @@ static void test_i2c(void)
     for (uint8_t addr = 0x08; addr < 0x78; addr++) {
         Wire.beginTransmission(addr);
         if (Wire.endTransmission() != 0) continue;
+        seen[addr] = true;
         found++;
         if (used < sizeof(list) - 8) {
             used += snprintf(list + used, sizeof(list) - used, "%02X ", addr);
         }
     }
 
-    /* 四个已知地址全在才算 PASS；少一个说明总线或器件出了问题。
-     * 触摸另有一项单独判读，这里不掺进来。 */
-    bool all_known = strstr(list, "18") && strstr(list, "40")
-                  && strstr(list, "6A") && strstr(list, "6B");
-    bsp_selftest_report(found == 0 ? BSP_SELFTEST_FAIL
-                        : (all_known ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN),
-                        "I2C", "%s(%d found)", list, found);
+    /* 逐地址比对，不做字符串包含匹配 —— v0.3.0 用 strstr 找 "18"/"40"/"6A"/"6B"，
+     * 四个明明都在列表里却判成 WARN，原因未定位。地址是数，就按数比。 */
+    int missing = 0;
+    for (size_t i = 0; i < sizeof(k_expected); i++) {
+        if (!seen[k_expected[i]]) missing++;
+    }
 
-    /* 触摸单独一项：CST816 常见地址是 0x15，扫到才算有戏。
-     * 驱动未实现，所以最好也只能是 WARN。 */
-    Wire.beginTransmission(0x15);
-    const bool tp = (Wire.endTransmission() == 0);
-    bsp_selftest_report(tp ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
-                        "Touch", tp ? "0x15 在线, 驱动未实现"
-                                    : "0x15 无应答(复位已释放)");
+    bsp_selftest_report(found == 0 ? BSP_SELFTEST_FAIL
+                        : (missing ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
+                        "I2C", "%s(%d/%d)", list, found, (int)sizeof(k_expected));
+
+    /* 触摸单独一项：芯片在不在是一回事，驱动写没写是另一回事。
+     * 驱动未实现，所以这一项最好也只能是 WARN。 */
+    bsp_selftest_report(seen[BSP_I2C_ADDR_TOUCH] ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
+                        "Touch", seen[BSP_I2C_ADDR_TOUCH] ? "0x15 在线, 驱动未实现"
+                                                          : "0x15 无应答(复位已释放)");
 }
 
 static void test_buttons_idle(void)
 {
     /* 三键均低电平有效，空闲应全为 1；有一个是 0 说明粘键或引脚认错。
-     * 本板引脚全是 [REF]，这一项恰好也是 GPIO4/5 是否真是按键的第一道验证。 */
+     * 注意这一项**查不出 KEY/PWR 接反** —— v0.3.0 它报 PASS，而两个键实际是反的。
+     * 逻辑键与物理键的对应只能靠 bsp_button_monitor() 逐个按下判读。 */
     const int b = digitalRead(BSP_PIN_BTN_BOOT);
     const int k = digitalRead(BSP_PIN_BTN_KEY);
     const int p = digitalRead(BSP_PIN_BTN_PWR);
