@@ -7,14 +7,7 @@ void bsp_power_off(void) {}
 bool bsp_button_pressed(bsp_btn_t b) { return false; }
 const char* bsp_button_name(bsp_btn_t b) { return NULL; }
 
-void bsp_ui_init(void) {}
-void bsp_ui_clear(void) {}
-void bsp_ui_printf(const char* fmt, ...) {}
-void bsp_ui_status(int line, const char* fmt, ...) {}
-void bsp_ui_bar(int slot, uint16_t value, uint16_t max) {}
-void bsp_ui_flush(void) {}
-uint16_t bsp_ui_cols(void) { return 20; }
-uint16_t bsp_ui_rows(void) { return 10; }
+/* bsp_ui_* 由本板的 ui.cpp 实现（墨水屏走缓冲 + flush 模型），此处不得再放空桩 */
 
 void bsp_selftest_board_specific(void) {}
 void bsp_display_calibration_pattern(void) {}
