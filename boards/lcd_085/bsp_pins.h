@@ -22,8 +22,8 @@
 #define BSP_PIN_LCD_RST     40   // [OK]
 #define BSP_PIN_LCD_CS      21   // [OK]
 #define BSP_PIN_LCD_BL      46   // [OK] 高电平点亮
-#define BSP_LCD_SPI_HOST    SPI2_HOST
-#define BSP_LCD_SPI_FREQ    40000000
+#define BSP_LCD_SPI_HOST    SPI2_HOST // [OK] 随显示链路整体验证（标定图正常）
+#define BSP_LCD_SPI_FREQ    40000000 // [OK] 该频率下实机无花屏，未上探极限
 
 // --- GC9107 面板/GRAM 几何（实机标定，切勿改成官方文档的 2/1）---
 #define BSP_LCD_W           128  // [OK] 物理宽
@@ -57,7 +57,7 @@
 // ============================================================================
 #define BSP_PIN_I2C_SDA     42   // [OK] 扫描到设备，引脚确认
 #define BSP_PIN_I2C_SCL     41   // [OK]
-#define BSP_I2C_FREQ        400000
+#define BSP_I2C_FREQ        400000 // [OK] 该频率下扫描到 0x18/0x40，通信正常
 #define BSP_ES8311_ADDR     0x18 // [OK] 扫描确认在线（放音编解码器）
 #define BSP_ES7210_ADDR     0x40 // [OK] 扫描确认在线（四麦阵列编解码器）
 
@@ -72,8 +72,8 @@
 #define BSP_PIN_PA_CTRL     7    // [OK] 功放使能，高电平开
 
 // 放音/录音：同一 I2S 端口全双工、MIC1+MIC2 标准 I2S
-#define BSP_I2S_RATE        16000   // 官方放音/录音均用 16kHz
-#define BSP_I2S_MCLK_MULT   256     // MCLK = 256 × fs
+#define BSP_I2S_RATE        16000 // [OK] 官方放音/录音均用 16kHz，实机出声验证
+#define BSP_I2S_MCLK_MULT   256 // [OK] MCLK = 256 × fs，实机出声验证
 
 // ============================================================================
 // Micro SD — 注意是 SD_MMC 4-bit (SDIO)，不是 SPI！
