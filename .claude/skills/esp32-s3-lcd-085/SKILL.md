@@ -11,9 +11,9 @@ description: Waveshare ESP32-S3-LCD-0.85 开发板的板级约定。当任务涉
 
 | 要什么 | 去哪拿 |
 |---|---|
-| 引脚号、面板几何、I2C 地址 | `lib/bsp/bsp_pins.h` ← **代码里 include 它，不要手抄** |
-| 为什么是这个值、标定过程 | `docs/hardware_config.md` |
-| 现成的初始化函数 | `lib/bsp/bsp_board.h`、`lib/bsp/bsp_display.h` |
+| 引脚号、面板几何、I2C 地址 | `boards/lcd_085/bsp_pins.h` ← **代码里 include 它，不要手抄** |
+| 为什么是这个值、标定过程 | `boards/lcd_085/docs/hardware_config.md` |
+| 现成的初始化函数 | `boards/lcd_085/display.h`、`boards/lcd_085/audio.h` |
 | 外设通不通 | 烧 `bsp_selftest()`，见 `src/main.cpp` |
 
 `bsp_pins.h` 每一项都带状态标记：`[OK]` 实机验证过、`[REF]` 抄自官方示例未实测、
