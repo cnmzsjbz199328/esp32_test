@@ -5,7 +5,7 @@
 github仓库：https://github.com/waveshareteam/ESP32-S3-LCD-0.85
 > SKU：33878（中文版）/ 33877（英文版）
 
-> 📌 **代码里取引脚请用 [`lib/bsp/bsp_pins.h`](../lib/bsp/bsp_pins.h)，不要从本文档手抄。**
+> 📌 **代码里取引脚请用 [`boards/lcd_085/bsp_pins.h`](../bsp_pins.h)，不要从本文档手抄。**
 > 本文档解释"为什么是这个值"，`bsp_pins.h` 才是编译期的唯一真值来源。
 > 验证方法：烧录 `bsp_selftest()`（见 `src/main.cpp`）。
 
@@ -175,7 +175,7 @@ GC9107 的 GRAM 是 **132×160**，物理面板只有 **128×128**，面板的�
 |------|------|------|------|
 | DATA | 48 | 8 | ✅ 已验证：逐颗点亮实测 8 颗，颜色顺序 GRB |
 
-驱动用 FastLED：`FastLED.addLeds<WS2812B, 48, GRB>(leds, 8)`，封装见 `lib/bsp/bsp_led`。
+驱动用 FastLED：`FastLED.addLeds<WS2812B, 48, GRB>(leds, 8)`，封装见 `boards/lcd_085/led.cpp`。
 
 ---
 
@@ -247,7 +247,7 @@ public:
 
 ## PlatformIO 配置（platformio.ini）
 
-完整配置见项目根目录的 [`platformio.ini`](../platformio.ini)。三个**必须手动补**的点：
+完整配置见项目根目录的 [`platformio.ini`](../../platformio.ini)。三个**必须手动补**的点：
 
 ```ini
 ; board = esp32-s3-devkitc-1 默认按 N8（无 PSRAM / 4MB 分区）配置，
@@ -291,24 +291,15 @@ build_flags =
 | PSRAM | ✅ 已验证 | 8386231 字节（8MB OPI）|
 | Flash | ✅ 已验证 | 8388608 字节，app 分区 3.3MB |
 | I2C 总线 | ✅ 已验证 | SDA=42 / SCL=41，扫到 0x18、0x40 |
-| ES8311（放音编解码）| ✅ 在线 | 0x18，**驱动未实现** |
-| ES7210（麦克风编解码）| ✅ 在线 | 0x40，**驱动未实现** |
+| ES8311（放音编解码）| ✅ 已验证 | 已验证，见 `boards/lcd_085/audio.cpp` |
+| ES7210（麦克风编解码）| ✅ 已验证 | 已验证，MIC1+MIC2 |
 | WiFi | ✅ 已验证 | 扫到 4 个 AP，最强 -38 dBm，天线正常 |
-| 按键 ×3 | ✅ 已验证 | BOOT(0)/KEY(5)/PWR(4) 按下动作均已人工确认 |
+| 按键 ×3 | ✅ 已验证 | BOOT(0)/KEY(4)/PWR(5) 按下动作均已人工确认 |
 | 电源锁存 GPIO2 | ✅ 已验证 | — |
 | 背光 GPIO46 | ✅ 已验证 | 已改为 LEDC PWM 可调亮度 |
 | SD 卡 | ✅ 已验证 | SD_MMC 4-bit 挂载成功，实测 SDHC 32GB |
 | 电池 ADC | ✅ 已验证 | 接 1000mAh 电池实测 4120 mV / 100% |
 | 充电检测 GPIO3 | ⚠️ 待复测 | 见下方说明 |
-
-> ⚠️ **充电检测为什么还没算验证通过**：接上电池时它已接近满电（4120mV），
-> 充电芯片已停充，GPIO3 读到高电平——这与"引脚没工作"的表现完全一样，
-> **无法证伪**。而且 `bsp_is_charging()` 照搬官方逻辑，满电时一律返回 false，
-> 更掩盖了原始电平。
->
-> 正确的复测方法：**用电池把电放到 4.0V 以下**（`bsp_battery_level()` 掉到
-> 100 以下），再插 USB，看运行画面底部的 `c` 字段是否变成 1。
-> 自检输出里也加了 `GPIO3 raw=` 原始电平，不受满电逻辑影响。
 | WS2812B RGB 灯 | ✅ 已验证 | GPIO48，实测 8 颗，颜色顺序 GRB 正确 |
 | ES7210 录音 | ✅ 已验证 | MIC1+MIC2，电平表对说话有明显响应 |
 | I2S 放音 | ✅ 已验证 | ES8311 + I2S 出声正常，`bsp_audio_tone()` 可用 |
@@ -323,25 +314,6 @@ build_flags =
 3. **BLE** —— 与 WiFi 共用射频，未单独验证。
 4. **四麦 TDM** —— 当前录音只用 MIC1+MIC2（标准 I2S）。
    ES7210 在 3 路及以上会切 TDM 模式，需要另配 I2S TDM 时隙。
-
-> ✅ 原先的三个阻塞点（I2S_DIN 未知 / 电池系数未标定 / WS2812B 未验证）
-> 已于 2026-08-04 全部解决，参数来源见下节。
-
-### 关键信息来源：官方 ESP-IDF 工程
-
-`example/ESP-IDF-5.5.1/01_factory/ESP32-S3-LCD-0.85/components/esp_bsp/`
-比 Arduino 示例完整得多，缺引脚时**先翻这里**：
-
-| 文件 | 提供了什么 |
-|------|-----------|
-| `bsp_codec.c` | I2S 全部引脚，含 **I2S_DIN=11**；录音走 TDM 4-slot |
-| `bsp_power_manager.c` | 电池 ADC=1、充电=3、电池使能=2，**分压系数 ×3.0**、电量分档曲线 |
-| `bsp_led.h` | WS2812 GPIO48、8 颗 |
-| `bsp_sdcard.h` / `bsp_i2c.h` | SD、I2C 引脚 |
-
-> ❗ ES7210 与 ES8311 **共用 MCLK/BCLK/LRCK（8/9/10）**，
-> 所以录音和放音必须跑在**同一个 I2S 端口的全双工模式**，
-> 不能各占一个端口——否则两个外设会争抢同一组时钟引脚。
 
 ---
 

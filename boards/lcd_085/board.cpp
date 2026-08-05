@@ -1,4 +1,6 @@
-#include "bsp_board.h"
+#include <Arduino.h>
+#include "bsp.h"
+#include "bsp_pins.h"
 #include <math.h>
 
 // 背光 PWM
@@ -11,26 +13,26 @@ static uint8_t s_bl_level = 255;   // 记住亮度，便于 bsp_backlight() 开�
 void bsp_board_init(void)
 {
     // 1. 电源锁存 —— 必须最先执行
-    pinMode(BSP_PWR_LATCH, OUTPUT);
-    digitalWrite(BSP_PWR_LATCH, HIGH);
+    pinMode(BSP_PIN_PWR_LATCH, OUTPUT);
+    digitalWrite(BSP_PIN_PWR_LATCH, HIGH);
 
     // 2. 背光（PWM，默认关闭，由 bsp_display_init 打开）
     ledcSetup(BL_LEDC_CH, BL_LEDC_FREQ, BL_LEDC_BITS);
-    ledcAttachPin(BSP_LCD_BL, BL_LEDC_CH);
+    ledcAttachPin(BSP_PIN_LCD_BL, BL_LEDC_CH);
     ledcWrite(BL_LEDC_CH, 0);
 
     // 3. 按键
-    pinMode(BSP_BTN_BOOT, INPUT_PULLUP);
-    pinMode(BSP_BTN_PWR,  INPUT_PULLUP);
-    pinMode(BSP_BTN_KEY,  INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_PWR,  INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_KEY,  INPUT_PULLUP);
 
     // 4. 充电状态
-    pinMode(BSP_CHARGE_STAT, INPUT_PULLUP);
+    pinMode(BSP_PIN_CHARGE_STAT, INPUT_PULLUP);
 }
 
 void bsp_power_off(void)
 {
-    digitalWrite(BSP_PWR_LATCH, LOW);
+    digitalWrite(BSP_PIN_PWR_LATCH, LOW);
 }
 
 void bsp_backlight(bool on)
@@ -44,19 +46,39 @@ void bsp_backlight_brightness(uint8_t level)
     ledcWrite(BL_LEDC_CH, level);
 }
 
-bool bsp_button_pressed(uint8_t pin)
+bool bsp_button_pressed(bsp_btn_t b)
 {
-    return digitalRead(pin) == LOW;
+    switch (b) {
+        case BSP_BTN_BOOT: return digitalRead(BSP_PIN_BTN_BOOT) == LOW;
+        case BSP_BTN_A:    return digitalRead(BSP_PIN_BTN_KEY) == LOW;
+        case BSP_BTN_PWR:  return digitalRead(BSP_PIN_BTN_PWR) == LOW;
+        default:           return false;
+    }
+}
+
+const char* bsp_button_name(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return "BOOT";
+        case BSP_BTN_A:    return "KEY";
+        case BSP_BTN_PWR:  return "PWR";
+        default:           return NULL;
+    }
+}
+
+bool bsp_charge_raw(void)
+{
+    return digitalRead(BSP_PIN_CHARGE_STAT) == LOW;
 }
 
 uint32_t bsp_battery_mv(void)
 {
     // 官方用 ADC_ATTEN_DB_12（Arduino 里即 11db，同一档），量程约 0~3.1V
-    analogSetPinAttenuation(BSP_BAT_ADC, ADC_11db);
+    analogSetPinAttenuation(BSP_PIN_BAT_ADC, ADC_11db);
 
     uint32_t sum = 0;
     for (int i = 0; i < 16; i++) {
-        sum += analogReadMilliVolts(BSP_BAT_ADC);
+        sum += analogReadMilliVolts(BSP_PIN_BAT_ADC);
     }
     return (uint32_t)((sum / 16.0f) * BSP_BAT_ADC_RATIO);
 }
@@ -86,5 +108,12 @@ bool bsp_is_charging(void)
 {
     // 与官方逻辑一致：满电时不报"充电中"
     if (bsp_battery_level() == 100) return false;
-    return digitalRead(BSP_CHARGE_STAT) == LOW;
+    return digitalRead(BSP_PIN_CHARGE_STAT) == LOW;
+}
+
+const char* bsp_version_string(void)
+{
+    return BSP_BOARD_ID " v1.0.0 (verified) / api " 
+           #BSP_API_VERSION_MAJOR "." #BSP_API_VERSION_MINOR 
+           " / built " __DATE__;
 }

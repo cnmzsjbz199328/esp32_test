@@ -15,13 +15,13 @@
 // ============================================================================
 // LCD — GC9107 128x128, 4线 SPI
 // ============================================================================
-#define BSP_LCD_SCLK        38   // [OK]
-#define BSP_LCD_MOSI        39   // [OK]
-#define BSP_LCD_MISO        -1   // [OK] 只写，不接
-#define BSP_LCD_DC          45   // [OK]
-#define BSP_LCD_RST         40   // [OK]
-#define BSP_LCD_CS          21   // [OK]
-#define BSP_LCD_BL          46   // [OK] 高电平点亮
+#define BSP_PIN_LCD_SCLK    38   // [OK]
+#define BSP_PIN_LCD_MOSI    39   // [OK]
+#define BSP_PIN_LCD_MISO    -1   // [OK] 只写，不接
+#define BSP_PIN_LCD_DC      45   // [OK]
+#define BSP_PIN_LCD_RST     40   // [OK]
+#define BSP_PIN_LCD_CS      21   // [OK]
+#define BSP_PIN_LCD_BL      46   // [OK] 高电平点亮
 #define BSP_LCD_SPI_HOST    SPI2_HOST
 #define BSP_LCD_SPI_FREQ    40000000
 
@@ -38,25 +38,25 @@
 // ============================================================================
 // 按键（均为低电平有效，需 INPUT_PULLUP）
 // ============================================================================
-#define BSP_BTN_BOOT        0    // [OK] 空闲上拉=1、按下=0 已实测
-#define BSP_BTN_KEY         4    // [OK] 实测：物理 KEY 键 = GPIO4
-#define BSP_BTN_PWR         5    // [OK] 实测：物理 PWR 键 = GPIO5
+#define BSP_PIN_BTN_BOOT    0    // [OK] 空闲上拉=1、按下=0 已实测
+#define BSP_PIN_BTN_KEY     4    // [OK] 实测：物理 KEY 键 = GPIO4
+#define BSP_PIN_BTN_PWR     5    // [OK] 实测：物理 PWR 键 = GPIO5
 // ⚠️ Waveshare 文档把这两个写反了（文档称 KEY=5 / PWR=4）。
 //    以上为按键监视器实机逐个按下确认的结果，以本文件为准。
 
 // ============================================================================
 // 电源 / 电池
 // ============================================================================
-#define BSP_PWR_LATCH       2    // [OK] OUTPUT，必须尽早拉高，否则电池供电会断电
-#define BSP_BAT_ADC         1    // [OK] ADC1_CH0，官方 bsp_power_manager.c 确认
+#define BSP_PIN_PWR_LATCH   2    // [OK] OUTPUT，必须尽早拉高，否则电池供电会断电
+#define BSP_PIN_BAT_ADC     1    // [OK] ADC1_CH0，官方 bsp_power_manager.c 确认
 #define BSP_BAT_ADC_RATIO   3.0f // [OK] 官方源码即为 ×3.0，非估算值
-#define BSP_CHARGE_STAT     3    // [OK] INPUT_PULLUP，低电平 = 正在充电
+#define BSP_PIN_CHARGE_STAT 3    // [OK] INPUT_PULLUP，低电平 = 正在充电
 
 // ============================================================================
 // I2C — ES8311 / ES7210 等编解码器的控制通道
 // ============================================================================
-#define BSP_I2C_SDA         42   // [OK] 扫描到设备，引脚确认
-#define BSP_I2C_SCL         41   // [OK]
+#define BSP_PIN_I2C_SDA     42   // [OK] 扫描到设备，引脚确认
+#define BSP_PIN_I2C_SCL     41   // [OK]
 #define BSP_I2C_FREQ        400000
 #define BSP_ES8311_ADDR     0x18 // [OK] 扫描确认在线（放音编解码器）
 #define BSP_ES7210_ADDR     0x40 // [OK] 扫描确认在线（四麦阵列编解码器）
@@ -64,30 +64,29 @@
 // ============================================================================
 // I2S — ES8311 音频编解码 + NS4150 功放
 // ============================================================================
-#define BSP_I2S_MCLK        8    // [OK] 放音实机出声，整条链路验证通过
-#define BSP_I2S_BCLK        9    // [OK]
-#define BSP_I2S_LRCK        10   // [OK] 官方名 I2S_LRC
-#define BSP_I2S_DOUT        12   // [OK] ESP32 → 编解码器（放音）
-#define BSP_I2S_DIN         11   // [OK] 编解码器 → ESP32（录音），电平表实测有响应
-#define BSP_PA_CTRL         7    // [OK] 功放使能，高电平开
+#define BSP_PIN_I2S_MCLK    8    // [OK] 放音实机出声，整条链路验证通过
+#define BSP_PIN_I2S_BCLK    9    // [OK]
+#define BSP_PIN_I2S_LRCK    10   // [OK] 官方名 I2S_LRC
+#define BSP_PIN_I2S_DOUT    12   // [OK] ESP32 → 编解码器（放音）
+#define BSP_PIN_I2S_DIN     11   // [OK] 编解码器 → ESP32（录音），电平表实测有响应
+#define BSP_PIN_PA_CTRL     7    // [OK] 功放使能，高电平开
 
-// 放音：I2S0 标准模式（STD），立体声 16bit
-// 录音：I2S1 **TDM 模式**，4 个 slot（ES7210 四麦），16bit —— 与放音端口/模式都不同
+// 放音/录音：同一 I2S 端口全双工、MIC1+MIC2 标准 I2S
 #define BSP_I2S_RATE        16000   // 官方放音/录音均用 16kHz
 #define BSP_I2S_MCLK_MULT   256     // MCLK = 256 × fs
 
 // ============================================================================
 // Micro SD — 注意是 SD_MMC 4-bit (SDIO)，不是 SPI！
 // ============================================================================
-#define BSP_SD_CLK          16   // [REF] 官方 07_sd_card_test
-#define BSP_SD_CMD          15   // [REF]
-#define BSP_SD_D0           17   // [REF]
-#define BSP_SD_D1           18   // [REF]
-#define BSP_SD_D2           13   // [REF]
-#define BSP_SD_D3           14   // [REF]
+#define BSP_PIN_SD_CLK      16   // [OK] commit 20fd930 + 实测 SDHC 32GB 挂载成功
+#define BSP_PIN_SD_CMD      15   // [OK]
+#define BSP_PIN_SD_D0       17   // [OK]
+#define BSP_PIN_SD_D1       18   // [OK]
+#define BSP_PIN_SD_D2       13   // [OK]
+#define BSP_PIN_SD_D3       14   // [OK]
 
 // ============================================================================
 // WS2812B RGB 灯
 // ============================================================================
-#define BSP_RGB_LED         48   // [OK] 跑灯实测正常
+#define BSP_PIN_RGB_LED     48   // [OK] 跑灯实测正常
 #define BSP_RGB_LED_COUNT   8    // [OK] 逐颗点亮实测确认为 8 颗
