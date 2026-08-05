@@ -6,7 +6,7 @@ void bsp_selftest_board_specific(void);
 void bsp_display_calibration_pattern(void);
 bool bsp_audio_ready(void);
 void bsp_audio_beep_startup(void);
-void bsp_audio_tone(uint32_t freq, uint32_t ms);
+void bsp_audio_tone(uint32_t freq, uint32_t ms, uint8_t amp = 40);
 void bsp_led_selftest_sweep(void);
 void bsp_led_rainbow_step(void);
 void bsp_led_clear(void);
@@ -69,7 +69,7 @@ void loop()
     if (key_now && !key_prev) {
 #if BSP_HAS_AUDIO_OUT
         if (bsp_audio_ready()) {
-            bsp_audio_tone(1000, 250);
+            bsp_audio_tone(1000, 250, 40);
         }
 #endif
     }

@@ -111,9 +111,12 @@ bool bsp_is_charging(void)
     return digitalRead(BSP_PIN_CHARGE_STAT) == LOW;
 }
 
+#define STR_HELPER(x) #x
+#define STR(x) STR_HELPER(x)
+
 const char* bsp_version_string(void)
 {
     return BSP_BOARD_ID " v1.0.0 (verified) / api " 
-           #BSP_API_VERSION_MAJOR "." #BSP_API_VERSION_MINOR 
+           STR(BSP_API_VERSION_MAJOR) "." STR(BSP_API_VERSION_MINOR) 
            " / built " __DATE__;
 }

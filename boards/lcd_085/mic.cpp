@@ -66,7 +66,7 @@ uint16_t bsp_mic_peak_level(void)
     if (!s_ready) return 0;
 
     static int16_t buf[256];
-    const size_t n = bsp_mic_read(buf, 256);
+    const size_t n = bsp_mic_read(buf, 256, 100);
 
     int32_t peak = 0;
     for (size_t i = 0; i < n; i++) {

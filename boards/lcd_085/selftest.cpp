@@ -5,6 +5,9 @@
 #include "led.h"
 #include "mic.h"
 
+uint32_t bsp_battery_mv(void);
+int bsp_battery_level(void);
+
 #include <Wire.h>
 #include <SD_MMC.h>
 #include <WiFi.h>
@@ -30,3 +33,6 @@ void bsp_selftest_board_specific(void)
     bsp_led_init();
     bsp_led_selftest_sweep();
 }
+
+void bsp_button_monitor(void) {}
+void bsp_mic_meter(void) {}

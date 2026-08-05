@@ -3,6 +3,8 @@
 #include "bsp_pins.h"
 #include "bsp.h"
 
+void bsp_backlight(bool on);
+
 class BspLGFX : public lgfx::LGFX_Device {
     lgfx::Panel_GC9107 _panel;
     lgfx::Bus_SPI      _bus;
