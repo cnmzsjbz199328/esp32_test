@@ -1,2 +1,73 @@
+# [0.3.0] - 2026-08-06
+
+首次实机验证。屏幕点亮、标定图判读正确，LCD 全套参数转 `[OK]`。
+
+**级别判定**：值一处未改，`[REF]`→`[OK]` 属 VERSIONING.md §3.1 的 **MINOR ③**（可信度提升）。
+其中含两处按 §3.1 本应触发 MAJOR 的变更 —— 引脚宏改名、能力宏 1→0 —— 但
+`tools/check_status_sync.py` 的 R5 规定 `maturity=draft` 必须 `major==0`，
+draft 板无法升 MAJOR。此处按 0.x 惯例由 MINOR 吸收，该规则冲突记入仓库待办。
+
+### 实机结果（COM10，2026-08-06）
+```
+[PASS] PSRAM  8388623 B (8.0MB)
+[PASS] Flash  16.0MB
+[PASS] LCD    240x240 off0,0
+[WARN] Touch  18 40 6A 6B
+[PASS] WiFi   5 APs, RSSI -39
+[PASS] Btn    idle B1 K1 P1
+```
+标定图四色边框贴满四边、白色十字居中、无反色、红绿蓝顺序正确。
+
+### 变更
+- `bsp_pins.h`：LCD 全套（引脚 / SPI / 宽高 / 偏移 / INVERT / RGB_ORDER）`[REF]`→`[OK]`。
+- `bsp_pins.h`：`BSP_PIN_TP_SDA/SCL` **改名**为 `BSP_PIN_I2C_SDA/SCL`，转 `[OK]`；
+  新增 `BSP_I2C_FREQ` 与 `BSP_I2C_ADDR_DEV0..3`（0x18/0x40/0x6A/0x6B），标 `[OK]`。
+- `bsp_caps.h`：`BSP_HAS_TOUCH` 1→0（接口未实现且芯片未找到）。
+- `selftest.cpp`：I2C 与 Touch 拆成两项（原先混报一个 WARN，分不出总线坏还是触摸不在）；
+  扫描前先拉低再拉高 `TP_RST` 并等 100ms，释放可能未解除的复位。自检项 6→7。
+- `display.cpp`：字体由 2 倍改回 1 倍。2 倍时 240x240 只剩 15 行，
+  末行 `N PASS / M WARN / K FAIL` 被挤出屏幕 —— 那是 EVALUATION.md B2 的判读锚点。
+
+### 未验证 / 遗留
+- **CST816 未找到**（0x15 无应答）。本版释放复位后重测，结果见下一版。
+- 四个 I2C 地址上器件的**真实身份未证** —— 没读任何 chip-id，`ES8311/ES7210/QMI8658`
+  目前只是按官方示例目录做的推断。见 SOURCES.md §4.3。
+- 板上确有音频编解码与六轴，但 I2S / SD 引脚一个都没取证，
+  `BSP_HAS_AUDIO_OUT/IN`、`BSP_HAS_SDCARD` 维持 0。
+- 按键仍是 `[REF]`：空闲为高只证明脚上有上拉，**逐个按下未验证**。
+- `BSP_LCD_MEM_W/H` 仍是 `[DOC]`：rotation 0 + offset 0 下没有被真正检验。
+- 背光只做开关，是否 PWM 可调未确认。
+
+# [0.2.0] - 2026-08-06
+
+首次实现显示链路。此前板级是纯骨架（所有 BSP 函数体为空），烧录成功但屏幕恒黑。
+
+> **无对应 tag。** 本版是同一工作流内的中间状态：已构建、已烧录 COM10、实机结果
+> 完整记录在 v0.3.0 条目里，但未单独提交，因此 `touch_lcd_154/v0.2.0` 这个 tag 不存在。
+> 代码从 v0.1.0 直接进入 v0.3.0。
+
+### 变更
+- 新增 `display.h` / `display.cpp`：LovyanGFX `Panel_ST7789` 240x240，
+  含标定图与 `bsp_ui_*` 的板级实现。
+- 新增 `selftest.cpp`：6 项板级自检（PSRAM / Flash / LCD / Touch / WiFi / Btn）。
+- `board.cpp`：实现背光开关与按键读取，不再是空壳。
+- `bsp_pins.h`：**LCD 引脚整体更正**，并新增触摸与按键引脚。
+- `bsp_caps.h`：模组型号按 wiki 更正为 ESP32-S3R8 / 16MB Flash / 8MB PSRAM。
+- `platformio.ini`：补 `flash_size=16MB`、`default_16MB.csv`、`qio_opi`、`-DBOARD_HAS_PSRAM`
+  （此前沿用 devkitc-1 的 4MB 默认值，PSRAM 未开）。
+
+### 撤回
+- v0.1.0 的 LCD 引脚 `SCLK=4 / CS=5 / MOSI=6 / DC=7 / RST=8 / BL=15` 声称来自
+  「Wiki section 3」，但该 wiki 小节只有图片、无文本引脚表，来源不成立；
+  且 GPIO4/5 在官方示例中是按键。详见 SOURCES.md §4.1。
+- v0.1.0 的模组型号 `ESP32-S3-PICO-1-N8R8` 无来源。详见 SOURCES.md §4.2。
+
+### 未验证 / 遗留
+- 全部引脚均为 `[REF]`（官方 Arduino 示例），无一项实机验证过。
+- 面板 GRAM 偏移、RGB 顺序、`INVERT`、SPI 频率上限均未标定。
+- CST816 触摸驱动未实现；从机地址未知。
+- 官方示例目录含 i2s_audio / qmi8658 / sd_card 示例，
+  与 `bsp_caps.h` 的 AUDIO/SDCARD = 0 不符，引脚未取证故暂不改。
+
 # [0.1.0] - 2026-08-05
 - 初步建立骨架 (draft)

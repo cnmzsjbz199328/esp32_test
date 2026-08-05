@@ -7,39 +7,108 @@
 
 | # | 类型 | 名称/URL | 获取日期 | 本地路径 | 是否读完 |
 |---|---|---|---|---|---|
-| 1 | Wiki | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-05 | — | 是 |
+| 1 | Wiki | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-06 | — | 是（正文；引脚图未转录） |
+| 2 | 官方示例 | github.com/waveshareteam/ESP32-S3-Touch-LCD-1.54 → examples/ESP32-S3-LCD-1.54-demo/Arduino-3.2.0/examples/04_gfx_helloworld | 2026-08-06 | — | 是 |
+| 3 | 官方示例 | 同上仓库 → examples/.../09_lvgl_arduino_v9 | 2026-08-06 | — | 是（只读 #define 与总线构造） |
+| 4 | 官方示例 | 同上仓库 → examples/.../02_button_example | 2026-08-06 | — | 是（只读 #define） |
 
 ## 2. 未能获取的资料
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 原理图 PDF | Wiki 页面资源区 | 引脚无法与 wiki 交叉核对，全部维持 `[DOC]` |
-| ESP-IDF BSP 源码 | 未查找 | 0.85 的经验是 I2S DIN、电池分压、面板 GRAM 尺寸只存在于 BSP 源码，本板同类参数目前空白 |
-| Arduino 示例 / Demo 包 | 未查找 | 同上 |
-| PMIC 手册 | 未查找 | 电源相关能力宏一律置 0 |
+| 原理图 PDF | Wiki 页面资源区 | 引脚只有官方示例一个来源，无法交叉核对，全部维持 `[REF]` |
+| Wiki 引脚定义表 | Wiki「Pinout Definition」小节 | 该小节的引脚映射只存在于图片中，正文无表格，**不能作为文本来源引用** |
+| ESP-IDF BSP 源码 | 未查找 | 面板 GRAM 尺寸与偏移、背光是否 PWM 可调目前空白 |
+| CST816 数据手册 | 未查找 | 触摸从机地址与寄存器未知，触摸驱动因此未实现 |
 
 ## 3. 关键参数来源对照
 
+值全部来自官方示例（§1 的 2/3/4），v0.3.0 起其中多数已由实机自检坐实，
+「来源」列因此记为实机 —— 值未变，只是可信度提升（VERSIONING.md §3.1 MINOR ③）。
+
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
-| BSP_PIN_LCD_SCLK | 4 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_MOSI | 6 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_MISO | -1 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_DC | 7 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_RST | 8 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_CS | 5 | Wiki | Wiki section 3 |
-| BSP_PIN_LCD_BL | 15 | Wiki | Wiki section 3 |
-| BSP_PIN_BTN_BOOT | 0 | Wiki | Wiki section 2 |
+| BSP_PIN_LCD_SCLK | 38 | 实机 | 标定图正常，显示链路整体验证 |
+| BSP_PIN_LCD_MOSI | 39 | 实机 | 标定图正常，显示链路整体验证 |
+| BSP_PIN_LCD_MISO | -1 | 实机 | 只写不接，实机无需读回 |
+| BSP_PIN_LCD_DC | 45 | 实机 | 标定图正常，显示链路整体验证 |
+| BSP_PIN_LCD_RST | 40 | 实机 | 标定图正常，显示链路整体验证 |
+| BSP_PIN_LCD_CS | 21 | 实机 | 标定图正常，显示链路整体验证 |
+| BSP_PIN_LCD_BL | 46 | 实机 | 高电平点亮，实机屏幕亮起 |
+| BSP_LCD_SPI_HOST | SPI2_HOST | 实机 | 随显示链路整体验证 |
+| BSP_LCD_SPI_FREQ | 40000000 | 实机 | 该频率下实机无花屏，未上探极限 |
+| BSP_LCD_W | 240 | 实机 | 自检 LCD 项报 240x240 |
+| BSP_LCD_H | 240 | 实机 | 自检 LCD 项报 240x240 |
+| BSP_LCD_MEM_W | 240 | 推定 | ST7789 GRAM 240x320，rotation 0 下未被检验 |
+| BSP_LCD_MEM_H | 320 | 推定 | ST7789 GRAM 240x320，rotation 0 下未被检验 |
+| BSP_LCD_OFFSET_X | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
+| BSP_LCD_OFFSET_Y | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
+| BSP_LCD_INVERT | true | 实机 | 标定图未反色，改 false 会整体反色 |
+| BSP_LCD_RGB_ORDER | false | 实机 | 标定图红绿蓝顺序正确，false = BGR |
+| BSP_PIN_I2C_SDA | 42 | 实机 | 扫描到 4 个设备，引脚确认 |
+| BSP_PIN_I2C_SCL | 41 | 实机 | 扫描到 4 个设备，引脚确认 |
+| BSP_I2C_FREQ | 400000 | 实机 | 该频率下扫描正常 |
+| BSP_I2C_ADDR_DEV0 | 0x18 | 实机 | 扫描在线，疑似 ES8311，身份未证 |
+| BSP_I2C_ADDR_DEV1 | 0x40 | 实机 | 扫描在线，疑似 ES7210，身份未证 |
+| BSP_I2C_ADDR_DEV2 | 0x6A | 实机 | 扫描在线，疑似 QMI8658，身份未证 |
+| BSP_I2C_ADDR_DEV3 | 0x6B | 实机 | 扫描在线，疑似 QMI8658，身份未证 |
+| BSP_PIN_TP_INT | 48 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
+| BSP_PIN_TP_RST | 47 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
+| BSP_PIN_BTN_BOOT | 0 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT1 |
+| BSP_PIN_BTN_KEY | 5 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT2 |
+| BSP_PIN_BTN_PWR | 4 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT3 |
 
-**已知缺口**：触摸控制器型号、触摸 I2C 地址与中断脚、面板 GRAM 尺寸与偏移、模组 Flash/PSRAM 型号 —— wiki 上均查不到，尚未定义进 `bsp_pins.h`。
+**已知缺口**：CST816 是否存在及其从机地址、四个 I2C 地址上器件的真实身份（未读 chip-id）、
+音频 I2S 与 SD 卡引脚、按键逐个按下的对应关系、背光是否 PWM 可调、rotation≠0 时的 GRAM 行为。
 
 ## 4. 存疑与冲突
 
-目前只有 wiki 一份资料，**无法交叉核对，因此本节为空不代表无冲突**。
+### 4.1 已撤回：v0.1.0 的「Wiki section 3」引脚（**屏幕不亮的直接原因之一**）
 
-拿到原理图后需优先核对：触摸中断脚、背光是否 PWM 可调、`LCD_BL` 高有效还是低有效。
+v0.1.0 记录 `SCLK=4 / CS=5 / MOSI=6 / DC=7 / RST=8 / BL=15`，§3 声称来源为「Wiki section 3」。
+复核时发现 wiki 的「Pinout Definition」小节**没有文本引脚表**，映射只存在于图片中，
+那组数字无从核对来源。且其中 GPIO4 / GPIO5 在官方示例 `02_button_example` 里是按键
+（PIN_INPUT3 / PIN_INPUT2），与 LCD 用途直接冲突。v0.2.0 已整体替换为官方示例取值，标记 `[REF]`。
+
+### 4.2 已撤回：模组型号
+
+v0.1.0 的 `BSP_BOARD_MODULE = "ESP32-S3-PICO-1-N8R8"`（8MB Flash）无来源。
+wiki 正文写的是 ESP32-S3R8、16MB 外置 Flash、8MB 堆叠 PSRAM，v0.2.0 按 wiki 更正，
+`platformio.ini` 的 flash_size 与分区表同步改为 16MB。
+
+### 4.3 板上确有音频编解码与六轴，但能力宏仍维持 0
+
+v0.3.0 实机 I2C 扫描在 42/41 上找到四个地址：`0x18`、`0x40`、`0x6A`、`0x6B`。
+结合官方示例目录里的 `01_i2s_audio`、`03_qmi8658_example`，`0x18`/`0x40` 高度疑似
+ES8311/ES7210（与 0.85 板同款，地址一致），`0x6A`/`0x6B` 疑似 QMI8658。
+
+**但身份是推断，不是证据** —— 没读任何一颗的 chip-id 寄存器。
+`bsp_pins.h` 因此只定义 `BSP_I2C_ADDR_DEV0..3` 并标 `[OK]`：
+「该地址上有设备应答」是实测事实，「它是 ES8311」不是。
+
+`BSP_HAS_AUDIO_OUT/IN` 与 `BSP_HAS_SDCARD` 仍为 0，因为 I2S 与 SD 引脚一个都没取证，
+且 `bsp_audio_*` 在本板是空实现 —— 能力宏置 1 的含义是「有此外设**且接口已实现**」。
+
+### 4.4 仍需原理图核对的项
+
+触摸中断脚是否需要上拉、`LCD_BL` 是否 PWM 可调、rotation≠0 时的 GRAM 窗口行为。
+
+### 4.5 CST816 未找到，`BSP_HAS_TOUCH` 由 1 降为 0
+
+v0.2.0 的 I2C 扫描没有找到 CST816（常见地址 0x15）。当时 `BSP_PIN_TP_RST`(GPIO47)
+从未被驱动，芯片可能一直处于复位状态，所以那次扫描不足以定论。
+v0.3.0 已在扫描前拉低再拉高 TP_RST 并等待 100ms，用来区分两种情况。
+
+在此期间 `BSP_HAS_TOUCH` 从 1 降为 0：触摸接口在 `bsp.h` 里一行都没有，
+无论芯片在不在，置 1 都是无凭据的能力声明。
+
+同时 `BSP_PIN_TP_SDA/SCL` 改名为 `BSP_PIN_I2C_SDA/SCL` —— 这条总线上挂着四个器件，
+把它叫「触摸总线」会误导后来者以为它是触摸专用的。
 
 ## 5. 本板与 0.85 的结构性差异
 
-- 240x240 LCD + 电容式触摸屏（0.85 无触摸）。
-- 无音频、无 RGB 灯珠、无 SD、无电池与电源锁存。
+- 240x240 ST7789 LCD + CST816 电容式触摸（0.85 是 128x128 GC9107 且无触摸）。
+- 无电源锁存、无电池分压 ADC，因此 `bsp_board_init()` 不需要抢先拉高锁存脚。
+- LCD 与按键引脚与 0.85 板高度重合（SCLK/MOSI/DC/RST/CS/BL = 38/39/45/40/21/46）。
+  两板疑似共用同一套 Waveshare ESP32-S3 布局，但这是巧合还是设计复用未经证实，
+  改动时不要用一块板的实测结果去推断另一块。

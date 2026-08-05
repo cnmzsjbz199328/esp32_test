@@ -2,29 +2,53 @@
 #include "bsp.h"
 #include "bsp_pins.h"
 
-void bsp_board_init(void) {}
+void bsp_board_init(void)
+{
+    /* 本板无电源锁存（BSP_HAS_PWR_LATCH=0），启动第一件事就是背光引脚。
+     * 官方示例直接 pinMode+digitalWrite，不走 LEDC，这里保持一致 —— 调光
+     * 属于未证实能力（背光是否 PWM 可调见 docs/SOURCES.md §4）。 */
+    pinMode(BSP_PIN_LCD_BL, OUTPUT);
+    digitalWrite(BSP_PIN_LCD_BL, LOW);
+
+    pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_KEY,  INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_PWR,  INPUT_PULLUP);
+}
+
 void bsp_power_off(void) {}
-bool bsp_button_pressed(bsp_btn_t b) { return false; }
-const char* bsp_button_name(bsp_btn_t b) { return NULL; }
 
-void bsp_ui_init(void) {}
-void bsp_ui_clear(void) {}
-void bsp_ui_printf(const char* fmt, ...) {}
-void bsp_ui_status(int line, const char* fmt, ...) {}
-void bsp_ui_bar(int slot, uint16_t value, uint16_t max) {}
-void bsp_ui_flush(void) {}
-uint16_t bsp_ui_cols(void) { return 40; }
-uint16_t bsp_ui_rows(void) { return 30; }
+void bsp_backlight(bool on)
+{
+    digitalWrite(BSP_PIN_LCD_BL, on ? HIGH : LOW);
+}
 
-void bsp_selftest_board_specific(void) {}
-void bsp_display_calibration_pattern(void) {}
+bool bsp_button_pressed(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return digitalRead(BSP_PIN_BTN_BOOT) == LOW;
+        case BSP_BTN_A:    return digitalRead(BSP_PIN_BTN_KEY) == LOW;
+        case BSP_BTN_PWR:  return digitalRead(BSP_PIN_BTN_PWR) == LOW;
+        default:           return false;
+    }
+}
+
+const char* bsp_button_name(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return "BOOT";
+        case BSP_BTN_A:    return "KEY";
+        case BSP_BTN_PWR:  return "PWR";
+        default:           return NULL;
+    }
+}
+
+/* ── 本板没有的外设：保持空实现，调用点由 bsp_caps.h 的能力宏挡住 ── */
 bool bsp_audio_ready(void) { return false; }
 void bsp_audio_beep_startup(void) {}
-void bsp_audio_tone(uint32_t freq, uint32_t ms) {}
+void bsp_audio_tone(uint32_t freq, uint32_t ms, uint8_t amp) {}
 void bsp_led_selftest_sweep(void) {}
 void bsp_led_rainbow_step(void) {}
 void bsp_led_clear(void) {}
-void bsp_button_monitor(void) {}
 void bsp_mic_meter(void) {}
 uint32_t bsp_battery_mv(void) { return 0; }
 int bsp_battery_level(void) { return 0; }
