@@ -17,12 +17,27 @@
 #  error "板级 BSP 与契约层主版本不匹配，请按 docs/VERSIONING.md §3.3 升级该板"
 #endif
 
+/* 版本串一律用这个宏拼装，各板不得手写字面量 —— 手写必然与 bsp_caps.h 漂移。
+ * 形如 "lcd_085 v0.9.0 (draft) / api 1.0 / built Aug  5 2026" */
+#define BSP_STR_HELPER_(x)  #x
+#define BSP_STR_(x)         BSP_STR_HELPER_(x)
+
+#define BSP_VERSION_STRING                                                     \
+    BSP_BOARD_ID " v"                                                          \
+    BSP_STR_(BSP_BOARD_VER_MAJOR) "."                                          \
+    BSP_STR_(BSP_BOARD_VER_MINOR) "."                                          \
+    BSP_STR_(BSP_BOARD_VER_PATCH)                                              \
+    " (" BSP_BOARD_MATURITY ") / api "                                         \
+    BSP_STR_(BSP_API_VERSION_MAJOR) "." BSP_STR_(BSP_API_VERSION_MINOR)        \
+    " / built " __DATE__
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* 供自检打印，让每一份串口日志都能自证来自哪块板的哪个版本 */
-const char* bsp_version_string(void);   /* "lcd_085 v1.2.0 / api 1.0 / built Aug  5 2026" */
+/* 供自检打印，让每一份串口日志都能自证来自哪块板的哪个版本。
+ * 实现一律为 `return BSP_VERSION_STRING;` */
+const char* bsp_version_string(void);
 
 #ifdef __cplusplus
 }

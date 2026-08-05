@@ -25,5 +25,5 @@ bool bsp_charge_raw(void) { return false; }
 
 const char* bsp_version_string(void)
 {
-    return BSP_BOARD_ID " v0.1.0 (draft)";
+    return BSP_VERSION_STRING;
 }
