@@ -1,8 +1,8 @@
 #include <Arduino.h>
 #include "bsp.h"
 
-// 板级与驱动声明（供 main 组合）
-void bsp_selftest_board_specific(void);
+// 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
+// 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
 void bsp_display_calibration_pattern(void);
 bool bsp_audio_ready(void);
 void bsp_audio_beep_startup(void);
@@ -45,7 +45,9 @@ void setup()
     bsp_led_selftest_sweep();
 #endif
 
+    bsp_selftest_begin();
     bsp_selftest_board_specific();
+    bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
 
     delay(5000);       // 留时间看清自检结果
 }
