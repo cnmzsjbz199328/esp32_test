@@ -11,15 +11,17 @@
 | 2 | 官方示例 | github.com/waveshareteam/ESP32-S3-Touch-LCD-1.54 → examples/ESP32-S3-LCD-1.54-demo/Arduino-3.2.0/examples/04_gfx_helloworld | 2026-08-06 | — | 是 |
 | 3 | 官方示例 | 同上仓库 → examples/.../09_lvgl_arduino_v9 | 2026-08-06 | — | 是（只读 #define 与总线构造） |
 | 4 | 官方示例 | 同上仓库 → examples/.../02_button_example | 2026-08-06 | — | 是（只读 #define） |
+| 5 | Wiki | 同 #1 的「Pinout Definition」完整引脚表 + 板载资源清单 + LCD and Its Controller | 2026-08-06 | — | 是（**全表 48 行逐行读完**） |
 
 ## 2. 未能获取的资料
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 原理图 PDF | Wiki 页面资源区 | 引脚只有官方示例一个来源，无法交叉核对，全部维持 `[REF]` |
-| Wiki 引脚定义表 | Wiki「Pinout Definition」小节 | 该小节的引脚映射只存在于图片中，正文无表格，**不能作为文本来源引用** |
-| ESP-IDF BSP 源码 | 未查找 | 面板 GRAM 尺寸与偏移、背光是否 PWM 可调目前空白 |
-| CST816 数据手册 | 未查找 | 触摸从机地址与寄存器未知，触摸驱动因此未实现 |
+| 原理图 PDF | Wiki 页面资源区 | 引脚表已足够，但电池分压比、背光是否 PWM 可调仍无来源 |
+| CST816 数据手册 | 未查找 | 触摸寄存器映射未知，触摸驱动因此未实现 |
+| 芯片 chip-id 实读 | 尚未实现驱动 | I2C 上四颗器件的身份仍靠 wiki 载明 + 地址吻合，未做寄存器级证实 |
+
+> **本节曾有一条错误记载，v0.7.0 已删除。** 详见 §4.8。
 
 ## 3. 关键参数来源对照
 
@@ -39,8 +41,8 @@
 | BSP_LCD_SPI_FREQ | 40000000 | 实机 | 该频率下实机无花屏，未上探极限 |
 | BSP_LCD_W | 240 | 实机 | 自检 LCD 项报 240x240 |
 | BSP_LCD_H | 240 | 实机 | 自检 LCD 项报 240x240 |
-| BSP_LCD_MEM_W | 240 | 推定 | ST7789 GRAM 240x320，rotation 0 下未被检验 |
-| BSP_LCD_MEM_H | 320 | 推定 | ST7789 GRAM 240x320，rotation 0 下未被检验 |
+| BSP_LCD_MEM_W | 240 | Wiki | wiki 称 GRAM 240x320，rotation 0 下未被检验 |
+| BSP_LCD_MEM_H | 320 | Wiki | wiki 称 GRAM 240x320，rotation 0 下未被检验 |
 | BSP_LCD_OFFSET_X | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
 | BSP_LCD_OFFSET_Y | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
 | BSP_LCD_INVERT | true | 实机 | 标定图未反色，改 false 会整体反色 |
@@ -48,15 +50,31 @@
 | BSP_PIN_I2C_SDA | 42 | 实机 | 扫描到 4 个设备，引脚确认 |
 | BSP_PIN_I2C_SCL | 41 | 实机 | 扫描到 4 个设备，引脚确认 |
 | BSP_I2C_FREQ | 400000 | 实机 | 该频率下扫描正常 |
-| BSP_I2C_ADDR_DEV0 | 0x18 | 实机 | 扫描在线，疑似 ES8311，身份未证 |
-| BSP_I2C_ADDR_DEV1 | 0x40 | 实机 | 扫描在线，疑似 ES7210，身份未证 |
-| BSP_I2C_ADDR_DEV2 | 0x6B | 实机 | 扫描在线，疑似 QMI8658，身份未证 |
-| BSP_PIN_TP_INT | 48 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
+| BSP_ES8311_ADDR | 0x18 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES8311 |
+| BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
+| BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
+| BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC，分压比未知 |
+| BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
+| BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
+| BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
+| BSP_PIN_PA_CTRL | 7 | Wiki | 官方表 IO7 PA_CTRL |
+| BSP_PIN_I2S_MCLK | 8 | Wiki | 官方表 IO8 I2S_MCLK |
+| BSP_PIN_I2S_BCLK | 9 | Wiki | 官方表 IO9 I2S_SCLK |
+| BSP_PIN_I2S_LRCK | 10 | Wiki | 官方表 IO10 I2S_LRCK |
+| BSP_PIN_I2S_DIN | 11 | Wiki | 官方表 IO11 I2S_ASDOUT，编解码器 -> ESP32 |
+| BSP_PIN_I2S_DOUT | 12 | Wiki | 官方表 IO12 I2S_DSDIN，ESP32 -> 编解码器 |
+| BSP_PIN_SD_D2 | 13 | Wiki | 官方表 IO13 SD_D2 |
+| BSP_PIN_SD_D3 | 14 | Wiki | 官方表 IO14 SD_D3 |
+| BSP_PIN_SD_CMD | 15 | Wiki | 官方表 IO15 SD_CMD |
+| BSP_PIN_SD_CLK | 16 | Wiki | 官方表 IO16 SD_CLK |
+| BSP_PIN_SD_D0 | 17 | Wiki | 官方表 IO17 SD_D0 |
+| BSP_PIN_SD_D1 | 18 | Wiki | 官方表 IO18 SD_D1 |
+| BSP_PIN_TP_INT | 48 | Wiki | 官方表 IO48 TP_INT，中断未被使用或验证 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
-| BSP_I2C_ADDR_TOUCH | 0x15 | 实机 | 释放复位后应答，疑似 CST816，身份未证 |
-| BSP_PIN_BTN_BOOT | 0 | 实机 | 实测：物理 BOOT 键 = GPIO0 |
-| BSP_PIN_BTN_KEY | 4 | 实机 | 实测：物理 KEY 键 = GPIO4 |
-| BSP_PIN_BTN_PWR | 5 | 实机 | 实测：物理 PWR 键 = GPIO5 |
+| BSP_CST816_ADDR | 0x15 | 实机 | 释放复位后三遍稳定应答 |
+| BSP_PIN_BTN_BOOT | 0 | 实机+wiki | 实测：物理 BOOT 键 = GPIO0，官方名 KEY_MINUS |
+| BSP_PIN_BTN_KEY | 4 | 实机+wiki | 实测：物理 KEY 键 = GPIO4，官方名 KEY_PLUS |
+| BSP_PIN_BTN_PWR | 5 | 实机+wiki | 实测：物理 PWR 键 = GPIO5，官方名 KEY_PWR |
 
 **已知缺口**：五个 I2C 地址上器件的真实身份（一个 chip-id 都没读）、
 音频 I2S 与 SD 卡引脚、BOOT 键是否已逐个按下确认、背光是否 PWM 可调、
@@ -64,12 +82,19 @@ rotation≠0 时的 GRAM 行为。
 
 ## 4. 存疑与冲突
 
-### 4.1 已撤回：v0.1.0 的「Wiki section 3」引脚（**屏幕不亮的直接原因之一**）
+### 4.1 已撤回：v0.1.0 的「Wiki section 3」引脚（**屏幕不亮的直接原因**）
 
 v0.1.0 记录 `SCLK=4 / CS=5 / MOSI=6 / DC=7 / RST=8 / BL=15`，§3 声称来源为「Wiki section 3」。
-复核时发现 wiki 的「Pinout Definition」小节**没有文本引脚表**，映射只存在于图片中，
-那组数字无从核对来源。且其中 GPIO4 / GPIO5 在官方示例 `02_button_example` 里是按键
-（PIN_INPUT3 / PIN_INPUT2），与 LCD 用途直接冲突。v0.2.0 已整体替换为官方示例取值，标记 `[REF]`。
+
+wiki 的 Pinout Definition 表实际写的是
+`IO21 LCD_CS / IO38 LCD_CLK / IO39 LCD_DIN / IO40 LCD_RST / IO45 LCD_DC / IO46 LCD_BL`
+—— **与 v0.1.0 记的那组数字没有一个对得上**。而 GPIO4 / GPIO5 在同一张表里是
+`KEY_PLUS` / `KEY_PWR`，是按键。
+
+所以 v0.1.0 的问题不是「来源不存在」，而是**引用了一个真实存在的来源，却写下了与它完全无关的数字**。
+
+> ⚠️ v0.2.0–v0.6.0 期间本节把撤回理由写成「wiki 没有文本引脚表，那组数字无从核对」。
+> 那个理由是错的，见 §4.8。撤回的**结论**始终成立，错的是给出的**依据**。
 
 ### 4.2 已撤回：模组型号
 
@@ -77,7 +102,19 @@ v0.1.0 的 `BSP_BOARD_MODULE = "ESP32-S3-PICO-1-N8R8"`（8MB Flash）无来源�
 wiki 正文写的是 ESP32-S3R8、16MB 外置 Flash、8MB 堆叠 PSRAM，v0.2.0 按 wiki 更正，
 `platformio.ini` 的 flash_size 与分区表同步改为 16MB。
 
-### 4.3 板上确有音频编解码与六轴，但能力宏仍维持 0
+### 4.3 板上确有音频、SD、电池与六轴，但能力宏仍维持 0
+
+**v0.7.0 更新**：官方板载资源清单已直接点名 NS4150B 功放、ES8311、ES7210、
+QMI8658、TF 卡槽、MX1.25 锂电池接口，引脚表也给全了 IO7~IO12（音频）、
+IO13~IO18（SD）、IO1/2/3（电池）。器件与引脚都不再是猜测。
+
+能力宏 `BSP_HAS_AUDIO_OUT/IN`、`BSP_HAS_SDCARD`、`BSP_HAS_BATTERY`、
+`BSP_HAS_PWR_LATCH` **仍全部为 0**：置 1 的含义是「有此外设**且 bsp_* 接口已实现**」，
+而这些接口在本板全是空实现。有引脚不等于有实现。
+
+以下为 v0.6.0 及之前的记载，保留以显示认知过程：
+
+---
 
 v0.3.0 实机 I2C 扫描在 42/41 上找到四个地址：`0x18`、`0x40`、`0x6A`、`0x6B`。
 结合官方示例目录里的 `01_i2s_audio`、`03_qmi8658_example`，`0x18`/`0x40` 高度疑似
@@ -143,6 +180,39 @@ v0.5.0 实机扫描结果是 `15 18 40 6B`，`miss:6A` —— 0x6A 不在。
 **方法论教训**：`[OK]` 的门槛是「实机验证通过」，不是「实机出现过一次」。
 自检因此改为三遍扫描，并把「中了但不是三遍全中」的地址单列为 `flaky` ——
 时有时无的器件比干脆不在更危险，它会让下一次单次扫描重新把它标成 `[OK]`。
+
+### 4.8 已撤回：「wiki 没有文本引脚表」这条关于**来源本身**的记载
+
+v0.2.0 在 §2 写下：「Wiki 引脚定义表 —— 该小节的引脚映射只存在于图片中，
+正文无表格，不能作为文本来源引用」，并以此作为 §4.1 的撤回依据。
+
+**这条记载是错的。** wiki 的 Pinout Definition 是一张 48 行的完整文本表格，
+逐行列出 GPIO ↔ LCD / SD Card / Codec / IMU / Other 的对应关系。
+同页还有板载资源清单（点名 ES8311 / ES7210 / QMI8658 / NS4150B / TF 卡槽 /
+锂电池接口）与「LCD and Its Controller」小节（点明 ST7789、GRAM 240x320）。
+
+成因：抓取该页时工具返回「页面正文不含引脚表，映射只存在于图片中」，
+**我把工具的一次失败当成了关于来源的事实，直接写进了真值档案。**
+这比引脚写错更严重 —— 它污染的不是一个参数，而是「这份资料能不能用」的判断，
+并因此把后续取证整体导向了官方示例代码这条更窄的路。
+
+**教训**：抓取失败只能记为「未能获取」（§2 的本意），不能升格为
+「该资料不存在此内容」。两者的区别就是「我没拿到」和「它没有」。
+
+### 4.9 v0.7.0 交叉核对结果
+
+官方引脚表与此前实机验证的全部 `[OK]` 项**逐行核对，无一冲突**：
+
+| 参数 | 实机 | 官方表 |
+|---|---|---|
+| LCD CS / CLK / DIN / RST / DC / BL | 21/38/39/40/45/46 | 一致 |
+| I2C SDA / SCL | 42 / 41 | 一致（表中 TP、CODEC、IMU 三者共用此行） |
+| TP RST / INT | 47 / 48 | 一致 |
+| BTN BOOT / KEY / PWR | 0 / 4 / 5 | 一致（官方名 KEY_MINUS / KEY_PLUS / KEY_PWR） |
+
+同时从表中**新增**了此前完全空白的四组引脚：电池（IO1/2/3）、
+音频（IO7~IO12）、IMU 中断（IO6）、SD 卡（IO13~IO18）。
+这四组全部标 `[DOC]`，本板一项都没实测过。
 
 ## 5. 本板与 0.85 的结构性差异
 

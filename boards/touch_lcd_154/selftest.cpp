@@ -26,9 +26,9 @@ static void test_display(void)
  * 0x6A 也不在这里：它曾在 v0.2.0/v0.3.0 的扫描中出现并被标成 [OK]，
  * 但那是**单次开机的一次扫描**，v0.5.0 实机就扫不到了。见 SOURCES.md §4.7。 */
 static const uint8_t k_expected[] = {
-    BSP_I2C_ADDR_DEV0,    // 0x18
-    BSP_I2C_ADDR_DEV1,    // 0x40
-    BSP_I2C_ADDR_DEV2,    // 0x6B
+    BSP_ES8311_ADDR,      // 0x18
+    BSP_ES7210_ADDR,      // 0x40
+    BSP_QMI8658_ADDR,     // 0x6B
 };
 
 #define I2C_SCAN_PASSES 3
@@ -93,7 +93,7 @@ static void test_i2c(void)
 
     /* 触摸单独一项：芯片在不在是一回事，驱动写没写是另一回事。
      * 驱动未实现，所以这一项最好也只能是 WARN。 */
-    const uint8_t tp = hits[BSP_I2C_ADDR_TOUCH];
+    const uint8_t tp = hits[BSP_CST816_ADDR];
     bsp_selftest_report(tp ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
                         "Touch", tp ? "0x15 %d/%d 次应答, 驱动未实现"
                                     : "0x15 无应答(复位已释放)",
