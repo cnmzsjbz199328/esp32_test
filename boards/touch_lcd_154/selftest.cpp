@@ -1,6 +1,9 @@
 #include "bsp.h"
 #include "bsp_pins.h"
 #include "display.h"
+#include "audio.h"
+#include "mic.h"
+#include "sdcard.h"
 
 #include <Wire.h>
 #include <string.h>
@@ -131,10 +134,74 @@ static void test_power(void)
                         (unsigned)raw, (unsigned)mv, lvl, chg);
 }
 
-/* 自检项 = 8：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat
- * v0.2.0 是 6 项，本版把 I2C 总线与触摸拆成两项 —— 混在一起时
+/* ── 音频 ──────────────────────────────────────────────────
+ * I2S 六个引脚全是 [DOC]。**「初始化成功」不等于引脚对**：
+ * i2s_driver_install / i2s_set_pin 只校验 GPIO 编号合法，不校验那头接着什么；
+ * ES8311 的应答走的是 I2C（已知好使），与 I2S 六根线一根都不沾。
+ * 所以这一项即使全绿，也只证明「编解码器在 I2C 上活着、I2S 装得上」——
+ * 引脚对不对的唯一判据是**能不能听见那声 1kHz**。
+ * 因此本项恒为 WARN，等实机听到声音后才允许改成 PASS。 */
+static void test_audio(void)
+{
+    const bool ok = bsp_audio_init(16000, 75);
+
+    uint8_t id1 = 0, id2 = 0;
+    bsp_audio_chip_id(&id1, &id2);
+
+    if (!ok) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio", "ES8311 @0x%02X 初始化失败",
+                            BSP_ES8311_ADDR);
+        return;
+    }
+
+    /* 真正发一声。判读靠耳朵，不靠这行字。 */
+    bsp_audio_tone(1000, 300, 40);
+
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "id %02X%02X 已发声, 需耳朵确认",
+                        id1, id2);
+}
+
+static void test_mic(void)
+{
+    if (!bsp_mic_init(24)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Mic", "ES7210 @0x%02X 初始化失败",
+                            BSP_ES7210_ADDR);
+        return;
+    }
+
+    /* 采一次峰值。全 0 说明 I2S 输入侧（DIN=IO11）没数据 —— 那是引脚
+     * 或时钟的问题，与 ES7210 寄存器写没写进去无关，值得单独看见。 */
+    const uint16_t peak = bsp_mic_peak_level();
+    bsp_selftest_report(peak ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
+                        "Mic", peak ? "ES7210 peak%u, 需对麦确认" : "ES7210 已配置但无数据",
+                        peak);
+}
+
+/* ── SD ────────────────────────────────────────────────────
+ * 挂不上 = WARN 而不是 FAIL：这一层区分不了「没插卡」和「引脚错」。
+ * 报 FAIL 会让「没插卡」这个完全正常的状态污染末行计数。 */
+static void test_sd(void)
+{
+    if (!bsp_sd_init()) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "挂载失败(未插卡?)");
+        return;
+    }
+
+    const uint64_t mb = bsp_sd_size_mb();
+    const bool     rw = bsp_sd_rw_check();
+    bsp_selftest_report(rw ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "SD", "%s %lluMB rw%s", bsp_sd_type(),
+                        (unsigned long long)mb, rw ? "OK" : "失败");
+    bsp_sd_deinit();
+}
+
+/* 自检项 = 11：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat / Audio / Mic / SD
+ * v0.2.0 是 6 项，v0.3.0 把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
- * 比 0.85 的 11 项少是因为音频/SD 的引脚尚未取证，不是漏写。 */
+ * v0.9.0 补上音频/录音/SD 三项，与 0.85 的 11 项持平（那边多 LED、少 Touch）。
+ *
+ * 音频必须排在电池之后、SD 之前：test_audio() 里那声 1kHz 会阻塞 300ms，
+ * 排在前面会让人以为板子卡住了。 */
 void bsp_selftest_board_specific(void)
 {
     test_psram();
@@ -144,6 +211,28 @@ void bsp_selftest_board_specific(void)
     test_wifi();
     test_buttons_idle();
     test_power();
+    test_audio();
+    test_mic();
+    test_sd();
+}
+
+/* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
+ * 麦克风没初始化成功时直接返回，屏幕上就不会出现那条电平条。 */
+void bsp_mic_meter(void)
+{
+    static uint32_t last = 0;
+    static uint16_t peak_hold = 0;
+
+    if (!bsp_mic_ready()) return;
+    if (millis() - last < 50) return;
+    last = millis();
+
+    const uint16_t peak = bsp_mic_peak_level();
+    if (peak > peak_hold) peak_hold = peak;
+    else                  peak_hold = (uint16_t)(peak_hold * 0.9f);
+
+    /* 带衰减的峰值保持：瞬时值在 50ms 刷新率下几乎看不见冲高 */
+    bsp_ui_bar(0, peak_hold, 32768);
 }
 
 struct btn_view_t {

@@ -1,3 +1,70 @@
+# [0.9.0] - 2026-08-06
+
+实现音频（放音 + 录音）与 SD 卡接口。**本板最后两块空实现被填上，一项未测。**
+
+**级别判定**：MINOR ①（能力宏 `BSP_HAS_AUDIO_OUT` / `BSP_HAS_AUDIO_IN` /
+`BSP_HAS_SDCARD` 0→1，接口新增实现，无既有引脚值变动）。
+
+### 新增
+- `audio.h` / `audio.cpp`：ES8311 放音 + NS4150B 功放。I2S 全双工（TX|RX）
+  单端口安装，`bsp_audio_init/tone/write_mono/set_volume/amp/deinit`。
+- `mic.h` / `mic.cpp`：ES7210 双麦录音，`bsp_mic_init/read/peak_level`。
+  **必须在 `bsp_audio_init()` 之后调用** —— 两颗芯片共用 MCLK/BCLK/LRCK
+  (IO8/9/10)，只能跑在同一个 I2S 端口上，端口的安装归放音侧管。
+- `sdcard.h` / `sdcard.cpp`：SD_MMC 4-bit，`bsp_sd_init/size_mb/type/rw_check`。
+  `bsp_sd_rw_check()` 写一个小文件再读回**逐字节**比对：`cardSize()` 只证明
+  「卡认出来了」，**只有 D0 接通的 1-bit 误接也能报出正确容量**。
+- `bsp_audio_chip_id()`：`bsp_audio_init()` 时读 ES8311 的 0xFD/0xFE 并原样保存。
+  **只打印不判定** —— 本仓库没有 ES8311 数据手册（SOURCES.md §2），
+  「0xFD 应该是多少」没有来源。拿记忆里的期望值去判 PASS，
+  就是 §4.7 那个错误的 `[OK]` 换个形式再犯一次。
+
+### 变更
+- `selftest.cpp`：新增 `Audio` / `Mic` / `SD` 三项，自检项 8→11。
+  `bsp_mic_meter()` 从 `board.cpp` 的空实现改为真实电平条（屏底 y≈200）。
+- `board.cpp`：删掉 `bsp_audio_ready/beep_startup/tone`、`bsp_mic_meter` 四个空实现。
+  `bsp_led_*` 三个仍是空实现 —— 本板确实没有 RGB 灯。
+- `bsp_caps.h`：三个能力宏 0→1，并就地写明「宏是 1 不代表这块板真能出声」。
+- `docs/BOARD_MATRIX.md`：五块板的版本/成熟度/能力列全部按 `bsp_caps.h` 重新转录，
+  并声明本表没有独立真值。此前该表写着 `lcd_085 v1.1.0/verified`（实际 v0.9.0/draft）、
+  `touch_lcd_154 v0.1.0` 且触摸列为 ✅（实际 v0.8.0、`BSP_HAS_TOUCH=0`）。
+
+### 撤回（三处已漂移的文档记载，均无参数值变动）
+- `docs/hardware_config.md` 验证总表末行「音频 / SD ｜ 未知 ｜ 引脚未取证，
+  能力宏维持 0」。该行与同表上方的音频/SD 两行**直接矛盾**，v0.7.0 引脚入档时
+  就该删，实际多活了两个版本。
+- `docs/SOURCES.md` §3「已知缺口」中的「音频 I2S 与 SD 卡引脚」。
+  v0.7.0 起这十二行就躺在 §3 表里。缺的从来不是引脚**值**，是引脚的**验证**；
+  两件事写进同一句话，就会让人以为已经解决。
+- `docs/SOURCES.md` §5「无电源锁存、无电池分压 ADC」。这是 v0.1.0 在没拿到
+  引脚表时的推断，却写成了肯定句；官方表明写 IO1/IO2/IO3 三样都有。
+
+> 这三条都不是新错误，是**旧记载没有随新事实一起更新**。
+> 教训：新事实入档时要**反向去搜旧档案里被它推翻的句子**，
+> 否则旧句子会一直活着，而且看起来和真话一模一样。
+
+### 未验证 / 遗留
+
+**本版新增的三套接口，一项都没实机跑过。**
+
+- **音频六线（IO7~IO12）一根都没实测。** 判据是耳朵：自检 `Audio` 项会发一声
+  1kHz/300ms，听见才算。
+- **自检的 `Audio` / `Mic` 两项恒为 WARN，这是设计而非缺陷。** 它们走 I2C，
+  音频数据走 I2S，两组线毫不相干 —— I2S 接错这两项照样全绿。
+  实机听到声音后，才允许把它们改成 PASS 并把引脚转 `[OK]`。
+- **SD 六线（IO13~IO18）未插卡测过。** 挂载失败报 WARN 不是 FAIL：
+  这一层区分不了「没插卡」和「引脚错」。
+- ES8311 的 0xFD/0xFE 能读出来，但读出来的数**没有东西可以对照**。
+  要真正确认器件身份，得先把数据手册弄进 `docs/SOURCES.md` §1。
+- 录音只启用 MIC1+MIC2；ES7210 选到 3 路及以上会自动切 TDM，届时 I2S 侧
+  也要改成 TDM 时隙配置，两边必须一致。
+- `audio.cpp` / `mic.cpp` 与 `boards/lcd_085/` 下的同名文件高度重复。
+  没抽到 `lib/bsp_core/` 是因为那层禁止出现 `BSP_PIN_`（check_layering 规则 2）。
+  两块板都实机验证过之后，再考虑做成「引脚由板级传入」的共享模块。
+- 上一版的电池遗留项全部仍未验证：分压比 3.0 是猜的、`BAT_EN` 是否真是锁存、
+  `bsp_power_off()` 是否有效、充电检测满电时无法证伪。
+- 触摸、IMU 仍是空实现；`BSP_HAS_TOUCH` 维持 0。
+
 # [0.8.0] - 2026-08-06
 
 实现电池与电源锁存接口。**电池已接上，本版就是为验证它而发。**

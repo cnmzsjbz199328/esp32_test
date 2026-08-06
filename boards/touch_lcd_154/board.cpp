@@ -56,14 +56,12 @@ const char* bsp_button_name(bsp_btn_t b)
     }
 }
 
-/* ── 本板没有的外设：保持空实现，调用点由 bsp_caps.h 的能力宏挡住 ── */
-bool bsp_audio_ready(void) { return false; }
-void bsp_audio_beep_startup(void) {}
-void bsp_audio_tone(uint32_t freq, uint32_t ms, uint8_t amp) {}
+/* ── 本板没有的外设：保持空实现，调用点由 bsp_caps.h 的能力宏挡住 ──
+ * v0.9.0 起音频与录音不再在此列 —— 实现分别在 audio.cpp / mic.cpp。
+ * 本板没有 RGB 灯（官方引脚表里没有 WS2812 那一行），LED 三个仍是空实现。 */
 void bsp_led_selftest_sweep(void) {}
 void bsp_led_rainbow_step(void) {}
 void bsp_led_clear(void) {}
-void bsp_mic_meter(void) {}
 
 /* ── 电池 ──────────────────────────────────────────────────
  * 分压比是 [DOC]（沿用 0.85 的 x3.0，本板未标定）。bsp_battery_adc_mv()
