@@ -1,3 +1,21 @@
+# [0.9.2] - 2026-08-06
+
+补建 `docs/SOURCES.md` 资料来源档案，完成 45 个硬件参数/宏的来源登记与 7 份入仓 PDF 原件及官方原理图的交叉核对。
+
+**级别判定**：PATCH（纯文档与来源登记，无引脚参数改动，无能力宏变动）。
+
+### 新增
+- `docs/SOURCES.md`：建立 45 个宏的来源登记表，核对并记录官方文档已知 3 处错误裁决（KEY/PWR 颠倒、offset 2/1 错、SD 写成 SPI）。
+- `docs/refs/ESP32-S3-LCD-0.85-Schematic.pdf`：入库官方原理图原件。
+- `docs/refs/archive.json`：收录并填齐 `archive/lcd_085/` 原件仓的 URL、kind 与 note 说明。
+
+### 变更
+- `docs/hardware_config.md`：补充 `docs/SOURCES.md` 索引链接。
+
+### 未验证 / 遗留
+- 本次为纯文档补建，未进行实机验证。
+- 上一版遗留项（充电检测 GPIO3、电源锁存实战、BLE、四麦 TDM）原样保留。
+
 # [0.9.1] - 2026-08-06
 
 补上 `bsp_audio_init()` 的调用点。**本板的音频从重构起就是死的。**
