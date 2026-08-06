@@ -1,7 +1,7 @@
 # 板级资料取证规程
 
 > 适用范围：为 `boards/<id>/` 建立或修订 `bsp_pins.h`、`docs/SOURCES.md`、`docs/hardware_config.md`。
-> 版本：v1.1 ｜ 日期：2026-08-06 ｜ 配套：[METHOD.md](METHOD.md)、[VERSIONING.md](VERSIONING.md)
+> 版本：v1.2 ｜ 日期：2026-08-06 ｜ 配套：[METHOD.md](METHOD.md)、[VERSIONING.md](VERSIONING.md)
 > 首个完整样例：`boards/geek/`（v0.2.0），本文所有做法都能在那里看到成品。
 
 本文写给**下一个做这件事的人或模型**。照着做，不要发挥。
