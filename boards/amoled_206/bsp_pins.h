@@ -26,6 +26,19 @@
 #define BSP_PIN_AMOLED_RST  8    // [REF] 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET
 #define BSP_PIN_AMOLED_TE   13   // [REF] 原理图 LCD_TE
 
+// --- QSPI 时钟上限（v0.4.0，来源：CO5300 Datasheet V0.00 §6.4 AC Timings）---
+//
+// ⚠️ **写时钟与读时钟差 5 倍**，这是本板最容易埋雷的一处：
+//   TSCYC Clock cycle (Write) MIN  20 ns  ⇒ 50 MHz
+//   TSCYC Clock cycle (Read)  MIN 100 ns  ⇒ 10 MHz
+// 同节 Note 3 独立复述了写侧上限：
+//   "The max SCL sequence of 4-wire QSPI transferring RGB888, RGB666 and RGB555 is 50Mhz."
+//
+// 跑超没有任何编译期或运行期信号，症状只是花屏；而按写侧的 50 MHz 去读寄存器，
+// 症状是读回垃圾值 —— 会被误读成「芯片没响应」而去查引脚。
+#define BSP_AMOLED_QSPI_FREQ_MAX 50000000 // [REF] CO5300 Datasheet V0.00 §6.4 TSCYC Write MIN 20ns + Note 3
+#define BSP_AMOLED_QSPI_READ_FREQ_MAX 10000000 // [REF] CO5300 Datasheet V0.00 §6.4 TSCYC Read MIN 100ns
+
 // ============================================================================
 // Touch — FT3168 I2C 电容触摸控制器 (I2C 地址 0x38)
 // ============================================================================
@@ -33,6 +46,9 @@
 #define BSP_PIN_TOUCH_SCL   14   // [REF] 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL
 #define BSP_PIN_TOUCH_INT   38   // [REF] 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT
 #define BSP_PIN_TOUCH_RST   9    // [REF] 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET
+#define BSP_TOUCH_I2C_FREQ_MAX 400000 // [REF] FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps"
+// ⚠️ I2C 地址 0x38 只有官方示例一个来源 —— FT3168 手册通篇未印出从机地址，
+//    只给了 A[6:0] 的传输格式。手册能背书的是速率上限，不是地址。
 
 // ============================================================================
 // 共享 I2C 总线 (AXP2101 PMIC / PCF85063 RTC / QMI8658 IMU / FT3168 Touch / ES8311 / ES7210)

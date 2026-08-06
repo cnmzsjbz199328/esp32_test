@@ -1,3 +1,41 @@
+# [0.4.0] - 2026-08-06
+
+取 CO5300 与 FT3168 两份官方手册（Resources 页现成直链，各一条 curl）。
+**本板 v0.1.0 起挂了三版的头号缺口「QSPI 时钟频率」就此有了一手来源。**
+
+**级别判定**：MINOR ②（新增本板专属参数宏）。没有任何引脚值或能力宏变化。
+
+### 新增
+
+- `BSP_AMOLED_QSPI_FREQ_MAX` = 50000000 —— CO5300 Datasheet V0.00 §6.4
+  `TSCYC Clock cycle (Write) MIN 20 ns`，同节 Note 3 独立复述：
+  "The max SCL sequence of 4-wire QSPI transferring RGB888, RGB666 and RGB555 is 50Mhz."
+- `BSP_AMOLED_QSPI_READ_FREQ_MAX` = 10000000 —— 同节
+  `TSCYC Clock cycle (Read) MIN 100 ns`。
+
+  **写时钟与读时钟差 5 倍**，两条都要记，因为失败症状完全不同：
+  写超 50 MHz 是花屏（无编译期信号）；用 50 MHz 去**读**寄存器是读回垃圾值，
+  而这一条更阴 —— 看起来像「芯片没响应」，人会去查引脚、查上电时序、查 I2C 地址。
+- `BSP_TOUCH_I2C_FREQ_MAX` = 400000 —— FT3168 Datasheet
+  "Serial interfaces: I2C slave, up to 400Kbps"。
+
+### 已解决的缺口
+
+`SOURCES.md` §2 的「CO5300 芯片数据手册 / FT3168 数据手册 未单独下载」两条已消。
+§4.4 记 QSPI 时序，§4.5 记 FT3168 手册的边界。
+
+### 未验证 / 遗留
+
+- **`0x38` 仍只有官方示例一个来源。** FT3168 手册（17 页，已通读）
+  **通篇没有印出从机地址**，只给了 A[6:0] 的传输格式图。
+  拿到了手册不等于手册回答了你的问题 —— 把「已取手册」和「地址已有一手来源」
+  混为一谈，是 SOURCE_HARVESTING §4.7 的另一种变体。
+- CO5300 手册 226 页，本轮只判读 §6.4；初始化寄存器序列仍依赖 Arduino_CO5300 驱动。
+- AXP2101 手册已入仓未判读，**电池分压系数仍未知**。本板走 PMIC 读电量，
+  不是 GPIO 分压，**不要照抄 lcd_085 的 ×3.0**。
+- `BSP_HAS_TOUCH` 维持 0（v0.3.0 撤回的理由未变：没有 `bsp_touch_*` 实现）。
+- 无实物，全表无一 `[OK]`，成熟度维持 `draft`。
+
 # [0.3.0] - 2026-08-06
 
 **级别判定**：本应 MAJOR ④（能力宏由 1 降为 0），因 draft 降为 MINOR，见 VERSIONING.md §3.1.1。

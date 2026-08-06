@@ -16,6 +16,9 @@
 | 7 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-06-xiaozhi-ai-application-tutorial.pdf | 是（232KB 打印件，比对确认缺图） |
 | 8 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-07-xiaozhi-ai-application-tutorial.pdf | 是（1.93MB 打印件，比对确认含完整流程图） |
 | 9 | 官方示例 | pin_config.h（摘自官方 Demo repo examples/arduino/libraries/Mylibrary/pin_config.h） | 2026-08-06 | boards/amoled_206/docs/refs/demo/pin_config.h | 是（硬件引脚定义与芯片型号选择宏） |
+| 10 | Datasheet | CO5300 Datasheet V0.00，https://files.waveshare.com/wiki/common/CO5300_Datasheet_V0.00.pdf | 2026-08-06 | archive/amoled_206/CO5300_Datasheet_V0.00.pdf | 部分（226 页；§6.4 AC Timings 读完，寄存器章节未通读） |
+| 11 | Datasheet | FT3168 Datasheet，https://files.waveshare.com/wiki/common/FT3168.pdf | 2026-08-06 | archive/amoled_206/FT3168.pdf | 是（17 页，I2C 接口规格与引脚定义读完） |
+| 12 | Datasheet | AXP2101 (X-Powers) 充电规格，https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf | 2026-08-06 | archive/amoled_206/X-power-AXP2101_SWcharge_V1.0.pdf | 否（已入仓，本轮未判读） |
 
 > 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
 > 7 份 Wiki PDF 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
@@ -26,8 +29,9 @@
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
 | 官方示例 Demo 完整压缩包 / 完整源码仓 | Resources 页给出 GitHub 链接，本轮在线查阅了 `pin_config.h` 与 `Arduino_CO5300` 等文件并将 `pin_config.h` 摘录入库，完整 repo 未下载入库 | 完整工程代码未全部归档 |
-| CO5300 芯片数据手册 | Resources 页有直链 `CO5300_Datasheet_V0.00.pdf`，本轮未单独下载 | 寄存器与 QSPI 时序参数依赖 Arduino_CO5300 驱动与原理图互证 |
-| FT3168 数据手册 | Resources 页有直链 `FT3168.pdf`，本轮未单独下载 | 寄存器映射与手势中断逻辑依赖 SensorLib/Arduino_DriveBus 示例 |
+| CO5300 **寄存器初始化序列** | 手册已取（§1 #10，226 页），本轮只判读 §6.4 AC Timings | **QSPI 时序上限已解决**（见 §4）。初始化寄存器序列仍依赖 Arduino_CO5300 驱动，未与手册寄存器章节逐条对过 |
+| FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕 | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表 —— 0x38 与手势中断逻辑仍只有官方示例一个来源 |
+| AXP2101 PMIC 判读 | 手册已入仓（§1 #12），本轮未读 | **电池分压系数仍未知。** 本板是 PMIC 电源管理，电量经 AXP2101 读取而非 GPIO 分压，**不要照抄 lcd_085 的 ×3.0** |
 | PCB 板载丝印实物照片 | 无实物 | 外壳与 PCB 丝印标记无法实物核对 |
 | 实物 | 无 | 全表无一 `[OK]`，本板永远停在 v0.x draft |
 
@@ -45,10 +49,13 @@
 | BSP_PIN_AMOLED_D3 | 7 | 原理图+示例 | 原理图 SIO3 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO3 |
 | BSP_PIN_AMOLED_RST | 8 | 原理图+示例 | 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET |
 | BSP_PIN_AMOLED_TE | 13 | 原理图 | 原理图 LCD_TE |
+| BSP_AMOLED_QSPI_FREQ_MAX | 50000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Write MIN 20ns + Note 3 |
+| BSP_AMOLED_QSPI_READ_FREQ_MAX | 10000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Read MIN 100ns |
 | BSP_PIN_TOUCH_SDA | 15 | 原理图+示例 | 原理图 TP_SDA + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SDA |
 | BSP_PIN_TOUCH_SCL | 14 | 原理图+示例 | 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL |
 | BSP_PIN_TOUCH_INT | 38 | 原理图+示例 | 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT |
 | BSP_PIN_TOUCH_RST | 9 | 原理图+示例 | 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET |
+| BSP_TOUCH_I2C_FREQ_MAX | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
 | BSP_PIN_I2C_SDA | 15 | 原理图 | 原理图 ESP32_SDA / TP_SDA 共享总线 |
 | BSP_PIN_I2C_SCL | 14 | 原理图 | 原理图 ESP32_SCL / TP_SCL 共享总线 |
 | BSP_PIN_SD_CMD | 1 | 原理图+示例 | 原理图 MOSI / 示例 SDMMC_CMD=1 |
@@ -104,6 +111,42 @@ v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=
 - `wiki-06-xiaozhi-ai-application-tutorial.pdf` (232 KB)：文本完整，但 HTML 打印时丢失了所有 Markdown/HTML 图片。
 - `wiki-07-xiaozhi-ai-application-tutorial.pdf` (1.93 MB)：完整包含全部流程图与软件配置截图。
 - 判读结论：两份教程均为 XiaoZhi AI 烧录及 ESP-IDF 配置流程，均未包含任何硬件 Pinout 表格或原理图信息。
+
+### 4.4 QSPI 写时钟与读时钟差 5 倍（v0.4.0）
+
+`CO5300 Datasheet V0.00` §6.4 AC Timings Characteristics：
+
+| 参数 | 条件 | MIN | 换算 |
+|---|---|---|---|
+| TSCYC | Clock cycle (**Write**) | 20 ns | **50 MHz** |
+| TSCYC | Clock cycle (**Read**) | 100 ns | **10 MHz** |
+
+同节 Note 3 独立复述了写侧上限：
+> "The max SCL sequence of 4-wire QSPI transferring RGB888, RGB666 and RGB555 is 50Mhz."
+
+**这是本板 v0.1.0 起挂了三版的头号缺口**（原话：「QSPI 时钟频率 —— 跑超会花屏，
+且没有编译期信号」），现在有了一手手册来源。
+
+两条都要记，因为**它们的失败症状完全不同**：
+
+- 写超过 50 MHz → 花屏。没有任何编译期或运行期信号；
+- 用写侧的 50 MHz 去**读**寄存器 → 读回垃圾值。这一条更阴 ——
+  症状看起来像「芯片没响应」，人会去查引脚、查上电时序、查 I2C 地址，
+  而实际只是读时钟超了 10 倍。
+
+写侧同时有两个独立表述（时序表 + Note 3）互相印证；读侧只有时序表一处。
+按 SOURCE_HARVESTING §1，**互证不升级为 `[OK]`**，两条都是 `[REF]`。
+
+### 4.5 FT3168 手册背书的是速率，不是地址（v0.4.0）
+
+FT3168 手册（17 页）已通读，能确认的是：
+- "Serial interfaces: I2C slave, up to 400Kbps" → `BSP_TOUCH_I2C_FREQ_MAX`；
+- 引脚定义（SCL pin 20 / SDA pin 21）与 INT/RST 上电要求。
+
+**但手册通篇没有印出从机地址**，只给了 A[6:0] 的传输格式图。
+所以 `0x38` 至今仍**只有官方示例一个来源** —— 拿到了手册不等于手册回答了你的问题。
+把「已取手册」和「地址已有一手来源」混为一谈，就是又一次
+「取证到了不等于有支持」（SOURCE_HARVESTING §4.7）的变体。
 
 ## 5. 本板与其它板的结构性差异
 

@@ -11,12 +11,36 @@
  ],
  "files": [
   {
+   "file": "CO5300_Datasheet_V0.00.pdf",
+   "bytes": 9320844,
+   "sha256": "20161057fcb09a02f4abb1573b3fe54387437fe4c79e166bf516440f6357cfc8",
+   "url": "https://files.waveshare.com/wiki/common/CO5300_Datasheet_V0.00.pdf",
+   "note": "AMOLED 驱动 IC 手册。§6.4 AC Timings 是 QSPI 写 50MHz / 读 10MHz 上限的一手来源（SOURCES §4.4）",
+   "kind": "download"
+  },
+  {
    "file": "ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf",
    "kind": "download",
    "bytes": 1347665,
    "sha256": "6d531fb458863c666210c92294a07204d675bcb7997a54fc219d92fadbbacf9d",
    "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/main/Schematic/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf",
    "note": "官方原理图 V1.0 原件。一手真值。已抄送副本至 boards/amoled_206/docs/refs/。"
+  },
+  {
+   "file": "FT3168.pdf",
+   "bytes": 435112,
+   "sha256": "740376fada2283104eb0f963265dfe85b54c2cf2f6e2c1c216d2f6c6331b9069",
+   "url": "https://files.waveshare.com/wiki/common/FT3168.pdf",
+   "note": "触摸控制器手册。给出 I2C ≤400kbps 与引脚定义，但**通篇无从机地址**（SOURCES §4.5）",
+   "kind": "download"
+  },
+  {
+   "file": "X-power-AXP2101_SWcharge_V1.0.pdf",
+   "bytes": 1434506,
+   "sha256": "e3754322312be3b3bbddba880efa036bd6575d59aac8a58e603608bcbc19a795",
+   "url": "https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf",
+   "note": "PMIC 充电规格。已入仓未判读 —— 本板电量走 PMIC 而非 GPIO 分压",
+   "kind": "download"
   },
   {
    "file": "wiki-01-main.pdf",
