@@ -159,7 +159,17 @@ static void test_audio(void)
     /* 真正发一声。判读靠耳朵，不靠这行字。 */
     bsp_audio_tone(1000, 300, 40);
 
-    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "id %02X%02X 已发声, 需耳朵确认",
+    /* v0.11.0：chip-id 从「打印」升级为「判定」—— 期望值来自 ES8311 手册
+     * REGISTER 0XFD/0XFE，见 bsp_pins.h。对不上说明 0x18 上应答的不是 ES8311，
+     * 那是身份问题，比「没听见声音」严重，所以单独报 FAIL 而不是并进 WARN。 */
+    if (id1 != BSP_ES8311_CHIP_ID1 || id2 != BSP_ES8311_CHIP_ID2) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio",
+                            "id %02X%02X != 期望 %02X%02X (非 ES8311?)",
+                            id1, id2, BSP_ES8311_CHIP_ID1, BSP_ES8311_CHIP_ID2);
+        return;
+    }
+
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "ES8311 id %02X%02X 确认, 已发声, 需耳朵确认",
                         id1, id2);
 }
 

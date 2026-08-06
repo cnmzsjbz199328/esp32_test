@@ -52,6 +52,10 @@
 // 地址为实机三遍扫描稳定命中；器件身份取自官方板载资源清单（§1 #5），
 // 但**仍未读任何 chip-id** —— 两个来源指向同一结论不等于寄存器级证实。
 #define BSP_ES8311_ADDR     0x18 // [OK] 三遍稳定在线，wiki 载明为 ES8311
+// v0.11.0：ES8311 手册入档，chip-id 终于有了**期望值**。在此之前自检只能
+// 把 0xFD/0xFE 的读数原样打印（「读出来了」），不敢判 PASS（没做到「认出来了」）。
+#define BSP_ES8311_CHIP_ID1 0x83 // [REF] ES8311 Datasheet REGISTER 0XFD - CHIP, DEFAULT 1000 0011: CHIP_ID1 = 0x83
+#define BSP_ES8311_CHIP_ID2 0x11 // [REF] ES8311 Datasheet REGISTER 0XFE - CHIP, DEFAULT 0001 0001: CHIP_ID2 = 0x11
 #define BSP_ES7210_ADDR     0x40 // [OK] 三遍稳定在线，wiki 载明为 ES7210
 #define BSP_QMI8658_ADDR    0x6B // [OK] 三遍稳定在线，wiki 载明为 QMI8658
 
@@ -60,7 +64,9 @@
 // ============================================================================
 #define BSP_PIN_TP_RST      47   // [OK] 拉高后 0x15 才应答，复位脚身份确认
 #define BSP_PIN_TP_INT      48   // [DOC] 官方表 IO48 TP_INT，中断未被使用或验证
-#define BSP_CST816_ADDR     0x15 // [OK] 释放复位后三遍稳定应答
+#define BSP_CST816_ADDR     0x15 // [OK] 释放复位后三遍稳定应答 + CST816S Datasheet: 7-bit device address 0x15
+// CST816S 有身份寄存器 ChipID@0xA7 / ProjID@0xA8 / FwVersion@0xA9（寄存器声明书已入档），
+// 但**手册没有印出 ChipID 的期望值** —— 与 ES8311 不同，这里只能读不能判。
 
 // ============================================================================
 // 按键（均为低电平有效，需 INPUT_PULLUP）

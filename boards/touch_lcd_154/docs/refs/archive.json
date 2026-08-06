@@ -11,6 +11,38 @@
  ],
  "files": [
   {
+   "file": "CST816S_Datasheet_EN.pdf",
+   "bytes": 860974,
+   "sha256": "d9c644a9280c9b49ee5ccdb58be187564a244f4d5e01294a9f4ed601a8bdad7e",
+   "url": "https://files.waveshare.com/wiki/common/CST816S_Datasheet_EN.pdf",
+   "note": "触摸控制器手册。印出 7-bit 从机地址 0x15，为实机观测到的 0x15 提供一手背书",
+   "kind": "download"
+  },
+  {
+   "file": "CST816S_register_declaration.pdf",
+   "bytes": 66813,
+   "sha256": "696d3517c7c21ea575f4cd63b6debc20727b74ef1b5188ecdf23bec6b5867b43",
+   "url": "https://files.waveshare.com/wiki/common/CST816S_register_declaration.pdf",
+   "note": "触摸寄存器声明书。含 ChipID@0xA7 / ProjID@0xA8 / FwVersion@0xA9，但未印出 ChipID 期望值",
+   "kind": "download"
+  },
+  {
+   "file": "ES7210-datasheet.pdf",
+   "bytes": 778043,
+   "sha256": "2928a1e361e8f549b189e596c766630a19a18e5a6f196702f3e153bccc20fce1",
+   "url": "https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf",
+   "note": "录音 ADC。11 页，是产品简介不是寄存器手册 —— 无寄存器表、无 chip-id、无从机地址",
+   "kind": "download"
+  },
+  {
+   "file": "ES8311.DS.pdf",
+   "bytes": 729315,
+   "sha256": "be42a2cb09093378feaccf55c227be579edc5a17786a11cc34254ea91264538a",
+   "url": "https://files.waveshare.com/wiki/common/ES8311.DS.pdf",
+   "note": "放音编解码器手册。REGISTER 0XFD/0XFE 是 chip-id 期望值 0x83/0x11 的一手来源",
+   "kind": "download"
+  },
+  {
    "file": "ESP32-S3-LCD-1.54-Schematic.pdf",
    "bytes": 773345,
    "sha256": "3f551b71e2e80eaa4a766f3aa6cba623332554068524e42df629a51835c87102",

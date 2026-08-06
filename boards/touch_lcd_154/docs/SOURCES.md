@@ -20,6 +20,10 @@
 | 11 | Wiki 子页 | Development Environment Setup - Arduino (wiki-06-working-with-arduino.pdf) | 2026-08-06 | — | 是（27 页全读） |
 | 12 | Wiki 子页 | Development Environment Setup - ESP-IDF (wiki-07-working-with-esp-idf.pdf) | 2026-08-06 | — | 是（18 页全读） |
 | 13 | Wiki 子页 | XiaoZhi AI Application Tutorial (wiki-08-xiaozhi-ai-application-tutorial.pdf) | 2026-08-06 | — | 是（17 页全读） |
+| 14 | Datasheet | ES8311 Datasheet，https://files.waveshare.com/wiki/common/ES8311.DS.pdf | 2026-08-06 | archive/touch_lcd_154/ES8311.DS.pdf | 是（31 页；REGISTER 0XFD/0XFE 给出 chip-id **期望值**） |
+| 15 | Datasheet | ES7210 Datasheet，https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf | 2026-08-06 | archive/touch_lcd_154/ES7210-datasheet.pdf | 是（11 页；是产品简介不是寄存器手册，见 §2） |
+| 16 | Datasheet | CST816S Datasheet EN，https://files.waveshare.com/wiki/common/CST816S_Datasheet_EN.pdf | 2026-08-06 | archive/touch_lcd_154/CST816S_Datasheet_EN.pdf | 是（10 页；印出 7-bit 从机地址 0x15） |
+| 17 | Datasheet | CST816S 寄存器声明书，https://files.waveshare.com/wiki/common/CST816S_register_declaration.pdf | 2026-08-06 | archive/touch_lcd_154/CST816S_register_declaration.pdf | 是（5 页，完整寄存器表） |
 
 > 八份 wiki PDF 原件**未入库**，存放在不被跟踪的 `archive/touch_lcd_154/`，
 > 清单是被跟踪的 [refs/archive.json](refs/archive.json)（含字节数、sha256、来源 URL）。
@@ -29,9 +33,9 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| CST816 数据手册 | 未查找 | 触摸寄存器映射未知，触摸驱动因此未实现 |
-| ES8311 / ES7210 数据手册 | 未查找 | chip-id 寄存器**的期望值**没有来源。v0.9.0 起自检会读 ES8311 的 0xFD/0xFE 并原样打印，但不敢判 PASS —— 拿记忆里的数字当期望值，就是 §4.7 那个错误的 `[OK]` 换一种形式 |
-| 芯片 chip-id 的**判定依据** | 见上一行 | I2C 上四颗器件的身份仍靠 wiki 载明 + 地址吻合。v0.9.0 只做到「读出来了」，没做到「认出来了」 |
+| CST816S **ChipID 的期望值** | 手册与寄存器声明书均已取（§1 #16/#17） | 寄存器映射已解决；`ChipID@0xA7` / `ProjID@0xA8` / `FwVersion@0xA9` 三个身份寄存器都有了，**但手册没有印出 ChipID 应当读到什么** —— 与 ES8311 不同，这里仍只能读不能判 |
+| ES7210 **寄存器手册** | 手册已取（§1 #15） | 拿到的 11 页是**产品简介，不是寄存器手册** —— 没有寄存器表，没有 chip-id 寄存器，也没印出从机地址（只说 AD0/AD1 两脚决定 I2C 地址）。ES7210 的身份至今仍靠 wiki 载明 + 地址吻合 |
+| 芯片 chip-id 的**判定依据** | 见上两行 | **ES8311 已解决**（0xFD=0x83 / 0xFE=0x11，手册印出，v0.11.0 起自检真判）。CST816S 的地址有了手册背书但 ChipID 期望值仍无。**ES7210 一样都没有** —— 四颗器件里只有一颗做到了「认出来」 |
 
 > **本节变化**：原理图 PDF 现已获取（见 §1 #6），因此电池分压与背光电路已具备原理图级来源。
 
@@ -64,6 +68,8 @@
 | BSP_PIN_I2C_SCL | 41 | 实机 | 扫描到 4 个设备，引脚确认 |
 | BSP_I2C_FREQ | 400000 | 实机 | 该频率下扫描正常 |
 | BSP_ES8311_ADDR | 0x18 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES8311 |
+| BSP_ES8311_CHIP_ID1 | 0x83 | Datasheet | ES8311 Datasheet REGISTER 0XFD - CHIP, DEFAULT 1000 0011: CHIP_ID1 = 0x83 |
+| BSP_ES8311_CHIP_ID2 | 0x11 | Datasheet | ES8311 Datasheet REGISTER 0XFE - CHIP, DEFAULT 0001 0001: CHIP_ID2 = 0x11 |
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
 | BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
@@ -85,7 +91,7 @@
 | BSP_PIN_SD_D1 | 18 | Wiki | 官方表 IO18 SD_D1 |
 | BSP_PIN_TP_INT | 48 | Wiki | 官方表 IO48 TP_INT，中断未被使用或验证 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
-| BSP_CST816_ADDR | 0x15 | 实机 | 释放复位后三遍稳定应答 |
+| BSP_CST816_ADDR | 0x15 | 实机+Datasheet | 释放复位后三遍稳定应答 + CST816S Datasheet: 7-bit device address 0x15 |
 | BSP_PIN_BTN_BOOT | 0 | 实机+wiki | 实测：物理 BOOT 键 = GPIO0，官方名 KEY_MINUS |
 | BSP_PIN_BTN_KEY | 4 | 实机+wiki | 实测：物理 KEY 键 = GPIO4，官方名 KEY_PLUS |
 | BSP_PIN_BTN_PWR | 5 | 实机+wiki | 实测：物理 PWR 键 = GPIO5，官方名 KEY_PWR |

@@ -22,11 +22,11 @@ static es8311_handle_t s_es    = nullptr;
 static uint32_t        s_rate  = 0;
 static bool            s_ready = false;
 
-/* 芯片 ID 寄存器（0xFD/0xFE）的原始读数，供自检打印。
- * 只读不判：本仓库至今没有 ES8311 数据手册（SOURCES.md §2），
- * 「0xFD 应该是多少」没有来源。拿一个记忆里的期望值去判 PASS/FAIL，
- * 就是 §4.7 那个错误的 [OK] 换个形式再犯一次。先把实测值打出来，
- * 等手册入档再谈「身份确认」。 */
+/* 芯片 ID 寄存器（0xFD/0xFE）的原始读数。
+ * v0.11.0 起**既读也判**：ES8311 数据手册已入档（SOURCES.md §1），
+ * REGISTER 0XFD 的 CHIP_ID1 = 0x83、0XFE 的 CHIP_ID2 = 0x11 是手册印出来的
+ * 期望值，不是记忆里的数字 —— 这个区别正是 v0.9.0 当初只敢打印不敢判的原因。
+ * 期望值定义在 bsp_pins.h（BSP_ES8311_CHIP_ID1/2），带 [REF] 与手册出处。 */
 static uint8_t s_chip_id[2] = { 0, 0 };
 
 static void read_chip_id(void)
