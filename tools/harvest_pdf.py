@@ -380,7 +380,7 @@ def verify(board):
             continue
         print('  %-34s ok' % e['file'])
 
-    extra = set(os.listdir(src)) - {e['file'] for e in data['files']} if os.path.isdir(src) else set()
+    extra = {x for x in (set(os.listdir(src)) - {e['file'] for e in data['files']}) if os.path.isfile(os.path.join(src, x))} if os.path.isdir(src) else set()
     for x in sorted(extra):
         print('  %-34s 未登记，跑 --manifest 收进清单' % x)
 

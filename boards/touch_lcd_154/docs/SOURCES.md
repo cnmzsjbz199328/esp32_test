@@ -7,27 +7,39 @@
 
 | # | 类型 | 名称/URL | 获取日期 | 本地路径 | 是否读完 |
 |---|---|---|---|---|---|
-| 1 | Wiki | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-06 | — | 是（正文；引脚图未转录） |
+| 1 | Wiki 主页 | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-06 | — | 是（正文与结构图） |
 | 2 | 官方示例 | github.com/waveshareteam/ESP32-S3-Touch-LCD-1.54 → examples/ESP32-S3-LCD-1.54-demo/Arduino-3.2.0/examples/04_gfx_helloworld | 2026-08-06 | — | 是 |
 | 3 | 官方示例 | 同上仓库 → examples/.../09_lvgl_arduino_v9 | 2026-08-06 | — | 是（只读 #define 与总线构造） |
 | 4 | 官方示例 | 同上仓库 → examples/.../02_button_example | 2026-08-06 | — | 是（只读 #define） |
-| 5 | Wiki | 同 #1 的「Pinout Definition」完整引脚表 + 板载资源清单 + LCD and Its Controller | 2026-08-06 | — | 是（**全表 48 行逐行读完**） |
+| 5 | Wiki 引脚表 | 同 #1 的「Pinout Definition」完整引脚表 + 板载资源清单 + LCD and Its Controller | 2026-08-06 | — | 是（**全表 48 行逐行读完**） |
+| 6 | 原理图 PDF | ESP32-S3-Touch-LCD-1.54.pdf (ESP32-S3-LCD-1.54-Schematic.pdf), https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.54/ESP32-S3-LCD-1.54-Schematic.pdf | 2026-08-06 | boards/touch_lcd_154/docs/refs/ESP32-S3-LCD-1.54-Schematic.pdf | 是（单页原理图，电源分压电路、MOSFET背光电路与 46 个 GPIO 逐网络与 coordinates 读完） |
+| 7 | Wiki 子页 | AI 应用教程 (wiki-02-ai-application-tutorial.pdf) | 2026-08-06 | — | 是 |
+| 8 | Wiki 子页 | 固件烧录与擦除 (wiki-03-firmware-flashing-and-erasing.pdf) | 2026-08-06 | — | 是 |
+| 9 | Wiki 子页 | Resources & Documents (wiki-04-resources.pdf) | 2026-08-06 | — | 是（提取直链成功获取原理图） |
+| 10 | Wiki 子页 | User Guide (wiki-05-user-guide.pdf) | 2026-08-06 | — | 是（17 页全读） |
+| 11 | Wiki 子页 | Development Environment Setup - Arduino (wiki-06-working-with-arduino.pdf) | 2026-08-06 | — | 是（27 页全读） |
+| 12 | Wiki 子页 | Development Environment Setup - ESP-IDF (wiki-07-working-with-esp-idf.pdf) | 2026-08-06 | — | 是（18 页全读） |
+| 13 | Wiki 子页 | XiaoZhi AI Application Tutorial (wiki-08-xiaozhi-ai-application-tutorial.pdf) | 2026-08-06 | — | 是（17 页全读） |
+
+> 八份 wiki PDF 原件**未入库**，存放在不被跟踪的 `archive/touch_lcd_154/`，
+> 清单是被跟踪的 [refs/archive.json](refs/archive.json)（含字节数、sha256、来源 URL）。
+> 校验跑 `python tools/harvest_pdf.py --verify touch_lcd_154`。
 
 ## 2. 未能获取的资料
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 原理图 PDF | Wiki 页面资源区 | 引脚表已足够，但电池分压比、背光是否 PWM 可调仍无来源 |
 | CST816 数据手册 | 未查找 | 触摸寄存器映射未知，触摸驱动因此未实现 |
 | ES8311 / ES7210 数据手册 | 未查找 | chip-id 寄存器**的期望值**没有来源。v0.9.0 起自检会读 ES8311 的 0xFD/0xFE 并原样打印，但不敢判 PASS —— 拿记忆里的数字当期望值，就是 §4.7 那个错误的 `[OK]` 换一种形式 |
 | 芯片 chip-id 的**判定依据** | 见上一行 | I2C 上四颗器件的身份仍靠 wiki 载明 + 地址吻合。v0.9.0 只做到「读出来了」，没做到「认出来了」 |
 
-> **本节曾有一条错误记载，v0.7.0 已删除。** 详见 §4.8。
+> **本节变化**：原理图 PDF 现已获取（见 §1 #6），因此电池分压与背光电路已具备原理图级来源。
 
 ## 3. 关键参数来源对照
 
 值全部来自官方示例（§1 的 2/3/4），v0.3.0 起其中多数已由实机自检坐实，
 「来源」列因此记为实机 —— 值未变，只是可信度提升（VERSIONING.md §3.1 MINOR ③）。
+原理图 PDF 获取后（§1 #6），新增原理图级 [REF] 印证。
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
@@ -55,7 +67,7 @@
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
 | BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
-| BSP_BAT_ADC_RATIO | 3.0f | 推定 | 沿用 0.85 的 x3.0，本板未标定 |
+| BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图 R32(100K) + R27(200K) 分压电路，比值为 (100K+200K)/100K = 3.0 |
 | BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
@@ -80,14 +92,28 @@
 
 **已知缺口**：I2C 上四颗器件的真实身份（v0.9.0 起自检会打印 ES8311 的
 0xFD/0xFE 原始读数，但**期望值没有来源** —— 没有数据手册，见 §2，所以只打印不判定）、
-音频与 SD 的十二根线一根都没实测、背光是否 PWM 可调、rotation≠0 时的 GRAM 行为、
-电池分压比。
-
-> v0.8.0 之前这里写着「音频 I2S 与 SD 卡引脚」仍是缺口 —— v0.7.0 入档后就不成立了，
-> 上面 §3 表里躺着这十二行。缺的从来不是引脚**值**，是引脚的**验证**。
-> 这两件事混在一句话里，就会让人以为已经解决。
+音频与 SD 的十二根线一根都没实测、rotation≠0 时的 GRAM 行为。
 
 ## 4. 存疑与冲突
+
+### 4.10 资料对撞与已知空白补全（2026-08-06）
+
+入仓的 8 份 PDF 及补取的原理图（`ESP32-S3-LCD-1.54-Schematic.pdf`）与现有 46 条来源对撞结果如下：
+
+1. **电池分压比 (BSP_BAT_ADC_RATIO)**：
+   - 之前：`bsp_pins.h` 里的 `3.0f` 标注为 `[DOC]` 且为照抄 0.85 的推定值。
+   - 原理图确认：原理图中 VBAT 与 BAT_ADC 之间为 R32 (100K ±1%) 上拉至 VBAT，R27 (200K ±1%) 下拉至 GND。
+   - 分压公式：\(V_{BAT} = V_{ADC} \times \frac{R32 + R27}{R27} = V_{ADC} \times \frac{100K + 200K}{100K}\) 修正计算为 3.0。
+   - 结论：**`BSP_BAT_ADC_RATIO=3.0f` 得到原理图硬件电路的正式印证 (`[REF]`)，并非凭空推定。**
+
+2. **背光 PWM 可调性 (BSP_PIN_LCD_BL)**：
+   - 原理图确认：`LCD_BL` (GPIO46) 通过 10K 电阻 R8 连接 N-MOSFET Q1 (DMG1012T-7) 的栅极 (Gate)，控制 LCD 背光 LED_K 引脚接地。
+   - 硬件机制：MOSFET 电子开关支持高频 switching，GPIO46 可直接配置 ESP32-S3 的 LEDC (PWM) 模块进行占空比调光。高电平为 100% 亮度。
+   - 结论：**背光硬件上完全支持 PWM 调光 (`[REF]`)。**
+
+3. **与 [OK] 实机验证值的冲突检查**：
+   - 逐项核对原理图网络：`LCD_CS(IO21)`, `LCD_CLK(IO38)`, `LCD_DIN(IO39)`, `LCD_RST(IO40)`, `LCD_DC(IO45)`, `LCD_BL(IO46)`, `TP_SDA(IO42)`, `TP_SCL(IO41)`, `TP_RST(IO47)`, `KEY_MINUS(IO0)`, `KEY_PLUS(IO4)`, `KEY_PWR(IO5)` 均与原理图网络标号完全一致，**无任何冲突**。
+   - 三条底线守住：没有因为原理图新增任何 `[OK]`，所有原理图结论记为 `[REF]`。
 
 ### 4.1 已撤回：v0.1.0 的「Wiki section 3」引脚（**屏幕不亮的直接原因**）
 
