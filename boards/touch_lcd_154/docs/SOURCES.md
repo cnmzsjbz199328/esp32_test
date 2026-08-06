@@ -74,14 +74,14 @@
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
 | BSP_PIN_BAT_ADC | 1 | 实机 | 接锂电池后 10 次开机稳定读出 raw≈1370mV，悬空脚不会给出这个值 |
 | BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0 |
-| BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
+| BSP_PIN_BAT_EN | 2 | 实机 | 拔掉 USB 后板子继续运行，电源锁存成立 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
 | BSP_PIN_PA_CTRL | 7 | 实机 | 听见 1kHz，功放使能成立 |
 | BSP_PIN_I2S_MCLK | 8 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_I2S_BCLK | 9 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_I2S_LRCK | 10 | 实机 | 听见 1kHz，放音链路整体验证 |
-| BSP_PIN_I2S_DIN | 11 | Wiki | 官方表 IO11 I2S_ASDOUT，编解码器 -> ESP32 |
+| BSP_PIN_I2S_DIN | 11 | 实机 | 对麦说话时屏幕底部电平条随之起伏 |
 | BSP_PIN_I2S_DOUT | 12 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_SD_D2 | 13 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_SD_D3 | 14 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
@@ -96,18 +96,22 @@
 | BSP_PIN_BTN_KEY | 4 | 实机+wiki | 实测：物理 KEY 键 = GPIO4，官方名 KEY_PLUS |
 | BSP_PIN_BTN_PWR | 5 | 实机+wiki | 实测：物理 PWR 键 = GPIO5，官方名 KEY_PWR |
 
-**已知缺口**（v0.12.0 实机验证后重排）：
+**已知缺口**（v0.13.0 实机验证后重排）：
 
+- **音频与 SD 的十二根线全部实测通过**（IO7~IO18）。放音五根由「听见 1kHz」坐实，
+  录音的 `I2S_DIN`(IO11) 由「电平条随说话起伏」单独坐实 —— 那五根一点都证不到它，
+  两组线不同，判据也必须不同。SD 六根由 6 次冷启动 `rwOK` 坐实。
+- **`BSP_PIN_BAT_EN`(IO2) 锁存已证实**：拔掉 USB 后板子继续运行。
 - **ES8311 身份已证实** —— 实机读 0xFD/0xFE = 0x83/0x11，与手册期望值一致。
   剩下三颗（ES7210 @0x40、QMI8658 @0x6B、CST816 @0x15）仍只有「地址在线 + wiki 载明」，
   一个 chip-id 都没读。ES7210 拿到的 11 页是产品简介、CST816S 手册没印 ChipID 期望值，
   所以这三颗**不是没做，是没有期望值可判**（§4.9）。
-- **音频与 SD 的十二根线，现在只剩 IO11 一根没实测**：放音五根（IO7/8/9/10/12）
-  由「听见 1kHz」坐实，SD 六根由 6 次冷启动 rwOK 坐实。
-  `BSP_PIN_I2S_DIN`(IO11) 是输入方向，放音一点都证不到它。
-- **电池分压比仍是 [REF]**：实机读数排除了 1.5，但没有独立测量，证不出 3.0 与 2.9 的差别。
-- **`BSP_PIN_BAT_EN`(IO2) 锁存作用未测** —— 判据是「USB 供电下开机后拔掉 USB，
-  板子是否继续跑」（hardware_config.md §6），本轮没做。
+- **电池分压比仍是 `[REF]`**：电池为 3.7V 标称 1000mAh 锂电（3.0~4.2V），
+  实测 raw≈1372mV ⇒ **ratio ∈ [2.19, 3.07]**，1.5 由此被第二次排除。
+  **但 2.9 也落在区间内** —— 分开 2.9 与 3.0 的是原理图那对 200K/100K（即 `[REF]` 自身），
+  没有独立测量就没有独立结论。**这是 verified 的最后一道硬门槛之一。**
+- **`BSP_PIN_CHARGE_STAT`(IO3) 仍是 `[DOC]`**：满电时自检恒报 `chg1`，
+  **无法证伪** —— 要放电到 4.0V 以下再插 USB 才测得出（0.85 板挂着同一条遗留）。
 - rotation≠0 时的 GRAM 行为、`BSP_PIN_TP_INT`(IO48) 中断、`BSP_PIN_IMU_INT`(IO6) 中断。
 
 ## 4. 存疑与冲突
