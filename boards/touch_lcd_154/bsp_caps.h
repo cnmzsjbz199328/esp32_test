@@ -9,7 +9,8 @@
 #define BSP_BOARD_VER_MAJOR     0
 // 跳过 0.14.0：那个号已被并行进行中的触摸驱动占用（BSP_HAS_TOUCH 0→1）。
 // 两条线互不依赖，先落地的先用小号，避免同号异物。见 CHANGELOG [0.15.0]。
-#define BSP_BOARD_VER_MINOR     15
+// v0.16.0：QMI8658C 手册入档，器件身份 [DOC] → [OK]（MINOR ③，值未变）。
+#define BSP_BOARD_VER_MINOR     16
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -45,7 +46,9 @@
 // ⚠️ 与其它能力宏不同，这一颗**连能力宏本身都是新增的** —— 此前 bsp_caps.h
 //    根本没有 IMU 这一行，五块板的能力表里也没有。tools/check_status_sync.py
 //    的 CAP_IMPL 已同步加入 'BSP_HAS_IMU': 'bsp_imu_'，否则 R6 管不到它。
-// ⚠️ 置 1 声称「能用」，本版**同时**声称「验过」—— 但验过的是重力自洽
-//    （静止模长 1g），不是器件身份。0x6B 上那颗是不是 QMI8658 仍无判据。
+// v0.15.0 时验过的只有重力自洽（静止模长 1g），器件身份无判据。
+// v0.16.0 手册入档后**身份也验了**：WHO_AM_I@0x00 = 0x05 与 Datasheet Table 23 一致。
+// 本能力宏涉及的参数因此全为 [OK]，不构成 verified 的新缺口
+// （但 IMU_INT(IO6) 仍是 [DOC] —— 驱动走轮询，那根脚不在本能力的必需集内）。
 #define BSP_HAS_IMU             1
 #define BSP_HAS_WIFI            1

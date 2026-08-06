@@ -1,5 +1,5 @@
-touch_lcd_154 v0.15.0 (draft) / api 1.0 / built Aug  7 2026
-touch_lcd_154 v0.15.0 (draft) / api 1.0 / built Aug  7 2026
+touch_lcd_154 v0.16.0 (draft) / api 1.0 / built Aug  7 2026
+touch_lcd_154 v0.16.0 (draft) / api 1.0 / built Aug  7 2026
 [audio] ready: 16000 Hz, vol=75
 [mic] ES7210 ready: MIC1+MIC2, gain=24dB
 [PASS] PSRAM  8386183 B (8.0MB)
@@ -7,17 +7,17 @@ touch_lcd_154 v0.15.0 (draft) / api 1.0 / built Aug  7 2026
 [PASS] LCD    240x240 off0,0
 [PASS] I2C    15 18 40 6B | miss:- flaky:-
 [WARN] Touch  0x15 3/3 次应答, 驱动未实现
-[PASS] WiFi   10 APs, RSSI -38
+[PASS] WiFi   10 APs, RSSI -37
 [PASS] Btn    idle B1 K1 P1
 [PASS] Bat    raw1372 x3=4116mV 100% chg1
 [WARN] Audio  ES8311 id 8311 确认, 已发声, 需耳朵确认
-[WARN] Mic    ES7210 peak18, 需对麦确认
+[WARN] Mic    ES7210 peak39, 需对麦确认
 E (11204) sdmmc_common: sdmmc_init_ocr: send_op_cond (1) returned 0x107
 E (11204) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
 [ 11389][E][SD_MMC.cpp:148] begin(): Failed to initialize the card (0x107). Make sure SD card lines have pull-up resistors in place.
 [sd] begin 失败（未插卡 / 非 FAT / 引脚错 / 接触不良）
 [WARN] SD     挂载失败(未插卡?)
-[PASS] IMU    |a|=994mg id 057C 重力自洽
+[PASS] IMU    QMI8658C 确认(rev7C) |a|=995mg 重力自洽
 8 PASS / 4 WARN / 0 FAIL
 
 --- 采集条件 ---
@@ -31,8 +31,16 @@ SD 卡    : **未插卡** —— SD 项因此是 WARN。v0.13.0 那轮插了卡�
 --- 与 v0.13.0 基线的差异 ---
 v0.13.0: 8 PASS / 3 WARN / 0 FAIL   （11 项，插了 SD 卡）
 v0.15.0: 8 PASS / 4 WARN / 0 FAIL   （12 项，未插 SD 卡）
+v0.16.0: 8 PASS / 4 WARN / 0 FAIL   （12 项，未插 SD 卡）
 
-逐项对齐后只有两处变化，都能解释：
+v0.13.0 → v0.15.0：只有两处变化，都能解释
   + IMU 为新增的第 12 项，PASS
   - SD 由 PASS 变 WARN，原因是这轮没插卡，不是回归
 其余十项与 v0.13.0 完全一致。
+
+v0.15.0 → v0.16.0：**计数完全相同**，唯一变化是 IMU 项的文本
+  旧: [PASS] IMU  |a|=994mg id 057C 重力自洽        ← id 只是打印
+  新: [PASS] IMU  QMI8658C 确认(rev7C) |a|=995mg 重力自洽  ← 身份已判定
+  QMI8658C 手册入档后 WHO_AM_I 有了期望值(0x05)，自检由「打印」升级为「判定」。
+  995 vs 994mg 是同一静止姿态下的正常噪声，不是变化。
+  Mic peak 与 WiFi RSSI 每轮都不同，属环境量，不参与 diff。

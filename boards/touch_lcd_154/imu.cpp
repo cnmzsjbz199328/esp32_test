@@ -6,32 +6,36 @@
 #include <string.h>
 
 /* ── 寄存器 ────────────────────────────────────────────────
- * ⚠️ **这组地址没有入档手册背书。** QMI8658 的 datasheet 至今未取得
- * （SOURCES.md §2），下面的偏移来自移植时的推定，唯一的背书是 v0.15.0
- * 的实机结果：按这组地址配置后，从 REG_ACC_X 读出的三轴模长在两个不同
- * 姿态下都落在 1g（0.99g / 0.97g）。
+ * 来源：QMI8658C Datasheet（QST, Rev 0.6, 63 页），入仓于
+ * archive/touch_lcd_154/QMI8658C.pdf，直链在官方 Resources 子页第 2 页。
+ * 引用的表：Table 20（寄存器总表）、Table 23（通用寄存器）、
+ * Table 24（配置寄存器）、Table 27（数据输出寄存器）、Table 7（灵敏度）。
  *
- * 这条背书能证什么、不能证什么，必须分清：
- *   能证 —— 「写这几个寄存器 + 从 0x35 读六个字节」这条链路整体有效，
- *            且加速度换算比例是 4096 LSB/g。这是端到端的实测，与手册无关。
- *   不能证 —— 每个寄存器各自叫什么名字、每个 bit 的含义。
- *            比如 CTRL2 = 0x23 究竟选中了 ±8g 还是别的量程，实测答不了；
- *            实测答的是「配成这样之后，比例就是 4096 LSB/g」。
- * 所以下面的名字一律只是助记，改任何一个值都必须重新实测，不能靠推。
+ * v0.15.0 写这组值时手册还没入档，六条全是推定，唯一的背书是
+ * 「配成这样能读出 1g」。v0.16.0 手册到位后逐条核对，**无一处需要修正**。
+ * 但这不追认当初那句话是多余的：实测能证「配成这样之后结果是什么」，
+ * 证不了「这个 bit 叫什么」。两件事现在都有据了，名字才不再只是助记。
  */
-#define QMI_REG_WHOAMI      0x00   /* 助记名；未经手册核对 */
-#define QMI_REG_REVISION    0x01   /* 助记名；未经手册核对 */
-#define QMI_REG_CTRL1       0x02
-#define QMI_REG_CTRL2       0x03   /* 加速度计量程 / ODR */
-#define QMI_REG_CTRL3       0x04   /* 陀螺仪量程 / ODR */
-#define QMI_REG_CTRL7       0x08   /* 使能位 */
-#define QMI_REG_TEMP        0x33
-#define QMI_REG_ACC_X       0x35   /* 起始，连续 12 字节 = 加速度3轴 + 角速度3轴，小端 */
+#define QMI_REG_WHOAMI      0x00   /* Table 23：期望值 0x05 */
+#define QMI_REG_REVISION    0x01   /* ⚠️ 手册自相矛盾，不可用作身份判据，见 SOURCES §4.12 */
+#define QMI_REG_CTRL1       0x02   /* Table 24：SPI 接口设置与地址自增 */
+#define QMI_REG_CTRL2       0x03   /* Table 24：加速度计 aFS<6:4> / aODR<3:0> */
+#define QMI_REG_CTRL3       0x04   /* Table 24：陀螺仪 gFS<6:4> / gODR<3:0> */
+#define QMI_REG_CTRL7       0x08   /* Table 24：bit0 aEN、bit1 gEN */
+#define QMI_REG_TEMP        0x33   /* Table 27：TEMP_L@0x33 / TEMP_H@0x34 */
+#define QMI_REG_ACC_X       0x35   /* Table 27：AX_L@0x35 … GZ_H@0x40，连续 12 字节，小端二补码 */
 
-#define QMI_CTRL1_VALUE     0x60   /* 地址自增，小端 */
+/* 每个值的每一位现在都能对到手册的表：
+ *   CTRL1 = 0x60 → bit6 ADDR_AI = 1（地址自增，rd() 一次连读 12 字节的前提）
+ *                   bit5 SPI_BE  = 1（只影响 SPI 读，本板走 I2C，无关）
+ *   CTRL2 = 0x23 → aFS = 010 = ±8 g（⇒ 4096 LSB/g，Table 7）；aODR = 0011 = 1000 Hz
+ *   CTRL3 = 0x53 → gFS = 101 = ±512 dps（⇒ 64 LSB/dps）；    gODR = 0011 = 1000 Hz
+ *   CTRL7 = 0x03 → aEN = 1, gEN = 1（加速度计 + 陀螺仪同时使能）
+ * 改任何一个值，必须同步改 bsp_pins.h 里对应的换算比例宏 —— 那两处是一体的。 */
+#define QMI_CTRL1_VALUE     0x60
 #define QMI_CTRL2_VALUE     0x23
 #define QMI_CTRL3_VALUE     0x53
-#define QMI_CTRL7_VALUE     0x03   /* 加速度计 + 陀螺仪同时使能 */
+#define QMI_CTRL7_VALUE     0x03
 
 static bool s_ready = false;
 
