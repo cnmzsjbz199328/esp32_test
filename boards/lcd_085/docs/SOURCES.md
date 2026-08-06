@@ -16,6 +16,7 @@
 | 7 | Wiki 子页 | Development Environment Setup - Arduino (wiki-05-working-with-arduino.pdf) | 2026-08-06 | — | 是 |
 | 8 | Wiki 子页 | Development Environment Setup - ESP-IDF (wiki-06-working-with-esp-idf.pdf) | 2026-08-06 | — | 是（读完 bsp_codec.c / bsp_power_manager.c 等板级支撑源文件） |
 | 9 | Wiki 子页 | XiaoZhi AI Application Tutorial (wiki-07-xiaozhi-ai-application-tutorial.pdf) | 2026-08-06 | — | 是 |
+| 10 | 官方示例源码 | `bsp_power_manager.c` / `.h`，摘自 #2 的 Demo 包 `example/ESP-IDF-5.5.1/01_factory/ESP32-S3-LCD-0.85/components/esp_bsp/` | 2026-08-06 | boards/lcd_085/docs/refs/demo/bsp_power_manager.c | 是（电池 ADC 通道选择与 ×3.0 换算的原文，见 §4.2） |
 
 > 七份 wiki PDF 原件与 Demo 压缩包**未入库**，存放在不被跟踪的 `archive/lcd_085/`，
 > 清单是被跟踪的 [refs/archive.json](refs/archive.json)（含字节数、sha256、来源 URL）。
@@ -29,8 +30,13 @@
 
 ## 3. 关键参数来源对照
 
-本板 45 个参数/宏均经六次实机烧录验证确认，标记为实机（`[OK]`）。原理图与官方 Demo 源码作为辅助交叉核对来源。
+本板 45 个宏在 `bsp_pins.h` 中全部标记为 `[OK]`。原理图与官方 Demo 源码作为辅助交叉核对来源。
 「位置」列必须与 `bsp_pins.h` 行内注释逐字一致。
+
+> ⚠️ **「来源」列写「实机」的，不都是实机测出来的。** `[OK]` 是本板六次实机烧录的整体结论，
+> 但个别宏的证据其实是官方源码而非实测 —— 例如 `BSP_BAT_ADC_RATIO`（位置列自己写着
+> 「官方源码即为 ×3.0」）与 `BSP_PIN_BAT_ADC`。这两行的「来源」列已改为如实标注，
+> `[OK]` 标记本身按 SOURCE_HARVESTING §7.3 不动，冲突记入 §4.2。
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
@@ -55,8 +61,8 @@
 | BSP_PIN_BTN_KEY | 4 | 实机 | 实测：物理 KEY 键 = GPIO4 |
 | BSP_PIN_BTN_PWR | 5 | 实机 | 实测：物理 PWR 键 = GPIO5 |
 | BSP_PIN_PWR_LATCH | 2 | 实机 | OUTPUT，必须尽早拉高，否则电池供电会断电 |
-| BSP_PIN_BAT_ADC | 1 | 实机 | ADC1_CH0，官方 Demo 确认 |
-| BSP_BAT_ADC_RATIO | 3.0f | 实机 | 官方源码即为 ×3.0，非估算值 |
+| BSP_PIN_BAT_ADC | 1 | 实机+官方源码 | ADC1_CH0，官方 boards/lcd_085/docs/refs/demo/bsp_power_manager.c 确认 |
+| BSP_BAT_ADC_RATIO | 3.0f | 官方源码 | 官方源码即为 ×3.0，非估算值 |
 | BSP_PIN_CHARGE_STAT | 3 | 实机 | INPUT_PULLUP，低电平 = 正在充电 |
 | BSP_PIN_I2C_SDA | 42 | 实机 | 扫描到设备，引脚确认 |
 | BSP_PIN_I2C_SCL | 41 | 实机 | [OK] |
@@ -101,3 +107,20 @@
    - 官方旧版文档误写为 SPI 模式。
    - 原理图与实机挂载验证确认：板载 SD 卡使用 **SD_MMC 4-bit (SDIO)** 接口（D0=17, D1=18, D2=13, D3=14, CLK=16, CMD=15）。
    - 裁决：以实机 `[OK]` 结论为准，使用 `SD_MMC` 4-bit 驱动。
+
+### 4.2 两个 `[OK]` 的证据其实是官方源码，不是实测
+
+原文已入库为 [refs/demo/bsp_power_manager.c](refs/demo/bsp_power_manager.c)（§1 #10），逐条对得上：
+
+- `BSP_BAT_ADC_RATIO = 3.0f` —— 源码第 130 行 `voltage_float = (voltage_int / 1000.0f) * 3.0;`。
+  这是**官方源码**级证据（可信度阶梯第 3 层），本板从未用已知电压的电池回算标定过。
+- `BSP_PIN_BAT_ADC = 1` —— 源码第 15 行 `gpio_num_t bat_adc_pin_ = GPIO_NUM_1;`，
+  第 91-93 行按 `GPIO_NUM_1..10 ⇒ ADC_UNIT_1` 选单元。引脚本身随电池自检整体跑通，
+  但「ADC1_CH0」这个通道归属来自源码。
+
+两行的 `[OK]` 标记是 v0.9.2 之前就有的，按 SOURCE_HARVESTING §7.3
+「**不要动任何 `[OK]` 的值**」原样保留，此处只记录冲突不改代码。
+
+**要消掉这条，需要的实测是**：接一颗已知端电压的电池（万用表读数），
+读 `BSP_PIN_BAT_ADC` 的 ADC 原始值，用 `V_bat / V_adc` 回算真实分压比，
+与 3.0 比对。在此之前，`3.0f` 是**官方源码值**，不是本板标定值。

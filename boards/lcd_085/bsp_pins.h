@@ -48,7 +48,7 @@
 // 电源 / 电池
 // ============================================================================
 #define BSP_PIN_PWR_LATCH   2    // [OK] OUTPUT，必须尽早拉高，否则电池供电会断电
-#define BSP_PIN_BAT_ADC     1    // [OK] ADC1_CH0，官方 Demo 确认
+#define BSP_PIN_BAT_ADC     1    // [OK] ADC1_CH0，官方 boards/lcd_085/docs/refs/demo/bsp_power_manager.c 确认
 #define BSP_BAT_ADC_RATIO   3.0f // [OK] 官方源码即为 ×3.0，非估算值
 #define BSP_PIN_CHARGE_STAT 3    // [OK] INPUT_PULLUP，低电平 = 正在充电
 
