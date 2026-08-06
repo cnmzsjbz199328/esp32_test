@@ -33,6 +33,16 @@ import hashlib
 
 import pypdf
 
+# Windows 控制台默认 cp1252/cp936，打印 ⇒ ✗ ⚠️ 这些字符会抛 UnicodeEncodeError。
+# 崩点通常在最后一行汇总打印上 —— 文件其实已经写完了，但退出码非 0，
+# 看起来像整条命令失败了。下一个人在 Windows 上跑第一条命令就会撞到。
+# reconfigure 是 3.7+ 的；更老的解释器上静默跳过，反正那时也没人用。
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError):
+        pass
+
 
 def slugify(path):
     base = os.path.splitext(os.path.basename(path))[0]
