@@ -79,8 +79,8 @@
 #define BSP_PIN_BAT_ADC     1    // [DOC] 官方表 IO1 BAT_ADC
 #define BSP_PIN_BAT_EN      2    // [DOC] 官方表 IO2 BAT_EN，疑为电源锁存
 #define BSP_PIN_CHARGE_STAT 3    // [DOC] 官方表 IO3 CHG_STAT
-// 原理图确认: R32(100K) + R27(200K) 分压电路，比值为 (100K+200K)/100K = 3.0 [REF]
-#define BSP_BAT_ADC_RATIO   3.0f // [REF] 原理图 R32(100K) + R27(200K) 分压电路，比值为 (100K+200K)/100K = 3.0
+// 原理图确认: VBAT - R27(200K) - BAT_ADC - R32(100K) - GND，上臂 R27、下臂 R32 [REF]
+#define BSP_BAT_ADC_RATIO   3.0f // [REF] 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0
 
 // ============================================================================
 // 音频 — ES8311 放音 + ES7210 双麦 + NS4150B 功放

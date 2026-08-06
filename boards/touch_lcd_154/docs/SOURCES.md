@@ -67,7 +67,7 @@
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
 | BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
-| BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图 R32(100K) + R27(200K) 分压电路，比值为 (100K+200K)/100K = 3.0 |
+| BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0 |
 | BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
@@ -102,9 +102,18 @@
 
 1. **电池分压比 (BSP_BAT_ADC_RATIO)**：
    - 之前：`bsp_pins.h` 里的 `3.0f` 标注为 `[DOC]` 且为照抄 0.85 的推定值。
-   - 原理图确认：原理图中 VBAT 与 BAT_ADC 之间为 R32 (100K ±1%) 上拉至 VBAT，R27 (200K ±1%) 下拉至 GND。
-   - 分压公式：\(V_{BAT} = V_{ADC} \times \frac{R32 + R27}{R27} = V_{ADC} \times \frac{100K + 200K}{100K}\) 修正计算为 3.0。
+   - 原理图确认（按文本坐标判读，不按阅读顺序，见 SOURCE_HARVESTING §3.2）：
+     四个标签在页面上自上而下依次是 `R27 200K±1% (y=351.7)`、`BAT_ADC (y=341.5)`、
+     `R32 100K±1% (y=334.3)`、`GND (y=316.7)`。即拓扑为
+     **VBAT — R27(200K) — BAT_ADC 抽头 — R32(100K) — GND**：
+     R27 是串在 VBAT 侧的上臂，R32 是接地的下臂。
+   - 分压公式（上臂 R27、下臂 R32）：
+     \(V_{BAT} = V_{ADC} \times \frac{R27 + R32}{R32} = V_{ADC} \times \frac{200K + 100K}{100K} = 3.0\)。
    - 结论：**`BSP_BAT_ADC_RATIO=3.0f` 得到原理图硬件电路的正式印证 (`[REF]`)，并非凭空推定。**
+   - ⚠️ v0.9.1 首次写下这条时把两个电阻的上下臂记反了（写成「R32 上拉至 VBAT、
+     R27 下拉至 GND」），公式又误用 R32 的阻值作分母，两处错误恰好抵消，
+     结论数值仍是 3.0。v0.9.2 已按坐标复核并改正。**数值未变，变的是它的依据**——
+     照原先那段文字重算会得到 1.5。
 
 2. **背光 PWM 可调性 (BSP_PIN_LCD_BL)**：
    - 原理图确认：`LCD_BL` (GPIO46) 通过 10K 电阻 R8 连接 N-MOSFET Q1 (DMG1012T-7) 的栅极 (Gate)，控制 LCD 背光 LED_K 引脚接地。

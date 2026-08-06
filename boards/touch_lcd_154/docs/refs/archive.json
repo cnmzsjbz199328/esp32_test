@@ -11,6 +11,14 @@
  ],
  "files": [
   {
+   "file": "ESP32-S3-LCD-1.54-Schematic.pdf",
+   "bytes": 773345,
+   "sha256": "3f551b71e2e80eaa4a766f3aa6cba623332554068524e42df629a51835c87102",
+   "kind": "download",
+   "url": "https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.54/ESP32-S3-LCD-1.54-Schematic.pdf",
+   "note": "官方原理图，本板引脚一手真值。同一份已按 SOURCE_HARVESTING §5.1 入库到 docs/refs/，此处登记是为了 --fetch 可重建"
+  },
+  {
    "file": "wiki-01-main.pdf",
    "bytes": 2345578,
    "sha256": "5e3d3cc2ee76821ab57a873bcbe26e3dde1313b6d457d7f58921bb7a1916c3b0",
