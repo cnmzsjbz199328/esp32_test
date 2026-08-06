@@ -206,7 +206,14 @@ def check_board(bpath, errors):
             if len(cells) < 4:
                 continue
             for cell in (cells[2], cells[3]):
-                for cand in re.findall(r'[\w./\\-]+\.(?:pdf|c|h|cpp|zip)', cell):
+                # 扩展名的排列顺序有讲究：`cpp` 必须排在 `c` 前面，否则
+                # `foo.cpp` 会被截成 `foo.c` 并报一个不存在的文件。
+                # 尾部的否定环视挡住 `devcfg.clock_speed_hz` 这类**根本不是文件名**
+                # 的点号表达式（`.c` 后面还跟着字母）。
+                # 两者都会产生假报警，而假报警的代价不只是烦 —— 它正是
+                # SOURCE_HARVESTING §4.6 那个错误的诱因：报错去不掉，
+                # 就有人去把引用改模糊，把证据链毁掉换个清静。
+                for cand in re.findall(r'[\w./\\-]+\.(?:cpp|pdf|zip|c|h)(?![\w])', cell):
                     if not os.path.exists(cand):
                         errors.append(
                             f"{sources}: §3 引用了 {cand}（参数 {cells[0]}），"
