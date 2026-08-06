@@ -2,7 +2,8 @@
 
 > 官方文档：https://docs.waveshare.net/ESP32-S3-LCD-0.85  
 > 官方 Demo：https://files.waveshare.net/wiki/ESP32-S3-LCD-0.85/ESP32-S3-LCD-0.85-Demo.zip  
-github仓库：https://github.com/waveshareteam/ESP32-S3-LCD-0.85
+> 官方仓库：https://github.com/waveshareteam/ESP32-S3-LCD-0.85  
+> 资料来源档案：[`boards/lcd_085/docs/SOURCES.md`](SOURCES.md)  
 > SKU：33878（中文版）/ 33877（英文版）
 
 > 📌 **代码里取引脚请用 [`boards/lcd_085/bsp_pins.h`](../bsp_pins.h)，不要从本文档手抄。**

@@ -140,7 +140,14 @@ static void test_power(void)
  * ES8311 的应答走的是 I2C（已知好使），与 I2S 六根线一根都不沾。
  * 所以这一项即使全绿，也只证明「编解码器在 I2C 上活着、I2S 装得上」——
  * 引脚对不对的唯一判据是**能不能听见那声 1kHz**。
- * 因此本项恒为 WARN，等实机听到声音后才允许改成 PASS。 */
+ *
+ * v0.12.0：那声 1kHz 实机听见了，IO7/8/9/10/12 已转 [OK]。
+ * **但本项仍然恒为 WARN，且这不再是「还没验过」的意思。**
+ * 上面那段推理一个字都没变：这段代码在运行时依旧判不出 I2S 接没接对。
+ * 把它改成 PASS 只会让下一次真的接错时报出一个绿色的假象 ——
+ * 那正是 v0.9.0 说的「拿一个记忆里的期望值去判 PASS/FAIL，
+ * 就是那个错误的 [OK] 换个形式再犯一次」。
+ * WARN 在这里的含义是「机器判不了，得靠耳朵」，不是「没做」。 */
 static void test_audio(void)
 {
     /* main.cpp 的 setup() 已经初始化过一次，这里再调是幂等的（s_ready 直接返回 true）。
@@ -159,7 +166,17 @@ static void test_audio(void)
     /* 真正发一声。判读靠耳朵，不靠这行字。 */
     bsp_audio_tone(1000, 300, 40);
 
-    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "id %02X%02X 已发声, 需耳朵确认",
+    /* v0.11.0：chip-id 从「打印」升级为「判定」—— 期望值来自 ES8311 手册
+     * REGISTER 0XFD/0XFE，见 bsp_pins.h。对不上说明 0x18 上应答的不是 ES8311，
+     * 那是身份问题，比「没听见声音」严重，所以单独报 FAIL 而不是并进 WARN。 */
+    if (id1 != BSP_ES8311_CHIP_ID1 || id2 != BSP_ES8311_CHIP_ID2) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio",
+                            "id %02X%02X != 期望 %02X%02X (非 ES8311?)",
+                            id1, id2, BSP_ES8311_CHIP_ID1, BSP_ES8311_CHIP_ID2);
+        return;
+    }
+
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "ES8311 id %02X%02X 确认, 已发声, 需耳朵确认",
                         id1, id2);
 }
 
@@ -172,7 +189,11 @@ static void test_mic(void)
     }
 
     /* 采一次峰值。全 0 说明 I2S 输入侧（DIN=IO11）没数据 —— 那是引脚
-     * 或时钟的问题，与 ES7210 寄存器写没写进去无关，值得单独看见。 */
+     * 或时钟的问题，与 ES7210 寄存器写没写进去无关，值得单独看见。
+     *
+     * v0.12.0 实机：peak 在 10~83 之间，非 0。**这不足以让 IO11 转 [OK]** ——
+     * 底噪与串扰同样是非 0，「有数据」证不到「传的是麦克风拾到的声音」。
+     * 判据仍是 hardware_config.md §7 那条：屏幕底部(y=200)的电平条随说话起伏。 */
     const uint16_t peak = bsp_mic_peak_level();
     bsp_selftest_report(peak ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
                         "Mic", peak ? "ES7210 peak%u, 需对麦确认" : "ES7210 已配置但无数据",

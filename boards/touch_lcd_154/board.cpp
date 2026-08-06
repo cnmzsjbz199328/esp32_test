@@ -11,8 +11,13 @@ void bsp_board_init(void)
     pinMode(BSP_PIN_BAT_EN, OUTPUT);
     digitalWrite(BSP_PIN_BAT_EN, HIGH);
 
-    /* 2. 背光。官方示例直接 pinMode+digitalWrite，不走 LEDC，这里保持一致 ——
-     *    调光属于未证实能力（背光是否 PWM 可调见 docs/SOURCES.md §4.4）。 */
+    /* 2. 背光。仍是 pinMode+digitalWrite，不走 LEDC —— 但 v0.11.1 起**理由变了**：
+     *    不是「不知道能不能 PWM」，是**已知能、选择不做**。
+     *    原理图已证硬件支持调光：GPIO46 → R8 10K → Q1 (DMG1012T-7) 栅极，
+     *    这是标准的 MOSFET 栅极驱动，接 LEDC 即可调光（docs/SOURCES.md §4.4）。
+     *    保持开关式是为了与官方示例一致；要不要上 LEDC 是产品决定，
+     *    等实机回归时一起做。
+     *    ⚠️ 理由变了注释就得变，否则下一个人会以为这事还没查过 —— 那才是真的漂移。 */
     pinMode(BSP_PIN_LCD_BL, OUTPUT);
     digitalWrite(BSP_PIN_LCD_BL, LOW);
 

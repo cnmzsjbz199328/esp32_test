@@ -1,0 +1,102 @@
+{
+ "board": "amoled_206",
+ "archive_dir": "archive/amoled_206",
+ "_comment": [
+  "原件仓的被跟踪清单。archive/ 本身不入库（见 .gitignore），本文件负责让它可重建、可校验。",
+  "python tools/harvest_pdf.py --verify <board>    校验本地原件与本清单是否一致",
+  "python tools/harvest_pdf.py --fetch  <board>    按 url 重下缺失项",
+  "python tools/harvest_pdf.py --manifest <board>  收录新放进去的文件（保留已填的 url/note/kind）",
+  "kind=download：可自动重下，sha256 应当一致。",
+  "kind=print：浏览器打印出来的，只能人工重新打印，且 sha256 一定不同 —— 打印不是确定性过程。"
+ ],
+ "files": [
+  {
+   "file": "CO5300_Datasheet_V0.00.pdf",
+   "bytes": 9320844,
+   "sha256": "20161057fcb09a02f4abb1573b3fe54387437fe4c79e166bf516440f6357cfc8",
+   "url": "https://files.waveshare.com/wiki/common/CO5300_Datasheet_V0.00.pdf",
+   "note": "AMOLED 驱动 IC 手册。§6.4 AC Timings 是 QSPI 写 50MHz / 读 10MHz 上限的一手来源（SOURCES §4.4）",
+   "kind": "download"
+  },
+  {
+   "file": "ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf",
+   "kind": "download",
+   "bytes": 1347665,
+   "sha256": "6d531fb458863c666210c92294a07204d675bcb7997a54fc219d92fadbbacf9d",
+   "url": "https://raw.githubusercontent.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/main/Schematic/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf",
+   "note": "官方原理图 V1.0 原件。一手真值。已抄送副本至 boards/amoled_206/docs/refs/。"
+  },
+  {
+   "file": "FT3168.pdf",
+   "bytes": 435112,
+   "sha256": "740376fada2283104eb0f963265dfe85b54c2cf2f6e2c1c216d2f6c6331b9069",
+   "url": "https://files.waveshare.com/wiki/common/FT3168.pdf",
+   "note": "触摸控制器手册。给出 I2C ≤400kbps 与引脚定义，但**通篇无从机地址**（SOURCES §4.5）",
+   "kind": "download"
+  },
+  {
+   "file": "X-power-AXP2101_SWcharge_V1.0.pdf",
+   "bytes": 1434506,
+   "sha256": "e3754322312be3b3bbddba880efa036bd6575d59aac8a58e603608bcbc19a795",
+   "url": "https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf",
+   "note": "PMIC 充电规格。已入仓未判读 —— 本板电量走 PMIC 而非 GPIO 分压",
+   "kind": "download"
+  },
+  {
+   "file": "wiki-01-main.pdf",
+   "kind": "print",
+   "bytes": 1777205,
+   "sha256": "e3632d042efed5b467670cdbf28ceacdcee98fa1509a4f0f53b3efa924e50368",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06",
+   "note": "Wiki 主页打印件。包含板载资源列表、Pinout Definition 表格。"
+  },
+  {
+   "file": "wiki-02-resources.pdf",
+   "kind": "print",
+   "bytes": 218086,
+   "sha256": "9e86d1674652b66efda3d0f09fe9e2eff774e8f62ea055a1ff45d532a6857172",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Resources",
+   "note": "Resources 页面打印件。原理图与 Datasheet 下载直链汇聚于此。"
+  },
+  {
+   "file": "wiki-03-using-factory-firmware.pdf",
+   "kind": "print",
+   "bytes": 1833989,
+   "sha256": "a4157e88eb69de97fe4768355f3e139cff72ff66e70c0ae42bf741502978589b",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Using_Factory_Firmware",
+   "note": "出厂固件使用教程页面打印件。"
+  },
+  {
+   "file": "wiki-04-working-with-arduino.pdf",
+   "kind": "print",
+   "bytes": 900162,
+   "sha256": "6c0f0a8edbe62bdb594d4b7ae77ef037781e4ad41ceaca6fe8a70b1ef0bd62bb",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_Arduino",
+   "note": "Arduino 搭建教程页面打印件。"
+  },
+  {
+   "file": "wiki-05-working-with-esp-idf.pdf",
+   "kind": "print",
+   "bytes": 1543774,
+   "sha256": "93004280971716f9d16ceb48c83f6224a424a15b4933f88335c5708545f0a949",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_ESP-IDF",
+   "note": "ESP-IDF 搭建教程页面打印件。"
+  },
+  {
+   "file": "wiki-06-xiaozhi-ai-application-tutorial.pdf",
+   "kind": "print",
+   "bytes": 232656,
+   "sha256": "189bff589e0bf19caed8bf44f31d7aadc96eca71341275c6ec0d0900c526dc3c",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial",
+   "note": "XiaoZhi AI 教程打印件 1（232KB）。经比对，此份打印缺失教程步骤插图。"
+  },
+  {
+   "file": "wiki-07-xiaozhi-ai-application-tutorial.pdf",
+   "kind": "print",
+   "bytes": 1925395,
+   "sha256": "3d91efbc252b6da1361b8ec2272559df014376ee17d9f77bbaca8c16a81f0565",
+   "url": "https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial",
+   "note": "XiaoZhi AI 教程打印件 2（1.93MB）。完整打印件，包含全部流程插图（无引脚图）。"
+  }
+ ]
+}

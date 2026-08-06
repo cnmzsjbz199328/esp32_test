@@ -7,27 +7,43 @@
 
 | # | 类型 | 名称/URL | 获取日期 | 本地路径 | 是否读完 |
 |---|---|---|---|---|---|
-| 1 | Wiki | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-06 | — | 是（正文；引脚图未转录） |
+| 1 | Wiki 主页 | https://docs.waveshare.com/ESP32-S3-Touch-LCD-1.54 | 2026-08-06 | — | 是（正文与结构图） |
 | 2 | 官方示例 | github.com/waveshareteam/ESP32-S3-Touch-LCD-1.54 → examples/ESP32-S3-LCD-1.54-demo/Arduino-3.2.0/examples/04_gfx_helloworld | 2026-08-06 | — | 是 |
 | 3 | 官方示例 | 同上仓库 → examples/.../09_lvgl_arduino_v9 | 2026-08-06 | — | 是（只读 #define 与总线构造） |
 | 4 | 官方示例 | 同上仓库 → examples/.../02_button_example | 2026-08-06 | — | 是（只读 #define） |
-| 5 | Wiki | 同 #1 的「Pinout Definition」完整引脚表 + 板载资源清单 + LCD and Its Controller | 2026-08-06 | — | 是（**全表 48 行逐行读完**） |
+| 5 | Wiki 引脚表 | 同 #1 的「Pinout Definition」完整引脚表 + 板载资源清单 + LCD and Its Controller | 2026-08-06 | — | 是（**全表 48 行逐行读完**） |
+| 6 | 原理图 PDF | ESP32-S3-Touch-LCD-1.54.pdf (ESP32-S3-LCD-1.54-Schematic.pdf), https://files.waveshare.com/wiki/ESP32-S3-Touch-LCD-1.54/ESP32-S3-LCD-1.54-Schematic.pdf | 2026-08-06 | boards/touch_lcd_154/docs/refs/ESP32-S3-LCD-1.54-Schematic.pdf | 是（单页原理图，电源分压电路、MOSFET背光电路与 46 个 GPIO 逐网络与 coordinates 读完） |
+| 7 | Wiki 子页 | AI 应用教程 (wiki-02-ai-application-tutorial.pdf) | 2026-08-06 | — | 是 |
+| 8 | Wiki 子页 | 固件烧录与擦除 (wiki-03-firmware-flashing-and-erasing.pdf) | 2026-08-06 | — | 是 |
+| 9 | Wiki 子页 | Resources & Documents (wiki-04-resources.pdf) | 2026-08-06 | — | 是（提取直链成功获取原理图） |
+| 10 | Wiki 子页 | User Guide (wiki-05-user-guide.pdf) | 2026-08-06 | — | 是（17 页全读） |
+| 11 | Wiki 子页 | Development Environment Setup - Arduino (wiki-06-working-with-arduino.pdf) | 2026-08-06 | — | 是（27 页全读） |
+| 12 | Wiki 子页 | Development Environment Setup - ESP-IDF (wiki-07-working-with-esp-idf.pdf) | 2026-08-06 | — | 是（18 页全读） |
+| 13 | Wiki 子页 | XiaoZhi AI Application Tutorial (wiki-08-xiaozhi-ai-application-tutorial.pdf) | 2026-08-06 | — | 是（17 页全读） |
+| 14 | Datasheet | ES8311 Datasheet，https://files.waveshare.com/wiki/common/ES8311.DS.pdf | 2026-08-06 | archive/touch_lcd_154/ES8311.DS.pdf | 是（31 页；REGISTER 0XFD/0XFE 给出 chip-id **期望值**） |
+| 15 | Datasheet | ES7210 Datasheet，https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf | 2026-08-06 | archive/touch_lcd_154/ES7210-datasheet.pdf | 是（11 页；是产品简介不是寄存器手册，见 §2） |
+| 16 | Datasheet | CST816S Datasheet EN，https://files.waveshare.com/wiki/common/CST816S_Datasheet_EN.pdf | 2026-08-06 | archive/touch_lcd_154/CST816S_Datasheet_EN.pdf | 是（10 页；印出 7-bit 从机地址 0x15） |
+| 17 | Datasheet | CST816S 寄存器声明书，https://files.waveshare.com/wiki/common/CST816S_register_declaration.pdf | 2026-08-06 | archive/touch_lcd_154/CST816S_register_declaration.pdf | 是（5 页，完整寄存器表） |
+
+> 八份 wiki PDF 原件**未入库**，存放在不被跟踪的 `archive/touch_lcd_154/`，
+> 清单是被跟踪的 [refs/archive.json](refs/archive.json)（含字节数、sha256、来源 URL）。
+> 校验跑 `python tools/harvest_pdf.py --verify touch_lcd_154`。
 
 ## 2. 未能获取的资料
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 原理图 PDF | Wiki 页面资源区 | 引脚表已足够，但电池分压比、背光是否 PWM 可调仍无来源 |
-| CST816 数据手册 | 未查找 | 触摸寄存器映射未知，触摸驱动因此未实现 |
-| ES8311 / ES7210 数据手册 | 未查找 | chip-id 寄存器**的期望值**没有来源。v0.9.0 起自检会读 ES8311 的 0xFD/0xFE 并原样打印，但不敢判 PASS —— 拿记忆里的数字当期望值，就是 §4.7 那个错误的 `[OK]` 换一种形式 |
-| 芯片 chip-id 的**判定依据** | 见上一行 | I2C 上四颗器件的身份仍靠 wiki 载明 + 地址吻合。v0.9.0 只做到「读出来了」，没做到「认出来了」 |
+| CST816S **ChipID 的期望值** | 手册与寄存器声明书均已取（§1 #16/#17） | 寄存器映射已解决；`ChipID@0xA7` / `ProjID@0xA8` / `FwVersion@0xA9` 三个身份寄存器都有了，**但手册没有印出 ChipID 应当读到什么** —— 与 ES8311 不同，这里仍只能读不能判 |
+| ES7210 **寄存器手册** | 手册已取（§1 #15） | 拿到的 11 页是**产品简介，不是寄存器手册** —— 没有寄存器表，没有 chip-id 寄存器，也没印出从机地址（只说 AD0/AD1 两脚决定 I2C 地址）。ES7210 的身份至今仍靠 wiki 载明 + 地址吻合 |
+| 芯片 chip-id 的**判定依据** | 见上两行 | **ES8311 已解决**（0xFD=0x83 / 0xFE=0x11，手册印出，v0.11.0 起自检真判）。CST816S 的地址有了手册背书但 ChipID 期望值仍无。**ES7210 一样都没有** —— 四颗器件里只有一颗做到了「认出来」 |
 
-> **本节曾有一条错误记载，v0.7.0 已删除。** 详见 §4.8。
+> **本节变化**：原理图 PDF 现已获取（见 §1 #6），因此电池分压与背光电路已具备原理图级来源。
 
 ## 3. 关键参数来源对照
 
 值全部来自官方示例（§1 的 2/3/4），v0.3.0 起其中多数已由实机自检坐实，
 「来源」列因此记为实机 —— 值未变，只是可信度提升（VERSIONING.md §3.1 MINOR ③）。
+原理图 PDF 获取后（§1 #6），新增原理图级 [REF] 印证。
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
@@ -52,42 +68,81 @@
 | BSP_PIN_I2C_SCL | 41 | 实机 | 扫描到 4 个设备，引脚确认 |
 | BSP_I2C_FREQ | 400000 | 实机 | 该频率下扫描正常 |
 | BSP_ES8311_ADDR | 0x18 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES8311 |
+| BSP_ES8311_CHIP_ID1 | 0x83 | 实机+Datasheet | 实机读 REGISTER 0XFD = 0x83，与 ES8311 Datasheet (DEFAULT 1000 0011) 一致 |
+| BSP_ES8311_CHIP_ID2 | 0x11 | 实机+Datasheet | 实机读 REGISTER 0XFE = 0x11，与 ES8311 Datasheet (DEFAULT 0001 0001) 一致 |
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
-| BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
-| BSP_BAT_ADC_RATIO | 3.0f | 推定 | 沿用 0.85 的 x3.0，本板未标定 |
-| BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
+| BSP_PIN_BAT_ADC | 1 | 实机 | 接锂电池后 10 次开机稳定读出 raw≈1370mV，悬空脚不会给出这个值 |
+| BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0 |
+| BSP_PIN_BAT_EN | 2 | 实机 | 拔掉 USB 后板子继续运行，电源锁存成立 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
-| BSP_PIN_PA_CTRL | 7 | Wiki | 官方表 IO7 PA_CTRL |
-| BSP_PIN_I2S_MCLK | 8 | Wiki | 官方表 IO8 I2S_MCLK |
-| BSP_PIN_I2S_BCLK | 9 | Wiki | 官方表 IO9 I2S_SCLK |
-| BSP_PIN_I2S_LRCK | 10 | Wiki | 官方表 IO10 I2S_LRCK |
-| BSP_PIN_I2S_DIN | 11 | Wiki | 官方表 IO11 I2S_ASDOUT，编解码器 -> ESP32 |
-| BSP_PIN_I2S_DOUT | 12 | Wiki | 官方表 IO12 I2S_DSDIN，ESP32 -> 编解码器 |
-| BSP_PIN_SD_D2 | 13 | Wiki | 官方表 IO13 SD_D2 |
-| BSP_PIN_SD_D3 | 14 | Wiki | 官方表 IO14 SD_D3 |
-| BSP_PIN_SD_CMD | 15 | Wiki | 官方表 IO15 SD_CMD |
-| BSP_PIN_SD_CLK | 16 | Wiki | 官方表 IO16 SD_CLK |
-| BSP_PIN_SD_D0 | 17 | Wiki | 官方表 IO17 SD_D0 |
-| BSP_PIN_SD_D1 | 18 | Wiki | 官方表 IO18 SD_D1 |
+| BSP_PIN_PA_CTRL | 7 | 实机 | 听见 1kHz，功放使能成立 |
+| BSP_PIN_I2S_MCLK | 8 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_I2S_BCLK | 9 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_I2S_LRCK | 10 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_I2S_DIN | 11 | 实机 | 对麦说话时屏幕底部电平条随之起伏 |
+| BSP_PIN_I2S_DOUT | 12 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_SD_D2 | 13 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D3 | 14 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_CMD | 15 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_CLK | 16 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D0 | 17 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D1 | 18 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_TP_INT | 48 | Wiki | 官方表 IO48 TP_INT，中断未被使用或验证 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
-| BSP_CST816_ADDR | 0x15 | 实机 | 释放复位后三遍稳定应答 |
+| BSP_CST816_ADDR | 0x15 | 实机+Datasheet | 释放复位后三遍稳定应答 + CST816S Datasheet: 7-bit device address 0x15 |
 | BSP_PIN_BTN_BOOT | 0 | 实机+wiki | 实测：物理 BOOT 键 = GPIO0，官方名 KEY_MINUS |
 | BSP_PIN_BTN_KEY | 4 | 实机+wiki | 实测：物理 KEY 键 = GPIO4，官方名 KEY_PLUS |
 | BSP_PIN_BTN_PWR | 5 | 实机+wiki | 实测：物理 PWR 键 = GPIO5，官方名 KEY_PWR |
 
-**已知缺口**：I2C 上四颗器件的真实身份（v0.9.0 起自检会打印 ES8311 的
-0xFD/0xFE 原始读数，但**期望值没有来源** —— 没有数据手册，见 §2，所以只打印不判定）、
-音频与 SD 的十二根线一根都没实测、背光是否 PWM 可调、rotation≠0 时的 GRAM 行为、
-电池分压比。
+**已知缺口**（v0.13.0 实机验证后重排）：
 
-> v0.8.0 之前这里写着「音频 I2S 与 SD 卡引脚」仍是缺口 —— v0.7.0 入档后就不成立了，
-> 上面 §3 表里躺着这十二行。缺的从来不是引脚**值**，是引脚的**验证**。
-> 这两件事混在一句话里，就会让人以为已经解决。
+- **音频与 SD 的十二根线全部实测通过**（IO7~IO18）。放音五根由「听见 1kHz」坐实，
+  录音的 `I2S_DIN`(IO11) 由「电平条随说话起伏」单独坐实 —— 那五根一点都证不到它，
+  两组线不同，判据也必须不同。SD 六根由 6 次冷启动 `rwOK` 坐实。
+- **`BSP_PIN_BAT_EN`(IO2) 锁存已证实**：拔掉 USB 后板子继续运行。
+- **ES8311 身份已证实** —— 实机读 0xFD/0xFE = 0x83/0x11，与手册期望值一致。
+  剩下三颗（ES7210 @0x40、QMI8658 @0x6B、CST816 @0x15）仍只有「地址在线 + wiki 载明」，
+  一个 chip-id 都没读。ES7210 拿到的 11 页是产品简介、CST816S 手册没印 ChipID 期望值，
+  所以这三颗**不是没做，是没有期望值可判**（§4.9）。
+- **电池分压比仍是 `[REF]`**：电池为 3.7V 标称 1000mAh 锂电（3.0~4.2V），
+  实测 raw≈1372mV ⇒ **ratio ∈ [2.19, 3.07]**，1.5 由此被第二次排除。
+  **但 2.9 也落在区间内** —— 分开 2.9 与 3.0 的是原理图那对 200K/100K（即 `[REF]` 自身），
+  没有独立测量就没有独立结论。**这是 verified 的最后一道硬门槛之一。**
+- **`BSP_PIN_CHARGE_STAT`(IO3) 仍是 `[DOC]`**：满电时自检恒报 `chg1`，
+  **无法证伪** —— 要放电到 4.0V 以下再插 USB 才测得出（0.85 板挂着同一条遗留）。
+- rotation≠0 时的 GRAM 行为、`BSP_PIN_TP_INT`(IO48) 中断、`BSP_PIN_IMU_INT`(IO6) 中断。
 
 ## 4. 存疑与冲突
+
+### 4.10 资料对撞与已知空白补全（2026-08-06）
+
+入仓的 8 份 PDF 及补取的原理图（`ESP32-S3-LCD-1.54-Schematic.pdf`）与现有 46 条来源对撞结果如下：
+
+1. **电池分压比 (BSP_BAT_ADC_RATIO)**：
+   - 之前：`bsp_pins.h` 里的 `3.0f` 标注为 `[DOC]` 且为照抄 0.85 的推定值。
+   - 原理图确认（按文本坐标判读，不按阅读顺序，见 SOURCE_HARVESTING §3.2）：
+     四个标签在页面上自上而下依次是 `R27 200K±1% (y=351.7)`、`BAT_ADC (y=341.5)`、
+     `R32 100K±1% (y=334.3)`、`GND (y=316.7)`。即拓扑为
+     **VBAT — R27(200K) — BAT_ADC 抽头 — R32(100K) — GND**：
+     R27 是串在 VBAT 侧的上臂，R32 是接地的下臂。
+   - 分压公式（上臂 R27、下臂 R32）：
+     \(V_{BAT} = V_{ADC} \times \frac{R27 + R32}{R32} = V_{ADC} \times \frac{200K + 100K}{100K} = 3.0\)。
+   - 结论：**`BSP_BAT_ADC_RATIO=3.0f` 得到原理图硬件电路的正式印证 (`[REF]`)，并非凭空推定。**
+   - ⚠️ v0.9.1 首次写下这条时把两个电阻的上下臂记反了（写成「R32 上拉至 VBAT、
+     R27 下拉至 GND」），公式又误用 R32 的阻值作分母，两处错误恰好抵消，
+     结论数值仍是 3.0。v0.9.2 已按坐标复核并改正。**数值未变，变的是它的依据**——
+     照原先那段文字重算会得到 1.5。
+
+2. **背光 PWM 可调性 (BSP_PIN_LCD_BL)**：
+   - 原理图确认：`LCD_BL` (GPIO46) 通过 10K 电阻 R8 连接 N-MOSFET Q1 (DMG1012T-7) 的栅极 (Gate)，控制 LCD 背光 LED_K 引脚接地。
+   - 硬件机制：MOSFET 电子开关支持高频 switching，GPIO46 可直接配置 ESP32-S3 的 LEDC (PWM) 模块进行占空比调光。高电平为 100% 亮度。
+   - 结论：**背光硬件上完全支持 PWM 调光 (`[REF]`)。**
+
+3. **与 [OK] 实机验证值的冲突检查**：
+   - 逐项核对原理图网络：`LCD_CS(IO21)`, `LCD_CLK(IO38)`, `LCD_DIN(IO39)`, `LCD_RST(IO40)`, `LCD_DC(IO45)`, `LCD_BL(IO46)`, `TP_SDA(IO42)`, `TP_SCL(IO41)`, `TP_RST(IO47)`, `KEY_MINUS(IO0)`, `KEY_PLUS(IO4)`, `KEY_PWR(IO5)` 均与原理图网络标号完全一致，**无任何冲突**。
+   - 三条底线守住：没有因为原理图新增任何 `[OK]`，所有原理图结论记为 `[REF]`。
 
 ### 4.1 已撤回：v0.1.0 的「Wiki section 3」引脚（**屏幕不亮的直接原因**）
 
@@ -110,6 +165,30 @@ wiki 正文写的是 ESP32-S3R8、16MB 外置 Flash、8MB 堆叠 PSRAM，v0.2.0 
 `platformio.ini` 的 flash_size 与分区表同步改为 16MB。
 
 ### 4.3 音频 / SD / 电池：能力宏已置 1，但一项都没实测
+
+> **v0.12.0 实机验证（2026-08-06，COM10）—— 本节标题已不再准确，保留原文以显示认知过程。**
+>
+> 下面那段「自检 Audio/Mic 两项即使全绿也证明不了 I2S 六根线接对了，
+> 唯一判据是听见 1kHz 与电平条随说话起伏」**这次被当成判据真的执行了**，
+> 结果是：
+>
+> - **听见了 1kHz** ⇒ `PA_CTRL`(IO7)、`I2S_MCLK/BCLK/LRCK`(IO8/9/10)、
+>   `I2S_DOUT`(IO12) 五根线转 `[OK]`。同时 ES8311 的 chip-id 读出 0x8311，
+>   与手册期望值一致 —— 身份与数据通路两件事同时落地。
+> - **SD 6 次冷启动全部 `SDHC 29818MB rwOK`** ⇒ `IO13~IO18` 六根线转 `[OK]`。
+>   最先两次开机报的 `sdmmc_init_ocr … 0x107` 不是接触不良，是**卡当时还没插**。
+>   代码里那条 WARN 文案「挂载失败(未插卡?)」猜对了。
+> - **`I2S_DIN`(IO11) 没有升级，仍是 `[DOC]`。** 本节反复强调的正是「放音与录音
+>   是两组不同的线」，那么「听见声音」当然也证不到 DIN。自检 `Mic` 的 peak
+>   在 10~83 之间非 0，只说明输入侧有数据在动 —— 底噪和串扰同样非 0。
+>   电平条那一条判读**本轮作废**：指示时把电平条的位置说成了「屏幕顶部」，
+>   而它实际画在 `y=200` 的底部（display.cpp `bsp_ui_bar`），
+>   判读人看的是不是同一个东西无法确认。**判据说错了，回答就不能采信** ——
+>   这与 §4.6 「责任在推断而不在来源」是同一类：错的不是观测者，是提问的方式。
+> - **电池分压比仍是 `[REF]`**：实机 raw≈1370mV 证伪了 1.5（那样电池只有 2.06V，
+>   板子起不来），但手边没有万用表，证不出 3.0 与 2.9 的差别。
+>   **排除一个错误答案不等于测到了正确答案。**
+
 
 **v0.9.0 更新**：`BSP_HAS_AUDIO_OUT/IN` 与 `BSP_HAS_SDCARD` 由 0 置 1
 （`BSP_HAS_BATTERY`、`BSP_HAS_PWR_LATCH` 已在 v0.8.0 置 1）。
@@ -147,7 +226,15 @@ ES8311/ES7210（与 0.85 板同款，地址一致），`0x6A`/`0x6B` 疑似 QMI8
 
 ### 4.4 仍需原理图核对的项
 
-触摸中断脚是否需要上拉、`LCD_BL` 是否 PWM 可调、rotation≠0 时的 GRAM 窗口行为。
+触摸中断脚是否需要上拉、rotation≠0 时的 GRAM 窗口行为。
+
+> **`LCD_BL` 是否 PWM 可调：已解决（原理图）。** 电路是
+> GPIO46 → R8 10K → Q1 (DMG1012T-7) 栅极 —— 标准的 MOSFET 栅极驱动，
+> 接 LEDC 即可调光。
+>
+> `board.cpp` 仍走 `pinMode`+`digitalWrite`，**这是选择不做，不是做不了**。
+> v0.11.1 已把那条注释的理由改过来 —— 理由变了注释就得变，
+> 否则下一个人会以为这事还没查过。要不要上 LEDC 是产品决定，等实机回归时一起做。
 
 ### 4.5 触摸芯片确实存在，但 `BSP_HAS_TOUCH` 仍维持 0
 

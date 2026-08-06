@@ -1,0 +1,86 @@
+{
+ "board": "lcd_085",
+ "archive_dir": "archive/lcd_085",
+ "_comment": [
+  "原件仓的被跟踪清单。archive/ 本身不入库（见 .gitignore），本文件负责让它可重建、可校验。",
+  "python tools/harvest_pdf.py --verify <board>    校验本地原件与本清单是否一致",
+  "python tools/harvest_pdf.py --fetch  <board>    按 url 重下缺失项",
+  "python tools/harvest_pdf.py --manifest <board>  收录新放进去的文件（保留已填的 url/note/kind）",
+  "kind=download：可自动重下，sha256 应当一致。",
+  "kind=print：浏览器打印出来的，只能人工重新打印，且 sha256 一定不同 —— 打印不是确定性过程。"
+ ],
+ "files": [
+  {
+   "file": "ESP32-S3-LCD-0.85-Demo.zip",
+   "bytes": 106928641,
+   "sha256": "5858c6438ecd3baba33b9301474c46ce9b4aef613bd70963cf1893126a9aa580",
+   "url": "https://github.com/waveshareteam/ESP32-S3-LCD-0.85/archive/refs/heads/main.zip",
+   "kind": "download",
+   "note": "官方 GitHub 示例代码包"
+  },
+  {
+   "file": "ESP32-S3-LCD-0.85-Schematic.pdf",
+   "bytes": 757072,
+   "sha256": "861670fd39a083e71ceb50e2d34f03a466954425751af29be4dad077ab644bd0",
+   "url": "https://files.waveshare.com/wiki/ESP32-S3-LCD-0.85/ESP32-S3-LCD-0.85-Schematic.pdf",
+   "kind": "download",
+   "note": "官方电路原理图 PDF"
+  },
+  {
+   "file": "wiki-01-main.pdf",
+   "bytes": 1949335,
+   "sha256": "c81fb41e2ff6b6eb88881c935c5c45abf3349b2d66c343c0f578c38e2c4d7111",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85",
+   "kind": "print",
+   "note": "Wiki 主页打印件"
+  },
+  {
+   "file": "wiki-02-ai-application-tutorial.pdf",
+   "bytes": 233704,
+   "sha256": "11f23eb6e3e1a7ed46fe4b51c153ef20042c29b0e20d5c16c0841d46b86887f4",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/AI-Application-Tutorial",
+   "kind": "print",
+   "note": "Wiki AI 应用教程打印件"
+  },
+  {
+   "file": "wiki-03-firmware-flashing-and-erasing.pdf",
+   "bytes": 469564,
+   "sha256": "a5d8b4480098b3f2a48ab92c038b7ae7dd7f1a46c4e9e786e82638fa4d90a2a9",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/Firmware-Flashing-and-Erasing",
+   "kind": "print",
+   "note": "Wiki 固件烧录与擦除打印件"
+  },
+  {
+   "file": "wiki-04-resources.pdf",
+   "bytes": 70914,
+   "sha256": "44849087cad676bbcda5983674de50b04d8251602a1767cd9e67c34b70df629c",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/Resources",
+   "kind": "print",
+   "note": "Wiki 资源与文档下载页打印件"
+  },
+  {
+   "file": "wiki-05-working-with-arduino.pdf",
+   "bytes": 17441761,
+   "sha256": "44d366dc8d9abd699da2e3055a15e983d3a9370ea1b579699df1fc0a120acad6",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/Working-with-Arduino",
+   "kind": "print",
+   "note": "Wiki Arduino 开发环境配置与教程打印件"
+  },
+  {
+   "file": "wiki-06-working-with-esp-idf.pdf",
+   "bytes": 5620558,
+   "sha256": "595c16d021b78123811bc9a251fd4937d544fecf63f71ac7225ba4e7acd28f0b",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/Working-with-ESP-IDF",
+   "kind": "print",
+   "note": "Wiki ESP-IDF 开发环境配置与教程打印件"
+  },
+  {
+   "file": "wiki-07-xiaozhi-ai-application-tutorial.pdf",
+   "bytes": 1925589,
+   "sha256": "7f60fd4b81bf2ae288068ac753ec157739564be658ed9020ccce1e6e06ee63d7",
+   "url": "https://docs.waveshare.com/ESP32-S3-LCD-0.85/XiaoZhi-AI-Application-Tutorial",
+   "kind": "print",
+   "note": "Wiki 小智 AI 应用教程打印件"
+  }
+ ]
+}

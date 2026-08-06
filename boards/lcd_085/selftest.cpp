@@ -4,9 +4,9 @@
 #include "audio.h"
 #include "led.h"
 #include "mic.h"
+#include "sdcard.h"
 
 #include <Wire.h>
-#include <SD_MMC.h>
 #include <WiFi.h>
 
 void test_psram(void);
@@ -84,13 +84,18 @@ void bsp_selftest_board_specific(void)
     test_i2c();
     test_display();
 
-    if (!SD_MMC.setPins(BSP_PIN_SD_CLK, BSP_PIN_SD_CMD, BSP_PIN_SD_D0, BSP_PIN_SD_D1, BSP_PIN_SD_D2, BSP_PIN_SD_D3)) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "SD", "setPins failed");
-    } else if (!SD_MMC.begin()) {
-        bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "mount failed");
-    } else {
-        bsp_selftest_report(BSP_SELFTEST_PASS, "SD", "%llu MB", SD_MMC.cardSize() / 1048576ULL);
-        SD_MMC.end();
+    /* 三个分支与 v0.9.3 逐字相同，只是挪到了 sdcard.cpp 后面 */
+    switch (bsp_sd_init()) {
+        case BSP_SD_ERR_PINS:
+            bsp_selftest_report(BSP_SELFTEST_FAIL, "SD", "setPins failed");
+            break;
+        case BSP_SD_ERR_MOUNT:
+            bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "mount failed");
+            break;
+        case BSP_SD_OK:
+            bsp_selftest_report(BSP_SELFTEST_PASS, "SD", "%llu MB", bsp_sd_size_mb());
+            bsp_sd_deinit();
+            break;
     }
 
     test_wifi();
