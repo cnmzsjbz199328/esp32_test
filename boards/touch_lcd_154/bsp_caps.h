@@ -8,7 +8,7 @@
 
 #define BSP_BOARD_VER_MAJOR     0
 #define BSP_BOARD_VER_MINOR     11
-#define BSP_BOARD_VER_PATCH     0
+#define BSP_BOARD_VER_PATCH     1
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
