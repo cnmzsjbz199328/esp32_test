@@ -7,7 +7,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8 (16MB Flash / 8MB PSRAM)"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     7
+#define BSP_BOARD_VER_MINOR     8
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -24,6 +24,9 @@
 #define BSP_HAS_AUDIO_IN        0
 #define BSP_HAS_RGB_LED         0
 #define BSP_HAS_SDCARD          0
-#define BSP_HAS_BATTERY         0
-#define BSP_HAS_PWR_LATCH       0
+// v0.8.0 由 0 置 1：官方表给出 IO1/2/3，且 bsp_battery_mv/level/charge_raw
+// 与 bsp_power_off 均已实现。draft 阶段能力宏只要求「有外设+接口已实现」，
+// 实机验证是 verified 的准入条件（VERSIONING.md §4），本板尚未满足。
+#define BSP_HAS_BATTERY         1
+#define BSP_HAS_PWR_LATCH       1
 #define BSP_HAS_WIFI            1

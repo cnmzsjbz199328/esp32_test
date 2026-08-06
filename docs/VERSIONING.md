@@ -108,6 +108,32 @@
 
 > **重构期特例**：[REFACTOR_PLAN.md](REFACTOR_PLAN.md) §2.3 那 6 处修正中，#1（SD 标记）按 MINOR、#2–#6（文档/注释）按 PATCH。它们随 P2/P3 的版本一起发布，不单独打版本。
 
+#### 3.1.1 draft 期特例：MAJOR 降级为 MINOR（**必读**）
+
+§4 规定 `draft` 板一律停在 `v0.x`，`tools/check_status_sync.py` 的 R5 会强制
+`maturity=draft ⇒ major==0`。这与上面的 MAJOR ② 直接冲突：**draft 板做引脚值修正时，
+根本没有 MAJOR 可升。**
+
+规则如下：
+
+> **当 `BSP_BOARD_MATURITY == "draft"` 时，本应触发 MAJOR 的变更一律记为 MINOR。**
+
+这不是妥协，是 0.x 语义的应有之义 —— §4 已经写明 draft「不要基于它做任何应用开发」，
+既然不存在合法的下游依赖，MAJOR 要保护的对象也就不存在。
+
+但 MAJOR 的**警示作用**必须补回来，否则引脚修正会淹没在普通 MINOR 里。
+因此 draft 板的 MINOR 若含降级变更，CHANGELOG 条目**必须**满足：
+
+1. 有独立的 `### 撤回` 段，逐条列出「旧值 → 新值」与撤回理由；
+2. 在条目开头的**级别判定**里写明「本应 MAJOR ×，因 draft 降为 MINOR」；
+3. 区分**来源错**与**推断错** —— 前者是资料本身有问题，后者是我们在资料之上
+   补了未标注的假设。两者的防范手段完全不同，混为一谈就学不到东西。
+
+一旦该板升到 `verified`（`v1.0.0`），本特例立即失效，MAJOR ② 恢复全效。
+
+> 判例：`touch_lcd_154` v0.4.0（KEY/PWR 键位修正）、v0.6.0（撤回 0x6A 地址）
+> 均属此类。二者本应是 MAJOR ②，实际记为 MINOR，CHANGELOG 各有 `### 撤回` 段。
+
 ### 3.2 契约层版本号 `bsp-api/MAJOR.MINOR`
 
 契约层不用 PATCH（纯头文件，没有「实现 bug」）。

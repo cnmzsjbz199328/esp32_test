@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <math.h>
 #include "bsp.h"
 #include "bsp_pins.h"
 
@@ -63,8 +64,46 @@ void bsp_led_selftest_sweep(void) {}
 void bsp_led_rainbow_step(void) {}
 void bsp_led_clear(void) {}
 void bsp_mic_meter(void) {}
-uint32_t bsp_battery_mv(void) { return 0; }
-int bsp_battery_level(void) { return 0; }
+
+/* ── 电池 ──────────────────────────────────────────────────
+ * 分压比是 [DOC]（沿用 0.85 的 x3.0，本板未标定）。bsp_battery_adc_mv()
+ * 单独暴露 ADC 原始读数，供自检打印 —— 只看换算后的值无法区分
+ * 「电池真是这个电压」和「分压比猜错了」。
+ */
+uint32_t bsp_battery_adc_mv(void)
+{
+    analogSetPinAttenuation(BSP_PIN_BAT_ADC, ADC_11db);
+    uint32_t sum = 0;
+    for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(BSP_PIN_BAT_ADC);
+    return sum / 16;
+}
+
+uint32_t bsp_battery_mv(void)
+{
+    return (uint32_t)(bsp_battery_adc_mv() * BSP_BAT_ADC_RATIO);
+}
+
+int bsp_battery_level(void)
+{
+    static float last_v     = 0.0f;
+    static int   last_level = 0;
+
+    const float v = bsp_battery_mv() / 1000.0f;
+
+    // 0.1V 迟滞：电压没明显变化就不重算档位，避免边界抖动
+    if (fabsf(v - last_v) < 0.1f) return last_level;
+    last_v = v;
+
+    if      (v < 3.52f) last_level = 1;
+    else if (v < 3.64f) last_level = 20;
+    else if (v < 3.76f) last_level = 40;
+    else if (v < 3.88f) last_level = 60;
+    else if (v < 4.00f) last_level = 80;
+    else                last_level = 100;
+
+    return last_level;
+}
+
 bool bsp_charge_raw(void) { return digitalRead(BSP_PIN_CHARGE_STAT) == LOW; }
 
 const char* bsp_version_string(void)

@@ -53,7 +53,8 @@
 | BSP_ES8311_ADDR | 0x18 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES8311 |
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
-| BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC，分压比未知 |
+| BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
+| BSP_BAT_ADC_RATIO | 3.0f | 推定 | 沿用 0.85 的 x3.0，本板未标定 |
 | BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |

@@ -9,6 +9,10 @@ void test_psram(void);
 void test_flash(void);
 void test_wifi(void);
 
+uint32_t bsp_battery_adc_mv(void);
+uint32_t bsp_battery_mv(void);
+int      bsp_battery_level(void);
+
 static void test_display(void)
 {
     /* 几何全部是 [REF]/[DOC]，一次都没实机标定过。这里只能校验驱动生效的
@@ -112,7 +116,22 @@ static void test_buttons_idle(void)
                         "Btn", "idle B%d K%d P%d", b, k, p);
 }
 
-/* 自检项 = 7：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn
+static void test_power(void)
+{
+    /* 分压比是 [DOC]，所以两个数都打：raw 是 ADC 实测，mV 是按 x3.0 换算的结果。
+     * 只打换算值的话，「电池真是这个电压」和「分压比猜错了」分不开 ——
+     * 要判读必须能拿 raw 去对万用表量到的电池电压。 */
+    const uint32_t raw = bsp_battery_adc_mv();
+    const uint32_t mv  = bsp_battery_mv();
+    const int      lvl = bsp_battery_level();
+    const int      chg = digitalRead(BSP_PIN_CHARGE_STAT);
+
+    bsp_selftest_report((mv >= 3000 && mv <= 4400) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "Bat", "raw%u x3=%umV %d%% chg%d",
+                        (unsigned)raw, (unsigned)mv, lvl, chg);
+}
+
+/* 自检项 = 8：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat
  * v0.2.0 是 6 项，本版把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
  * 比 0.85 的 11 项少是因为音频/SD 的引脚尚未取证，不是漏写。 */
@@ -124,6 +143,7 @@ void bsp_selftest_board_specific(void)
     test_i2c();
     test_wifi();
     test_buttons_idle();
+    test_power();
 }
 
 struct btn_view_t {

@@ -10,6 +10,10 @@
   R3 SOURCES.md 声称的本地资料文件必须真实存在（防「refs/xxx.pdf 但仓库里没有」）
   R4 带 [OK] 的板必须有证据载体：docs/hardware_config.md + CHANGELOG 非空「未验证 / 遗留」段
   R5 bsp_caps.h 成熟度与版本号区间一致（VERSIONING.md §4：draft=v0.x / verified,stable>=v1）
+     注意 R5 与 §3.1 MAJOR ②（引脚值修正必须升 MAJOR）在 draft 板上必然冲突：
+     draft 被钉死在 v0.x，没有 MAJOR 可升。这不是 bug —— §3.1.1 已把该情形
+     明确降级为 MINOR，并要求 CHANGELOG 补 `### 撤回` 段作为补偿。
+     改这条规则前先读 §3.1.1，不要把两边各改一半。
 
 设计说明（对上一版的修正）：
   上一版有条「draft 板不允许出现 [OK]」的规则，是错的。VERSIONING.md §4 对 draft 的
