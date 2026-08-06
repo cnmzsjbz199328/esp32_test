@@ -12,7 +12,7 @@
  * 见 CHANGELOG.md [0.9.0] 与 VERSIONING.md §4（draft 对应 v0.x.y）。*/
 #define BSP_BOARD_VER_MAJOR     0
 #define BSP_BOARD_VER_MINOR     10
-#define BSP_BOARD_VER_PATCH     0
+#define BSP_BOARD_VER_PATCH     1
 
 /* 本板实现的契约主版本，与 BSP_API_VERSION_MAJOR 不符会编译失败 */
 #define BSP_BOARD_API_MAJOR     1
