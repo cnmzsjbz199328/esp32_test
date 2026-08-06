@@ -19,21 +19,24 @@ static void test_display(void)
                         "LCD", "%dx%d off%d,%d", w, h, BSP_LCD_OFFSET_X, BSP_LCD_OFFSET_Y);
 }
 
-/* 总线上常驻的四个地址。触摸(0x15)**不在这里** —— 它有独立的自检项，
+/* 总线上稳定常驻的地址。触摸(0x15)**不在这里** —— 它有独立的自检项，
  * 且释放复位后需要额外时间才应答，把它并进总线判定会让「总线坏」和
- * 「触摸没醒」共用一个 WARN，正是 v0.3.0 分项要解决的问题。 */
+ * 「触摸没醒」共用一个 WARN，正是 v0.3.0 分项要解决的问题。
+ *
+ * 0x6A 也不在这里：它曾在 v0.2.0/v0.3.0 的扫描中出现并被标成 [OK]，
+ * 但那是**单次开机的一次扫描**，v0.5.0 实机就扫不到了。见 SOURCES.md §4.7。 */
 static const uint8_t k_expected[] = {
     BSP_I2C_ADDR_DEV0,    // 0x18
     BSP_I2C_ADDR_DEV1,    // 0x40
-    BSP_I2C_ADDR_DEV2,    // 0x6A
-    BSP_I2C_ADDR_DEV3,    // 0x6B
+    BSP_I2C_ADDR_DEV2,    // 0x6B
 };
+
+#define I2C_SCAN_PASSES 3
 
 static void test_i2c(void)
 {
     /* TP_RST 必须先驱动：v0.2.0 从没碰过这个脚，0x15 一直被摁在复位里扫不到。
-     * 等待要给足 —— v0.3.0 只等 100ms，触摸芯片在全总线扫描扫到 0x15 时还没就绪
-     * （扫完一轮后单独探 0x15 反而应答了），所以这里加长到 300ms。 */
+     * v0.3.0 只等 100ms 仍不够（扫完一轮后单独探 0x15 反而应答），300ms 起效。 */
     pinMode(BSP_PIN_TP_INT, INPUT_PULLUP);
     pinMode(BSP_PIN_TP_RST, OUTPUT);
     digitalWrite(BSP_PIN_TP_RST, LOW);
@@ -43,46 +46,58 @@ static void test_i2c(void)
 
     Wire.begin(BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL, BSP_I2C_FREQ);
 
-    bool seen[0x78] = { false };
-    int found = 0;
-    char list[64] = {0};
-    size_t used = 0;
+    /* 扫三遍而不是一遍。0x6A 的教训：一次扫到就当它常驻、直接标 [OK]，
+     * 是把单次观测当成了结论。三遍能区分「稳定在线」与「时有时无」，
+     * 后者必须被看见 —— 它比干脆不在更危险。 */
+    uint8_t hits[0x78] = { 0 };
+    for (int pass = 0; pass < I2C_SCAN_PASSES; pass++) {
+        for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+            Wire.beginTransmission(addr);
+            if (Wire.endTransmission() == 0) hits[addr]++;
+        }
+        delay(20);
+    }
+
+    char list[64]  = {0};   // 三遍全中
+    char flaky[32] = {0};   // 中了但不是三遍全中，附命中次数
+    size_t used = 0, fused = 0;
+    int stable = 0;
 
     for (uint8_t addr = 0x08; addr < 0x78; addr++) {
-        Wire.beginTransmission(addr);
-        if (Wire.endTransmission() != 0) continue;
-        seen[addr] = true;
-        found++;
-        if (used < sizeof(list) - 8) {
-            used += snprintf(list + used, sizeof(list) - used, "%02X ", addr);
+        if (hits[addr] == 0) continue;
+        if (hits[addr] == I2C_SCAN_PASSES) {
+            stable++;
+            if (used < sizeof(list) - 8) {
+                used += snprintf(list + used, sizeof(list) - used, "%02X ", addr);
+            }
+        } else if (fused < sizeof(flaky) - 8) {
+            fused += snprintf(flaky + fused, sizeof(flaky) - fused,
+                              "%02X:%d ", addr, hits[addr]);
         }
     }
 
-    /* 逐地址比对，不做字符串包含匹配 —— v0.3.0 用 strstr 找 "18"/"40"/"6A"/"6B"，
-     * 四个明明都在列表里却判成 WARN。地址是数，就按数比。
-     *
-     * 并且**把缺哪个直接打出来**：v0.3.0/v0.4.0 连着两版报 WARN，
-     * 消息里只有「几个」没有「哪个」，两轮实机都没能定位。报告不说缺什么，
-     * 就等于要人对着代码猜 —— 判读项必须自带诊断信息。 */
     char miss[32] = {0};
     size_t mused = 0;
     for (size_t i = 0; i < sizeof(k_expected); i++) {
-        if (seen[k_expected[i]]) continue;
+        if (hits[k_expected[i]] == I2C_SCAN_PASSES) continue;
         if (mused < sizeof(miss) - 4) {
             mused += snprintf(miss + mused, sizeof(miss) - mused, "%02X ", k_expected[i]);
         }
     }
 
-    bsp_selftest_report(found == 0 ? BSP_SELFTEST_FAIL
-                        : (mused ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
-                        "I2C", "%s| %d found, miss:%s",
-                        list, found, mused ? miss : "-");
+    /* 有 flaky 地址也算 WARN —— 不稳定的器件不该被当成通过 */
+    bsp_selftest_report(stable == 0 ? BSP_SELFTEST_FAIL
+                        : ((mused || fused) ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
+                        "I2C", "%s| miss:%s flaky:%s",
+                        list, mused ? miss : "-", fused ? flaky : "-");
 
     /* 触摸单独一项：芯片在不在是一回事，驱动写没写是另一回事。
      * 驱动未实现，所以这一项最好也只能是 WARN。 */
-    bsp_selftest_report(seen[BSP_I2C_ADDR_TOUCH] ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
-                        "Touch", seen[BSP_I2C_ADDR_TOUCH] ? "0x15 在线, 驱动未实现"
-                                                          : "0x15 无应答(复位已释放)");
+    const uint8_t tp = hits[BSP_I2C_ADDR_TOUCH];
+    bsp_selftest_report(tp ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
+                        "Touch", tp ? "0x15 %d/%d 次应答, 驱动未实现"
+                                    : "0x15 无应答(复位已释放)",
+                        tp, I2C_SCAN_PASSES);
 }
 
 static void test_buttons_idle(void)
