@@ -63,6 +63,13 @@ void bsp_ui_printf(const char* fmt, ...)
     va_end(args);
 
     lcd.print(buf);
+    /* 同时打到串口。此前只写 LCD，于是自检 11 行与末行
+     * "N PASS / M WARN / K FAIL" 只能用眼睛看 240x240 的屏 ——
+     * 而 EVALUATION.md B2/B3 要求的正是「烧录后读串口」并与基线 diff。
+     * 判读锚点抓不下来，实机验证的结论就没法留档、更没法回归比对。
+     * 只镜像 bsp_ui_printf：bsp_ui_status() 是 500ms 一次的刷新行，
+     * 镜像它会把日志淹掉，那条本来就是给屏幕看的。 */
+    Serial.print(buf);
 }
 
 void bsp_ui_status(int line, const char* fmt, ...)

@@ -68,27 +68,27 @@
 | BSP_PIN_I2C_SCL | 41 | 实机 | 扫描到 4 个设备，引脚确认 |
 | BSP_I2C_FREQ | 400000 | 实机 | 该频率下扫描正常 |
 | BSP_ES8311_ADDR | 0x18 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES8311 |
-| BSP_ES8311_CHIP_ID1 | 0x83 | Datasheet | ES8311 Datasheet REGISTER 0XFD - CHIP, DEFAULT 1000 0011: CHIP_ID1 = 0x83 |
-| BSP_ES8311_CHIP_ID2 | 0x11 | Datasheet | ES8311 Datasheet REGISTER 0XFE - CHIP, DEFAULT 0001 0001: CHIP_ID2 = 0x11 |
+| BSP_ES8311_CHIP_ID1 | 0x83 | 实机+Datasheet | 实机读 REGISTER 0XFD = 0x83，与 ES8311 Datasheet (DEFAULT 1000 0011) 一致 |
+| BSP_ES8311_CHIP_ID2 | 0x11 | 实机+Datasheet | 实机读 REGISTER 0XFE = 0x11，与 ES8311 Datasheet (DEFAULT 0001 0001) 一致 |
 | BSP_ES7210_ADDR | 0x40 | 实机+wiki | 三遍稳定在线，wiki 载明为 ES7210 |
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
-| BSP_PIN_BAT_ADC | 1 | Wiki | 官方表 IO1 BAT_ADC |
+| BSP_PIN_BAT_ADC | 1 | 实机 | 接锂电池后 10 次开机稳定读出 raw≈1370mV，悬空脚不会给出这个值 |
 | BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0 |
 | BSP_PIN_BAT_EN | 2 | Wiki | 官方表 IO2 BAT_EN，疑为电源锁存 |
 | BSP_PIN_CHARGE_STAT | 3 | Wiki | 官方表 IO3 CHG_STAT |
 | BSP_PIN_IMU_INT | 6 | Wiki | 官方表 IO6 IMU_INT |
-| BSP_PIN_PA_CTRL | 7 | Wiki | 官方表 IO7 PA_CTRL |
-| BSP_PIN_I2S_MCLK | 8 | Wiki | 官方表 IO8 I2S_MCLK |
-| BSP_PIN_I2S_BCLK | 9 | Wiki | 官方表 IO9 I2S_SCLK |
-| BSP_PIN_I2S_LRCK | 10 | Wiki | 官方表 IO10 I2S_LRCK |
+| BSP_PIN_PA_CTRL | 7 | 实机 | 听见 1kHz，功放使能成立 |
+| BSP_PIN_I2S_MCLK | 8 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_I2S_BCLK | 9 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_I2S_LRCK | 10 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_I2S_DIN | 11 | Wiki | 官方表 IO11 I2S_ASDOUT，编解码器 -> ESP32 |
-| BSP_PIN_I2S_DOUT | 12 | Wiki | 官方表 IO12 I2S_DSDIN，ESP32 -> 编解码器 |
-| BSP_PIN_SD_D2 | 13 | Wiki | 官方表 IO13 SD_D2 |
-| BSP_PIN_SD_D3 | 14 | Wiki | 官方表 IO14 SD_D3 |
-| BSP_PIN_SD_CMD | 15 | Wiki | 官方表 IO15 SD_CMD |
-| BSP_PIN_SD_CLK | 16 | Wiki | 官方表 IO16 SD_CLK |
-| BSP_PIN_SD_D0 | 17 | Wiki | 官方表 IO17 SD_D0 |
-| BSP_PIN_SD_D1 | 18 | Wiki | 官方表 IO18 SD_D1 |
+| BSP_PIN_I2S_DOUT | 12 | 实机 | 听见 1kHz，放音链路整体验证 |
+| BSP_PIN_SD_D2 | 13 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D3 | 14 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_CMD | 15 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_CLK | 16 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D0 | 17 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
+| BSP_PIN_SD_D1 | 18 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_TP_INT | 48 | Wiki | 官方表 IO48 TP_INT，中断未被使用或验证 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
 | BSP_CST816_ADDR | 0x15 | 实机+Datasheet | 释放复位后三遍稳定应答 + CST816S Datasheet: 7-bit device address 0x15 |
@@ -96,9 +96,19 @@
 | BSP_PIN_BTN_KEY | 4 | 实机+wiki | 实测：物理 KEY 键 = GPIO4，官方名 KEY_PLUS |
 | BSP_PIN_BTN_PWR | 5 | 实机+wiki | 实测：物理 PWR 键 = GPIO5，官方名 KEY_PWR |
 
-**已知缺口**：I2C 上四颗器件的真实身份（v0.9.0 起自检会打印 ES8311 的
-0xFD/0xFE 原始读数，但**期望值没有来源** —— 没有数据手册，见 §2，所以只打印不判定）、
-音频与 SD 的十二根线一根都没实测、rotation≠0 时的 GRAM 行为。
+**已知缺口**（v0.12.0 实机验证后重排）：
+
+- **ES8311 身份已证实** —— 实机读 0xFD/0xFE = 0x83/0x11，与手册期望值一致。
+  剩下三颗（ES7210 @0x40、QMI8658 @0x6B、CST816 @0x15）仍只有「地址在线 + wiki 载明」，
+  一个 chip-id 都没读。ES7210 拿到的 11 页是产品简介、CST816S 手册没印 ChipID 期望值，
+  所以这三颗**不是没做，是没有期望值可判**（§4.9）。
+- **音频与 SD 的十二根线，现在只剩 IO11 一根没实测**：放音五根（IO7/8/9/10/12）
+  由「听见 1kHz」坐实，SD 六根由 6 次冷启动 rwOK 坐实。
+  `BSP_PIN_I2S_DIN`(IO11) 是输入方向，放音一点都证不到它。
+- **电池分压比仍是 [REF]**：实机读数排除了 1.5，但没有独立测量，证不出 3.0 与 2.9 的差别。
+- **`BSP_PIN_BAT_EN`(IO2) 锁存作用未测** —— 判据是「USB 供电下开机后拔掉 USB，
+  板子是否继续跑」（hardware_config.md §6），本轮没做。
+- rotation≠0 时的 GRAM 行为、`BSP_PIN_TP_INT`(IO48) 中断、`BSP_PIN_IMU_INT`(IO6) 中断。
 
 ## 4. 存疑与冲突
 
@@ -151,6 +161,30 @@ wiki 正文写的是 ESP32-S3R8、16MB 外置 Flash、8MB 堆叠 PSRAM，v0.2.0 
 `platformio.ini` 的 flash_size 与分区表同步改为 16MB。
 
 ### 4.3 音频 / SD / 电池：能力宏已置 1，但一项都没实测
+
+> **v0.12.0 实机验证（2026-08-06，COM10）—— 本节标题已不再准确，保留原文以显示认知过程。**
+>
+> 下面那段「自检 Audio/Mic 两项即使全绿也证明不了 I2S 六根线接对了，
+> 唯一判据是听见 1kHz 与电平条随说话起伏」**这次被当成判据真的执行了**，
+> 结果是：
+>
+> - **听见了 1kHz** ⇒ `PA_CTRL`(IO7)、`I2S_MCLK/BCLK/LRCK`(IO8/9/10)、
+>   `I2S_DOUT`(IO12) 五根线转 `[OK]`。同时 ES8311 的 chip-id 读出 0x8311，
+>   与手册期望值一致 —— 身份与数据通路两件事同时落地。
+> - **SD 6 次冷启动全部 `SDHC 29818MB rwOK`** ⇒ `IO13~IO18` 六根线转 `[OK]`。
+>   最先两次开机报的 `sdmmc_init_ocr … 0x107` 不是接触不良，是**卡当时还没插**。
+>   代码里那条 WARN 文案「挂载失败(未插卡?)」猜对了。
+> - **`I2S_DIN`(IO11) 没有升级，仍是 `[DOC]`。** 本节反复强调的正是「放音与录音
+>   是两组不同的线」，那么「听见声音」当然也证不到 DIN。自检 `Mic` 的 peak
+>   在 10~83 之间非 0，只说明输入侧有数据在动 —— 底噪和串扰同样非 0。
+>   电平条那一条判读**本轮作废**：指示时把电平条的位置说成了「屏幕顶部」，
+>   而它实际画在 `y=200` 的底部（display.cpp `bsp_ui_bar`），
+>   判读人看的是不是同一个东西无法确认。**判据说错了，回答就不能采信** ——
+>   这与 §4.6 「责任在推断而不在来源」是同一类：错的不是观测者，是提问的方式。
+> - **电池分压比仍是 `[REF]`**：实机 raw≈1370mV 证伪了 1.5（那样电池只有 2.06V，
+>   板子起不来），但手边没有万用表，证不出 3.0 与 2.9 的差别。
+>   **排除一个错误答案不等于测到了正确答案。**
+
 
 **v0.9.0 更新**：`BSP_HAS_AUDIO_OUT/IN` 与 `BSP_HAS_SDCARD` 由 0 置 1
 （`BSP_HAS_BATTERY`、`BSP_HAS_PWR_LATCH` 已在 v0.8.0 置 1）。
