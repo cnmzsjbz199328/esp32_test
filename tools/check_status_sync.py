@@ -63,7 +63,12 @@ CAP_IMPL = {
     'BSP_HAS_SDCARD':    'bsp_sd_',
     'BSP_HAS_BATTERY':   'bsp_battery_',
     'BSP_HAS_PWR_LATCH': 'bsp_power_off',
+    'BSP_HAS_IMU':       'bsp_imu_',
 }
+
+# 加一条能力宏就必须回来加一行 —— 否则 R6 对它完全失明，而失明的表现是
+# 「门禁通过」，不是报错。amoled 那个 BSP_HAS_TOUCH=1 无实现的错之所以能
+# 溜过去，正是因为当时根本没有 R6；新增一个宏而不登记，等于给它开同样的口子。
 
 # 「位置」列与行内注释比对时忽略的字符（全半角、空白差异）
 _NORM = str.maketrans({'　': ' ', '（': '(', '）': ')', '：': ':', '，': ','})

@@ -4,6 +4,7 @@
 #include "audio.h"
 #include "mic.h"
 #include "sdcard.h"
+#include "imu.h"
 
 #include <Wire.h>
 #include <string.h>
@@ -218,13 +219,63 @@ static void test_sd(void)
     bsp_sd_deinit();
 }
 
-/* 自检项 = 11：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat / Audio / Mic / SD
+/* ── IMU ───────────────────────────────────────────────────
+ * **本项是本板第一个不靠人的感官、也不靠手册就能判 PASS 的外设项。**
+ *
+ * Audio/Mic 恒 WARN 是因为「机器判不了，得靠耳朵」；ES7210/CST816/QMI8658
+ * 的身份判不了是因为「没有期望值可判」。姿态传感器跳出了这两难，靠的是
+ * 一个既不在手册里、也不需要人判读的已知量：**静止物体受到的加速度是 1g。**
+ *
+ * 于是判据成立且不可能蒙对 —— 寄存器映射错、量程换算错、器件根本没在工作，
+ * 三者中任意一个成立，模长都不会落在 1g 附近。v0.15.0 实机在两个不同姿态下
+ * 分别读到 0.99g / 0.97g：方向变了而模长不变，只有真在测重力才做得到。
+ *
+ * ⚠️ 但这一项**判不了身份**。它证明 0x6B 上是一颗工作正常的加速度计，
+ * 证不了它就是 QMI8658 —— 那需要手册给的期望值，而手册没入档（SOURCES §2）。
+ * 所以 chip-id 只打印、不判定，与 v0.11.0 之前的 ES8311 同一处境。
+ *
+ * ⚠️ 判读前提是**板子静止**。手持晃动时模长会偏离，本项会如实报 WARN ——
+ * 那不是故障，是这一项在正确地说「这次读数不可信」。
+ */
+static void test_imu(void)
+{
+    if (!bsp_imu_init()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "0x%02X 初始化失败",
+                            BSP_QMI8658_ADDR);
+        return;
+    }
+
+    uint8_t id0 = 0, id1 = 0;
+    bsp_imu_chip_ids(&id0, &id1);          /* 只取值，不比对 —— 没有期望值 */
+
+    const uint32_t mg = bsp_imu_accel_mg(16);
+    if (mg == 0) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "id %02X%02X 已配置但读不到数据",
+                            id0, id1);
+        return;
+    }
+
+    /* ±15% 的窗口：留给零偏、温漂与桌面轻微振动，同时窄到足以排除
+     * 「量程差一档」（差一档是 2 倍，不是 15%）与「读到的根本不是加速度」。 */
+    const bool ok = (mg >= 850 && mg <= 1150);
+    bsp_selftest_report(ok ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "IMU", "|a|=%umg id %02X%02X%s",
+                        (unsigned)mg, id0, id1,
+                        ok ? " 重力自洽" : " 偏离1g(板子在动?)");
+}
+
+/* 自检项 = 12：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat / Audio / Mic / SD / IMU
  * v0.2.0 是 6 项，v0.3.0 把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
  * v0.9.0 补上音频/录音/SD 三项，与 0.85 的 11 项持平（那边多 LED、少 Touch）。
+ * v0.15.0 补上 IMU，本板升到 12 项。
  *
  * 音频必须排在电池之后、SD 之前：test_audio() 里那声 1kHz 会阻塞 300ms，
- * 排在前面会让人以为板子卡住了。 */
+ * 排在前面会让人以为板子卡住了。
+ *
+ * IMU 排在最后：bsp_imu_accel_mg() 要采 16 次、每次间隔 5ms，约阻塞 100ms，
+ * 而且它是全场唯一要求**板子别动**的一项 —— 放在末尾，人看完前 11 项
+ * 再撒手也来得及。 */
 void bsp_selftest_board_specific(void)
 {
     test_psram();
@@ -237,6 +288,7 @@ void bsp_selftest_board_specific(void)
     test_audio();
     test_mic();
     test_sd();
+    test_imu();
 }
 
 /* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
