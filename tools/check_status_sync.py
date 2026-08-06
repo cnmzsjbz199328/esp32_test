@@ -14,6 +14,25 @@
      draft 被钉死在 v0.x，没有 MAJOR 可升。这不是 bug —— §3.1.1 已把该情形
      明确降级为 MINOR，并要求 CHANGELOG 补 `### 撤回` 段作为补偿。
      改这条规则前先读 §3.1.1，不要把两边各改一半。
+  R6 bsp_caps.h 的 BSP_HAS_X=1 必须在 boards/<id>/ 下有对应的 bsp_x_* 函数定义
+     （VERSIONING.md §2.1：置 1 表示「有此外设，**且** bsp_* 接口已实现」）
+
+R6 的由来与边界（SOURCE_HARVESTING.md §4.7）：
+  amoled_206 取证确认触摸控制器是 FT3168 之后，把 BSP_HAS_TOUCH=1 留了下来 ——
+  而那块板目录里一个 bsp_touch_* 都没有。取证做得越好越容易犯这个错：
+  型号、地址、引脚全都 [REF] 得干干净净，于是顺手觉得「这块板有触摸」。
+  但能力宏是给上层看的承诺，上层会据此去调一个不存在的接口。
+  能力宏与 [OK]/[REF]/[DOC] 是两个正交的轴：后者问「值可不可信」，
+  前者问「外设能不能用」，而后者答得再好也推不出前者。
+
+  **R6 只检查「符号族是否存在」，不检查它是不是空桩。** geek / epaper_154 的
+  board.cpp 目前整片都是 `{}`，符号在、行为没有，R6 一律放行。
+  它守住的是「宏声称的外设连接口都不存在」这一类 —— amoled 那个错正属此类。
+  想把空桩也管起来，得先决定骨架板该不该把 BSP_HAS_DISPLAY 降到 0，
+  那是另一个决定，不要顺手塞进这条规则。
+
+  注释里出现的 `bsp_touch_*` 不算实现 —— 匹配前会先剥掉注释，
+  否则 amoled 那句「没有任何 bsp_touch_* 实现」的自述反而会让它自己通过。
 
 设计说明（对上一版的修正）：
   上一版有条「draft 板不允许出现 [OK]」的规则，是错的。VERSIONING.md §4 对 draft 的
@@ -29,6 +48,22 @@ import sys
 
 BOARDS_DIR = 'boards'
 MARKERS = ('[OK]', '[REF]', '[DOC]')
+
+# R6：能力宏 → 该板必须存在的 bsp_* 函数族。
+# 值是符号前缀，只要有任意一个以它开头的函数**定义**即算实现。
+# BSP_HAS_WIFI 不在表内：Wi-Fi 由 SDK 提供，没有板级 bsp_wifi_* 接口。
+# BSP_UI_REALTIME 也不在：它是刷新语义开关，不声称任何外设。
+CAP_IMPL = {
+    'BSP_HAS_DISPLAY':   'bsp_ui_',
+    'BSP_HAS_BACKLIGHT': 'bsp_backlight',
+    'BSP_HAS_TOUCH':     'bsp_touch_',
+    'BSP_HAS_AUDIO_OUT': 'bsp_audio_',
+    'BSP_HAS_AUDIO_IN':  'bsp_mic_',
+    'BSP_HAS_RGB_LED':   'bsp_led_',
+    'BSP_HAS_SDCARD':    'bsp_sd_',
+    'BSP_HAS_BATTERY':   'bsp_battery_',
+    'BSP_HAS_PWR_LATCH': 'bsp_power_off',
+}
 
 # 「位置」列与行内注释比对时忽略的字符（全半角、空白差异）
 _NORM = str.maketrans({'　': ' ', '（': '(', '）': ')', '：': ':', '，': ','})
@@ -82,6 +117,32 @@ def parse_md_table(path, heading):
             continue
         rows.append(cells)
     return rows
+
+
+_COMMENTS = re.compile(r'/\*.*?\*/|//[^\n]*', re.S)
+
+
+def board_symbols(bpath):
+    """板目录下所有 bsp_* 函数**定义**的名字集合（注释里的不算）。
+
+    只扫板目录本身，不递归 —— docs/refs/demo/ 里归档的官方示例代码不是本板实现。
+    """
+    names = set()
+    for fn in sorted(os.listdir(bpath)):
+        if not fn.endswith(('.c', '.cpp', '.h')):
+            continue
+        path = os.path.join(bpath, fn)
+        if not os.path.isfile(path):
+            continue
+        text = open(path, encoding='utf-8', errors='ignore').read()
+        text = _COMMENTS.sub(' ', text)          # 注释里的 bsp_touch_* 不算实现
+        # 只认顶格起（列 0）的函数定义：返回类型 名字(...) {
+        # 缩进的 `if (bsp_sd_ready()) {` 之类的**调用**因此不会被误当成实现。
+        for m in re.finditer(
+                r'^[A-Za-z_][\w\s\*&:<>,]*?\b(bsp_\w+)\s*\([^;{}]*\)\s*\{',
+                text, re.M):
+            names.add(m.group(1))
+    return names
 
 
 def caps_value(caps_text, macro):
@@ -185,6 +246,17 @@ def check_board(bpath, errors):
                 errors.append(
                     f"{caps_file}: maturity={maturity} 但主版本为 {major}"
                     f"（VERSIONING.md §4：verified 起于 v1.0.0）")
+
+        # ── R6 能力宏 ↔ 接口实现 ──────────────────────────────
+        syms = board_symbols(bpath)
+        for macro, prefix in sorted(CAP_IMPL.items()):
+            if caps_value(caps, macro) != '1':
+                continue
+            if not any(s.startswith(prefix) for s in syms):
+                errors.append(
+                    f"{caps_file}: {macro}=1 但 {bpath}/ 下没有任何 {prefix}* 函数定义"
+                    f"（VERSIONING.md §2.1：置 1 表示「有此外设**且** bsp_* 接口已实现」；"
+                    f"取证到型号不等于有支持，见 SOURCE_HARVESTING.md §4.7）")
 
 
 def main():
