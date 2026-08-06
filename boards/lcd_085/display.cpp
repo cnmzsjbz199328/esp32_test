@@ -99,6 +99,13 @@ void bsp_ui_printf(const char* fmt, ...)
     va_end(args);
 
     lcd.print(buf);
+    /* 同时打到串口，与 touch_lcd_154 同一处理（见该板 display.cpp 注释）。
+     * 本板的理由更硬：屏只有 128x128，1 倍字号下 21 列 x 16 行，自检 11 行
+     * 里但凡有一行折行，末行 "N PASS / M WARN / K FAIL" 就被顶出屏幕 ——
+     * 而那行是 EVALUATION.md B2 的判读锚点、B3 逐行 diff 的对照物。
+     * 只镜像 bsp_ui_printf：bsp_ui_status() 是 500ms 一次的刷新行，
+     * 镜像它会把日志淹掉。 */
+    Serial.print(buf);
 }
 
 void bsp_ui_status(int line, const char* fmt, ...)
