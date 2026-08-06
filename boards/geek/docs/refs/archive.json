@@ -27,6 +27,14 @@
    "note": "一手真值。同一份也已入库到 docs/refs/，因为体积小且 check_status_sync.py R3 要求被引用的文件真实存在。"
   },
   {
+   "file": "ST7789P3.pdf",
+   "bytes": 9707137,
+   "sha256": "26e62a242d51a77bf7470a167431c2168abcc6ef30216ffc860cb88d8a905cb9",
+   "url": "https://files.waveshare.com/wiki/common/ST7789P3.pdf",
+   "note": "LCD 驱动 IC 手册。Features 的 Frame Memory Size 240x320x18-bit 是 BSP_LCD_MEM_W/H 的一手来源；面板偏移 52/40 不在此手册内",
+   "kind": "download"
+  },
+  {
    "file": "wiki-01-main.pdf",
    "kind": "print",
    "missing": true,

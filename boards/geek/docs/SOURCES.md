@@ -17,6 +17,7 @@
 | 8 | Wiki 子页 | 同上 Firmware Flashing 篇 | 2026-08-06 | boards/geek/docs/refs/wiki-text/06-flashing.txt | 是 |
 | 9 | 图片 | 外壳丝印图（wiki 主页 Interface Description 整节就是这一张图） | 2026-08-06 | boards/geek/docs/refs/img/case-silkscreen-600x255.png | 是（放大 5 倍逐字读出三组排针标号） |
 | 10 | 图片 | 板载资源编号图（对应主页 Onboard Resources 的 1~9 条） | 2026-08-06 | boards/geek/docs/refs/img/onboard-callouts-960x470.png | 是 |
+| 11 | Datasheet | ST7789P3 Datasheet，https://files.waveshare.com/wiki/common/ST7789P3.pdf | 2026-08-06 | archive/geek/ST7789P3.pdf | 部分（276 页；只判读 Features 的 Frame Memory Size，寄存器章节未通读） |
 
 > 六份 wiki PDF 原件与完整示例包**未入库**，存放在不被跟踪的 `archive/geek/`，
 > 清单是被跟踪的 [refs/archive.json](refs/archive.json)（含字节数、sha256、来源 URL）。
@@ -31,7 +32,7 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| ST7789P3 数据手册 | Resources 页有直链 https://files.waveshare.com/wiki/common/ST7789P3.pdf，本轮未下载 | GRAM 240x320 与偏移 52/40 仍只有示例代码一个来源，无手册背书 |
+| ST7789P3 **面板偏移的出处** | 手册已取（§1，276 页） | GRAM 240x320 已由手册背书（`[DOC]`→`[REF]`）。但**偏移 52/40 是面板贴合参数，不在驱动 IC 手册里**，仍只有官方示例一个来源 —— 手册解决不了这一半 |
 | PCB 板载丝印实物照片 | 无实物 | 排针第 1 脚方向、TF 卡座朝向无法核对 |
 | 实物 | 无 | 全表无一 `[OK]`，本板永远停在 v0.x |
 
@@ -57,8 +58,8 @@
 | BSP_LCD_SPI_HOST | SPI2_HOST | 示例 | 示例走默认 SPI 对象，S3 上即 FSPI |
 | BSP_LCD_W | 135 | 示例 | 示例 LCD_WIDTH |
 | BSP_LCD_H | 240 | 示例 | 示例 LCD_HEIGHT |
-| BSP_LCD_MEM_W | 240 | 推定 | ST7789 GRAM 240x320，本板未检验 |
-| BSP_LCD_MEM_H | 320 | 推定 | ST7789 GRAM 240x320，本板未检验 |
+| BSP_LCD_MEM_W | 240 | Datasheet | ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit |
+| BSP_LCD_MEM_H | 320 | Datasheet | ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit |
 | BSP_LCD_OFFSET_X | 52 | 示例 | 示例 LCD_SetWindow Xstart+52 |
 | BSP_LCD_OFFSET_Y | 40 | 示例 | 示例 LCD_SetWindow Ystart+40 |
 | BSP_LCD_INVERT | true | 示例 | 示例 LCD_Init 发 0x21 INVON |

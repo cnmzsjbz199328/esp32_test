@@ -45,8 +45,8 @@
 // 控制器 GRAM 240x320，屏 135x240，因此必须加偏移，否则整屏错位。
 #define BSP_LCD_W           135  // [REF] 示例 LCD_WIDTH
 #define BSP_LCD_H           240  // [REF] 示例 LCD_HEIGHT
-#define BSP_LCD_MEM_W       240  // [DOC] ST7789 GRAM 240x320，本板未检验
-#define BSP_LCD_MEM_H       320  // [DOC] ST7789 GRAM 240x320，本板未检验
+#define BSP_LCD_MEM_W       240  // [REF] ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit
+#define BSP_LCD_MEM_H       320  // [REF] ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit
 #define BSP_LCD_OFFSET_X    52   // [REF] 示例 LCD_SetWindow Xstart+52
 #define BSP_LCD_OFFSET_Y    40   // [REF] 示例 LCD_SetWindow Ystart+40
 #define BSP_LCD_INVERT      true // [REF] 示例 LCD_Init 发 0x21 INVON
