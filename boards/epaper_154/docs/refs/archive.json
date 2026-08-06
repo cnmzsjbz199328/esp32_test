@@ -1,0 +1,63 @@
+{
+ "board": "epaper_154",
+ "archive_dir": "archive/epaper_154",
+ "_comment": [
+  "原件仓的被跟踪清单。archive/ 本身不入库（见 .gitignore），本文件负责让它可重建、可校验。",
+  "python tools/harvest_pdf.py --verify <board>    校验本地原件与本清单是否一致",
+  "python tools/harvest_pdf.py --fetch  <board>    按 url 重下缺失项",
+  "python tools/harvest_pdf.py --manifest <board>  收录新放进去的文件（保留已填的 url/note/kind）",
+  "kind=download：可自动重下，sha256 应当一致。",
+  "kind=print：浏览器打印出来的，只能人工重新打印，且 sha256 一定不同 —— 打印不是确定性过程。"
+ ],
+ "files": [
+  {
+   "file": "wiki-01-main.pdf",
+   "bytes": 2730532,
+   "sha256": "1e1095d7c52743c6f63ea31f43d687e4135ec2030065db38703ef090ab53ff84",
+   "url": "",
+   "note": "主页面。⚠️ 与 wiki-02-main.pdf 是同一页的两份不同打印（2.73MB vs 1.53MB），内容不同，取证时需比对后择一或合并判读。"
+  },
+  {
+   "file": "wiki-02-main.pdf",
+   "bytes": 1526256,
+   "sha256": "e6e2a672f13cb59cd030a13c9b5151e97095eece4251ffefacaabfc06f7b47ee",
+   "url": "",
+   "note": "同上，另一份主页面打印。⚠️ 两份差 1.2MB，很可能一份缺图，读图前先确认用的是哪一份。"
+  },
+  {
+   "file": "wiki-03-ai-application-tutorial.pdf",
+   "bytes": 233709,
+   "sha256": "848ca7badbf8ac884a9ae5f9c58bb0221899dc455a206350628fca4756f7d61f",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-04-faq.pdf",
+   "bytes": 693312,
+   "sha256": "0e132285449409e33c24cb2d23c5e81414bc759479416294bcac82cf45305b02",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-05-resources.pdf",
+   "bytes": 420976,
+   "sha256": "414af1d9b2520683d7fc37c3af7cb6ad9392b2ecf1be06321eb35d5bcbb2f6d6",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-06-working-with-esp-idf.pdf",
+   "bytes": 3656980,
+   "sha256": "4d3911ac28ca4a0aaf8fff53f4b2dfbad862754698bd288c4c3b5794bb1be7e2",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-07-xiaozhi-ai-application-tutorial.pdf",
+   "bytes": 1925227,
+   "sha256": "dbbefc1900c656a17de9e4233304ca5f66df2543b573f079929857b3f564fd91",
+   "url": "",
+   "note": ""
+  }
+ ]
+}

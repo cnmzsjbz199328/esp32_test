@@ -64,9 +64,16 @@
 1. wiki 主页 → 打印 → 另存为 PDF；
 2. **左侧导航里该板的每个子页面各来一份**（Resources / Arduino / ESP-IDF / MicroPython /
    Firmware Flashing…）。GEEK 是 6 页。**引脚往往不在主页上**；
-3. 文件名保留页面标题，全部放在一个目录里。
+3. 文件名保留页面标题，全部放在一个目录里（一板一个文件夹，用板子的产品名命名）。
 
-拿到后**先别急着读正文**，先跑 §3.1，因为链接注解会告诉你还该去下载什么。
+拿到后第一件事是**入仓**，把原件从下载目录移进 `archive/<board_id>/`：
+
+```bash
+python tools/harvest_pdf.py --ingest <board_id> "C:/Users/<你>/Downloads/<产品名>"
+```
+
+移动而不是复制，理由见 §5.3。入仓后**先别急着读正文**，先跑 §3.1 ——
+链接注解会告诉你还该去下载什么。
 
 ---
 
@@ -234,10 +241,30 @@ wiki 页面 PDF 原件（GEEK 6 页共 16.3 MB）与完整示例包（13.9 MB）
 文件名、字节数、sha256、来源 URL 和一句用途说明：
 
 ```bash
-python tools/harvest_pdf.py --manifest <board>   # 把原件仓扫成清单（保留已填的 url/note/kind）
+python tools/harvest_pdf.py --ingest <board> <下载目录>  # 把原件**移进**原件仓并刷新清单
+python tools/harvest_pdf.py --manifest <board>   # 扫原件仓成清单（保留已填的 url/note/kind）
 python tools/harvest_pdf.py --verify   <board>   # 校验本地原件与清单是否一致
 python tools/harvest_pdf.py --fetch    <board>   # 按 url 重下缺失项
 ```
+
+### 5.3 入仓一律用 `--ingest`，**移动而不是复制**
+
+同一份资料在两处存在，就又是一个会漂的真值来源 —— 哪天谁改了、删了其中一份，
+没有任何机制能发现。所以下载目录在归档后必须是空的，`--ingest` 会自己把它删掉。
+
+`--ingest` 做的事，每一件都是手工复制会漏掉的：
+
+- **按内容判重**，与文件名无关。已经归档过的（哪怕改过名）直接删源文件，不留第二份；
+- 规范文件名为 `wiki-NN-<标题>.pdf`，主页面固定排 `01`；
+  原理图、示例包等按 `schematic|demo|datasheet|.zip` 识别，**保持原名**；
+- 移动后重新算一遍 sha256 校验，不静默；
+- 同名不同容时**两份都保留并报告**，绝不覆盖；
+- 最后自动刷新清单。
+
+> 用 `--ingest` 时会遇到「同一页有两份不同打印」的情况（ePaper 的主页面就有
+> 2.73MB 和 1.53MB 两份）。工具不替你择一，它把两份都收下、编成不同序号，
+> 并要求你在清单的 `note` 里写明差异。**体积差很多的，通常是其中一份缺图** ——
+> 而图里往往正是引脚信息，见 §3.3。
 
 每条目的 `kind` 决定它能不能自动重建：
 
@@ -269,15 +296,29 @@ python tools/harvest_pdf.py --fetch    <board>   # 按 url 重下缺失项
 
 ## 7. 当前工作队列（2026-08-06）
 
-`geek` 已完成，是可对照的成品。剩下三块**资料已下载好**，等人做。
+`geek` 已完成，是可对照的成品。剩下三块**资料已入仓**，等人做。
 一块板做一个分支、一次提交、一个版本号，不要合并成一次。
 
-用户的下载目录：`C:\Users\tj169\Downloads\<板名>\`，每板一个文件夹。
+**原件已经在 `archive/<board_id>/` 里了**，下载目录已清空。
+每块板的 `docs/refs/archive.json` 已生成但 **`url` / `kind` / `note` 三列还是空的** ——
+填这三列是各板取证任务的一部分，不是可选项：没有 url，原件丢了就重建不了
+（`geek` 的 wiki 主页 PDF 已经这么丢过一次）。
+
+各板起手都是同一条：
+
+```bash
+python tools/harvest_pdf.py archive/<board_id>/extracted archive/<board_id>/*.pdf
+```
+
+先看它打印出来的「一手资料直链」，把原理图和示例包下下来放进 `archive/<board_id>/`，
+再 `--manifest` 刷新清单。
 
 ### 7.1 `epaper_154` —— 优先做这块
 
 现状：`v0.1.0 / draft`，`bsp_pins.h` **只有 7 个宏**，`hardware_config.md` 只有「未测」两字。
-已下载 7 份 PDF（含 Resources、ESP-IDF、FAQ）。
+已入仓 7 份 PDF（`archive/epaper_154/`，含 Resources、ESP-IDF、FAQ）。
+⚠️ 其中 `wiki-01-main.pdf` 与 `wiki-02-main.pdf` 是主页面的两份不同打印（2.73MB vs 1.53MB），
+先比对再判读 —— 差的 1.2MB 很可能就是图。
 
 已知必须回答的问题（现在一个都没有来源）：
 
@@ -292,7 +333,8 @@ python tools/harvest_pdf.py --fetch    <board>   # 按 url 重下缺失项
 ### 7.2 `amoled_206`
 
 现状：`v0.1.0 / draft`，7 个宏，`hardware_config.md` 同样只有「未测」。
-已下载 7 份 PDF（注意有两份 XiaoZhi AI 教程，文件名几乎一样但大小差 8 倍，两份都留着）。
+已入仓 7 份 PDF（`archive/amoled_206/`）。
+⚠️ `wiki-06` 与 `wiki-07` 是同一页 XiaoZhi 教程的两份打印，差 8 倍体积，需比对。
 
 已知缺口：
 
@@ -311,14 +353,26 @@ python tools/harvest_pdf.py --fetch    <board>   # 按 url 重下缺失项
 45 个宏的来源只散落在行内注释里，`check_status_sync.py` 的 R2/R3 对它形同虚设。
 
 所以这块板的任务是**补建 `SOURCES.md`**，把已有的 45 条来源登记成表，
-并用新下载的 7 份 PDF（含 AI 应用教程、ESP-IDF 篇）与之交叉核对。
+并用已入仓的 7 份 PDF（`archive/lcd_085/`，含 AI 应用教程、ESP-IDF 篇）与之交叉核对。
 
 > ⚠️ **不要动任何 `[OK]` 的值。** 那些是实机结论，比文档可信。
 > 文档与 `[OK]` 冲突时，**是文档错了** —— 0.85 的官方文档已知把 KEY/PWR 写反、
 > 把 offset 写成 (2,1)（正确是 (0,32)）、把 SD 写成 SPI（实际是 SDIO）。
 > 发现新的冲突，记进 `SOURCES.md` §4，不要改代码。
 
-### 7.4 每块板的交付标准
+### 7.4 `touch_lcd_154` —— 顺带补一次交叉核对
+
+现状：`v0.9.1 / draft`，46 个宏，显示/按键/I2C 已有实机 `[OK]`，`SOURCES.md` 完整。
+已入仓 8 份 PDF（`archive/touch_lcd_154/`），比当初建档时多出 User Guide、
+Firmware Flashing、AI 应用教程等**从未读过的页面**。
+
+任务不是重建，是拿这批新页面与现有 46 条来源对撞，重点补两个已知空白：
+**电池分压比**（现在的 3.0f 是照抄 0.85 的推定值，本板从未标定）和
+**背光是否 PWM 可调**（无任何来源）。原理图仍未取，Resources 页里应该有直链。
+
+同样适用 §7.3 那条：**不要动任何 `[OK]` 的值。**
+
+### 7.5 每块板的交付标准
 
 照 §6 的收尾清单逐项打勾。额外注意：
 

@@ -30,6 +30,9 @@ description: 从官方资料（wiki PDF、原理图、示例包）为 boards/<id
 ## 命令速查
 
 ```bash
+# ⓪ 入仓：把原件从下载目录**移进** archive/<board>/（移动不是复制，见下）
+python tools/harvest_pdf.py --ingest <board_id> "<下载目录>"
+
 # ① 抽正文/原图/外链 —— 第一步永远是看外链里有没有原理图和示例包
 python tools/harvest_pdf.py <输出目录> <a.pdf> [b.pdf ...]
 
@@ -68,6 +71,9 @@ pio run -e lcd_085 -e touch_lcd_154 -e epaper_154 -e amoled_206 -e geek
 
 入库：原理图 PDF、引用过的示例源文件、判读用图、wiki 正文抽取 → `boards/<id>/docs/refs/`。
 不入库：wiki 页面 PDF 原件、完整示例包 → `archive/<id>/`（在 `.gitignore` 里）。
+
+**入仓一律用 `--ingest`，它移动而不是复制**：同一份资料在两处存在，就又是一个
+会漂的真值来源，哪天谁改了其中一份没有任何机制能发现。下载目录归档后必须是空的。
 
 **不被跟踪的文件夹会悄无声息地消失**（GEEK 的 wiki 主页 PDF 就是这么没的，
 而那页恰好是丝印图的来源）。所以清单 `docs/refs/archive.json` 必须入库，

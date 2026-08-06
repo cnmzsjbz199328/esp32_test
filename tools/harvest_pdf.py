@@ -203,6 +203,102 @@ def _sha256(path):
     return h.hexdigest()
 
 
+_WIKI_SUFFIX = ' _ WaveShare Documentation Platform'
+
+
+def _archive_name(title, product, index):
+    """把下载来的文件名规范成 wiki-NN-<kebab>.pdf。主页面排 01。"""
+    body = title[:-len(_WIKI_SUFFIX)] if title.endswith(_WIKI_SUFFIX) else title
+    if product and body.strip().lower().startswith(product.strip().lower()):
+        slug = 'main'
+    else:
+        slug = re.sub(r'[^A-Za-z0-9]+', '-', body).strip('-').lower() or 'page'
+    return 'wiki-%02d-%s.pdf' % (index, slug)
+
+
+def ingest(board, src_dir):
+    """把 src_dir 里的原件**移动**进 archive/<board>/，然后刷新清单。
+
+    移动而不是复制：同一份资料在两处存在，就又是一个会漂的真值来源 ——
+    下次谁改了其中一份，没有任何机制能发现。移完 src_dir 应当是空的。
+
+    目标已存在同名文件时：内容相同就删掉源文件（已经归档过），
+    内容不同则**保留两者并报告**，绝不覆盖。
+    """
+    import shutil
+
+    if not os.path.isdir(src_dir):
+        print('源目录不存在：%s' % src_dir)
+        return 1
+    dst_dir = os.path.join(ARCHIVE_ROOT, board)
+    os.makedirs(dst_dir, exist_ok=True)
+
+    product = os.path.basename(os.path.normpath(src_dir))
+    names = sorted(f for f in os.listdir(src_dir)
+                   if os.path.isfile(os.path.join(src_dir, f)))
+
+    # 主页面排 01，其余按字母序。判据是文件名以产品名开头。
+    def is_main(f):
+        body = f[:-4] if f.lower().endswith('.pdf') else f
+        if body.endswith(_WIKI_SUFFIX):
+            body = body[:-len(_WIKI_SUFFIX)]
+        return body.strip().lower() == product.strip().lower()
+
+    names.sort(key=lambda f: (not is_main(f), f.lower()))
+
+    # 已归档内容的指纹表：改过名也认得出来，避免同一份资料留下两个副本。
+    have = {}
+    for e in os.listdir(dst_dir):
+        p = os.path.join(dst_dir, e)
+        if os.path.isfile(p):
+            have[_sha256(p)] = e
+
+    keep_name = re.compile(r'(?i)schematic|demo|datasheet|\.zip$|\.7z$|\.rar$')
+
+    conflicts = 0
+    idx = 0
+    for f in names:
+        src = os.path.join(src_dir, f)
+        digest = _sha256(src)
+
+        if digest in have:                       # 按内容判重，与文件名无关
+            os.remove(src)
+            print('  %-38s 已归档为 %s，删除源文件' % ('(重复)', have[digest]))
+            continue
+
+        if keep_name.search(f) or not f.lower().endswith('.pdf'):
+            new = f                              # 原理图、示例包等保持原名
+        else:
+            idx += 1
+            while os.path.exists(os.path.join(dst_dir, _archive_name(f[:-4], product, idx))):
+                idx += 1
+            new = _archive_name(f[:-4], product, idx)
+        dst = os.path.join(dst_dir, new)
+
+        if os.path.exists(dst):                  # 同名不同容，绝不覆盖
+            print('  %-38s ⚠️ 目标已存在且内容不同，两份都保留，请人工判断' % new)
+            conflicts += 1
+            continue
+
+        shutil.move(src, dst)
+        if _sha256(dst) != digest:               # 移动后校验，宁可吵也不静默
+            print('  %-38s ✗ 移动后校验失败' % new)
+            conflicts += 1
+            continue
+        have[digest] = new
+        print('  %-38s ← %s' % (new, f))
+
+    left = os.listdir(src_dir)
+    if not left:
+        os.rmdir(src_dir)
+        print('源目录已清空并删除：%s' % src_dir)
+    else:
+        print('⚠️ 源目录仍有 %d 项未处理：%s' % (len(left), src_dir))
+
+    manifest(board)
+    return 1 if conflicts else 0
+
+
 def manifest(board):
     """扫描 archive/<board>/ 生成/更新被跟踪的清单，保留已有的 url 与 note。"""
     src = os.path.join(ARCHIVE_ROOT, board)
@@ -339,6 +435,11 @@ def main():
     if not args:
         print(__doc__)
         return 1
+    if args[0] == '--ingest':
+        if len(args) != 3:
+            print('用法: python tools/harvest_pdf.py --ingest <board_id> <下载目录>')
+            return 1
+        return ingest(args[1], args[2])
     if args[0] in ('--manifest', '--verify', '--fetch'):
         if len(args) < 2:
             print('用法: python tools/harvest_pdf.py %s <board_id>' % args[0])

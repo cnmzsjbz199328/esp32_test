@@ -1,0 +1,63 @@
+{
+ "board": "amoled_206",
+ "archive_dir": "archive/amoled_206",
+ "_comment": [
+  "原件仓的被跟踪清单。archive/ 本身不入库（见 .gitignore），本文件负责让它可重建、可校验。",
+  "python tools/harvest_pdf.py --verify <board>    校验本地原件与本清单是否一致",
+  "python tools/harvest_pdf.py --fetch  <board>    按 url 重下缺失项",
+  "python tools/harvest_pdf.py --manifest <board>  收录新放进去的文件（保留已填的 url/note/kind）",
+  "kind=download：可自动重下，sha256 应当一致。",
+  "kind=print：浏览器打印出来的，只能人工重新打印，且 sha256 一定不同 —— 打印不是确定性过程。"
+ ],
+ "files": [
+  {
+   "file": "wiki-01-main.pdf",
+   "bytes": 1777205,
+   "sha256": "e3632d042efed5b467670cdbf28ceacdcee98fa1509a4f0f53b3efa924e50368",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-02-resources.pdf",
+   "bytes": 218086,
+   "sha256": "9e86d1674652b66efda3d0f09fe9e2eff774e8f62ea055a1ff45d532a6857172",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-03-using-factory-firmware.pdf",
+   "bytes": 1833989,
+   "sha256": "a4157e88eb69de97fe4768355f3e139cff72ff66e70c0ae42bf741502978589b",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-04-working-with-arduino.pdf",
+   "bytes": 900162,
+   "sha256": "6c0f0a8edbe62bdb594d4b7ae77ef037781e4ad41ceaca6fe8a70b1ef0bd62bb",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-05-working-with-esp-idf.pdf",
+   "bytes": 1543774,
+   "sha256": "93004280971716f9d16ceb48c83f6224a424a15b4933f88335c5708545f0a949",
+   "url": "",
+   "note": ""
+  },
+  {
+   "file": "wiki-06-xiaozhi-ai-application-tutorial.pdf",
+   "bytes": 232656,
+   "sha256": "189bff589e0bf19caed8bf44f31d7aadc96eca71341275c6ec0d0900c526dc3c",
+   "url": "",
+   "note": "⚠️ 与 wiki-07 同名页的两份不同打印（232KB vs 1.93MB），内容不同，需比对。"
+  },
+  {
+   "file": "wiki-07-xiaozhi-ai-application-tutorial.pdf",
+   "bytes": 1925395,
+   "sha256": "3d91efbc252b6da1361b8ec2272559df014376ee17d9f77bbaca8c16a81f0565",
+   "url": "",
+   "note": "同上，另一份。体积大的这份多半图更全。"
+  }
+ ]
+}
