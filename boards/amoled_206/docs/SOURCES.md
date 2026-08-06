@@ -72,7 +72,7 @@
 
 ## 4. 存疑与冲突
 
-### 4.1 v0.1.0 7 个宏的撤回与修正（详见 CHANGELOG v0.2.0）
+### 4.1 v0.1.0 6 个 AMOLED 引脚宏的撤回与修正（详见 CHANGELOG v0.2.0）
 
 v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=12, D2=13, D3=14（标注 `[DOC] Wiki section Hardware`）。
 经过原理图与官方示例代码 `boards/amoled_206/docs/refs/demo/pin_config.h` 的双重核对，实际对应关系为：
@@ -89,8 +89,15 @@ v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=
 
 1. **QSPI 时钟频率未知 (已知缺口)**：官方示例使用 `Arduino_ESP32QSPI`，在 Demo 代码中未显示传入自定义 clock_speed 参数，采用默认配置。无硬件时序标定前，暂不定义 `BSP_AMOLED_QSPI_FREQ`。
 2. **AMOLED 驱动 IC 型号与初始化寄存器序列**：驱动 IC 为 **CO5300**（QSPI 总线，分辨率 410x502）。初始化关键寄存器为：`0x11` (SLPOUT), `0xFE` (0x00 Page Select), `0xC4` (0x80 SPI Mode Ctrl), `0x3A` (0x55 16-bit RGB565 format), `0x53` (0x20 CTRL Display1), `0x63` (0xFF Brightness HBM), `0x29` (DISPON), `0x51` (0xD0 Normal Brightness), `0x58` (0x00 CE off)。
-3. **触摸控制器型号**：触摸控制器为 **FT3168**（I2C 地址 0x38），引脚为 SDA=15, SCL=14, INT=38, RST=9。在 `bsp_caps.h` 中保留 `BSP_HAS_TOUCH=1`。
-4. **PMIC 型号与电池分压**：电源管理芯片为 **AXP2101**（I2C 地址 0x34），包含内部 14-bit ADC 与库库库测量回路（VBUS/VBAT/SYS_V/TS）。**本板不存在外部 GPIO 电池分压电阻网络**，绝对不定义或套用 0.85 板的 `×3.0` 外部分压系数！
+3. **触摸控制器型号**：触摸控制器为 **FT3168**（I2C 地址 0x38），引脚为 SDA=15, SCL=14, INT=38, RST=9。
+   ⚠️ **`bsp_caps.h` 的 `BSP_HAS_TOUCH` 在 v0.3.0 由 1 降为 0。** v0.2.0 取证后曾写「保留 =1」，
+   那是错的：能力宏 =1 的含义是「有此外设**且 `bsp_*` 接口已实现**」（VERSIONING.md §2.1、
+   BOARD_MATRIX.md 表头），而本板目录下只有 `board.cpp`，没有任何 `bsp_touch_*` 实现。
+   **取证到了型号，不等于有了支持** —— 参见 `touch_lcd_154`：实机三遍确认 0x15 上有芯片，
+   能力宏照样是 0。
+4. **PMIC 型号与电池分压**：电源管理芯片为 **AXP2101**（I2C 地址 0x34），
+   内置 14-bit ADC，可测量 VBUS / VBAT / SYS_V / TS 四路。
+   **本板不存在外部 GPIO 电池分压电阻网络**，绝对不定义或套用 0.85 板的 `×3.0` 外部分压系数！
 
 ### 4.3 wiki-06 与 wiki-07 打印对比
 

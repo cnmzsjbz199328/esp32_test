@@ -12,7 +12,7 @@
 | 外设 | 器件 | 标记 | 状态 |
 |---|---|---|---|
 | AMOLED 显示 | CO5300 410x502 QSPI | `[REF]` | ✅ 原理图与官方示例 pin_config.h / Arduino_CO5300 逐脚一致（CS12/SCK11/D0-D3: 4,5,6,7/RST8/TE13） |
-| 触摸屏 | FT3168 I2C (0x38) | `[REF]` | ✅ 原理图与 Demo pin_config.h 逐脚一致（SDA15/SCL14/INT38/RST9） |
+| 触摸屏 | FT3168 I2C (0x38) | `[REF]` | ⚠️ 引脚已取证（原理图与 Demo pin_config.h 逐脚一致：SDA15/SCL14/INT38/RST9），但 `BSP_HAS_TOUCH=0` —— 无 `bsp_touch_*` 实现 |
 | PMIC 电源管理 | AXP2101 I2C (0x34) | `[REF]` | ✅ 原理图与 Demo 逐脚一致；内部 14-bit ADC 读取电池电压，**无 GPIO 分压网络** |
 | 六轴 IMU | QMI8658C I2C (0x6B) | `[REF]` | ✅ 原理图 QMI8658C (SDA15/SCL14/INT1: 21) |
 | RTC 时钟 | PCF85063ATL I2C (0x51) | `[REF]` | ✅ 原理图 PCF85063 (SDA15/SCL14/INT: 39) |
