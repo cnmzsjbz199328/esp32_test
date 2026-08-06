@@ -55,7 +55,7 @@
 | BSP_PIN_TP_INT | 48 | 官方示例 | 官方示例 09_lvgl_arduino_v9 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
 | BSP_I2C_ADDR_TOUCH | 0x15 | 实机 | 释放复位后应答，疑似 CST816，身份未证 |
-| BSP_PIN_BTN_BOOT | 0 | 官方示例 | 官方示例 02_button_example 的 PIN_INPUT1 |
+| BSP_PIN_BTN_BOOT | 0 | 实机 | 实测：物理 BOOT 键 = GPIO0 |
 | BSP_PIN_BTN_KEY | 4 | 实机 | 实测：物理 KEY 键 = GPIO4 |
 | BSP_PIN_BTN_PWR | 5 | 实机 | 实测：物理 PWR 键 = GPIO5 |
 

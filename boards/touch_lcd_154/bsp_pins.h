@@ -75,6 +75,6 @@
 //    是当时的推断，实机逐个按下证明是反的。这是推断错，不是来源错。
 //    与 0.85 板同款陷阱（那次是 Waveshare 文档把两者写反）。
 // ============================================================================
-#define BSP_PIN_BTN_BOOT    0    // [REF] 官方示例 02_button_example 的 PIN_INPUT1
+#define BSP_PIN_BTN_BOOT    0    // [OK] 实测：物理 BOOT 键 = GPIO0
 #define BSP_PIN_BTN_KEY     4    // [OK] 实测：物理 KEY 键 = GPIO4
 #define BSP_PIN_BTN_PWR     5    // [OK] 实测：物理 PWR 键 = GPIO5

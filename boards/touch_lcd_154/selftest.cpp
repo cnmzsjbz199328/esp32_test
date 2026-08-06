@@ -19,9 +19,10 @@ static void test_display(void)
                         "LCD", "%dx%d off%d,%d", w, h, BSP_LCD_OFFSET_X, BSP_LCD_OFFSET_Y);
 }
 
-/* 本板已实测在线的全部 I2C 地址。少一个就是回归。 */
+/* 总线上常驻的四个地址。触摸(0x15)**不在这里** —— 它有独立的自检项，
+ * 且释放复位后需要额外时间才应答，把它并进总线判定会让「总线坏」和
+ * 「触摸没醒」共用一个 WARN，正是 v0.3.0 分项要解决的问题。 */
 static const uint8_t k_expected[] = {
-    BSP_I2C_ADDR_TOUCH,   // 0x15
     BSP_I2C_ADDR_DEV0,    // 0x18
     BSP_I2C_ADDR_DEV1,    // 0x40
     BSP_I2C_ADDR_DEV2,    // 0x6A
@@ -58,15 +59,24 @@ static void test_i2c(void)
     }
 
     /* 逐地址比对，不做字符串包含匹配 —— v0.3.0 用 strstr 找 "18"/"40"/"6A"/"6B"，
-     * 四个明明都在列表里却判成 WARN，原因未定位。地址是数，就按数比。 */
-    int missing = 0;
+     * 四个明明都在列表里却判成 WARN。地址是数，就按数比。
+     *
+     * 并且**把缺哪个直接打出来**：v0.3.0/v0.4.0 连着两版报 WARN，
+     * 消息里只有「几个」没有「哪个」，两轮实机都没能定位。报告不说缺什么，
+     * 就等于要人对着代码猜 —— 判读项必须自带诊断信息。 */
+    char miss[32] = {0};
+    size_t mused = 0;
     for (size_t i = 0; i < sizeof(k_expected); i++) {
-        if (!seen[k_expected[i]]) missing++;
+        if (seen[k_expected[i]]) continue;
+        if (mused < sizeof(miss) - 4) {
+            mused += snprintf(miss + mused, sizeof(miss) - mused, "%02X ", k_expected[i]);
+        }
     }
 
     bsp_selftest_report(found == 0 ? BSP_SELFTEST_FAIL
-                        : (missing ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
-                        "I2C", "%s(%d/%d)", list, found, (int)sizeof(k_expected));
+                        : (mused ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
+                        "I2C", "%s| %d found, miss:%s",
+                        list, found, mused ? miss : "-");
 
     /* 触摸单独一项：芯片在不在是一回事，驱动写没写是另一回事。
      * 驱动未实现，所以这一项最好也只能是 WARN。 */
