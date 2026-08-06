@@ -1,10 +1,76 @@
+/**
+ * bsp_pins.h — Waveshare ESP32-S3-Touch-AMOLED-2.06 引脚与硬件参数总表
+ *
+ * 这是本板唯一的引脚真值来源。新写任何代码都从这里取值，不要再抄文档。
+ *
+ * 【状态标记】
+ *   [OK]     实机烧录验证通过，可直接信任 —— 本板一个都没有，没有实物
+ *   [REF]    来自官方原理图 或 官方示例代码（两者均为一手设计资料）
+ *   [DOC]    仅来自 wiki 正文 / 外壳丝印图，未与原理图交叉核对
+ *
+ * v0.2.0 起本表以官方原理图 ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0 为基准重建
+ * （boards/amoled_206/docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf）。
+ * AMOLED QSPI 与 Touch / SD 等各组引脚同时得到原理图与官方示例代码 pin_config.h 的印证。
+ */
 #pragma once
 
-#define BSP_PIN_AMOLED_CS   9   // [DOC] Wiki section Hardware
-#define BSP_PIN_AMOLED_SCK  10  // [DOC] Wiki section Hardware
-#define BSP_PIN_AMOLED_D0   11  // [DOC] Wiki section Hardware
-#define BSP_PIN_AMOLED_D1   12  // [DOC] Wiki section Hardware
-#define BSP_PIN_AMOLED_D2   13  // [DOC] Wiki section Hardware
-#define BSP_PIN_AMOLED_D3   14  // [DOC] Wiki section Hardware
+// ============================================================================
+// AMOLED — CO5300 410x502 AMOLED，4 线 QSPI (SIO0-SIO3)
+// ============================================================================
+#define BSP_PIN_AMOLED_CS   12   // [REF] 原理图 LCD_CS + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_CS
+#define BSP_PIN_AMOLED_SCK  11   // [REF] 原理图 LCD_SCLK + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SCLK
+#define BSP_PIN_AMOLED_D0   4    // [REF] 原理图 SIO0 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO0
+#define BSP_PIN_AMOLED_D1   5    // [REF] 原理图 SIO1 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO1
+#define BSP_PIN_AMOLED_D2   6    // [REF] 原理图 SIO2 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO2
+#define BSP_PIN_AMOLED_D3   7    // [REF] 原理图 SIO3 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO3
+#define BSP_PIN_AMOLED_RST  8    // [REF] 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET
+#define BSP_PIN_AMOLED_TE   13   // [REF] 原理图 LCD_TE
 
-#define BSP_PIN_BTN_BOOT    0   // [DOC] Wiki section Hardware
+// ============================================================================
+// Touch — FT3168 I2C 电容触摸控制器 (I2C 地址 0x38)
+// ============================================================================
+#define BSP_PIN_TOUCH_SDA   15   // [REF] 原理图 TP_SDA + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SDA
+#define BSP_PIN_TOUCH_SCL   14   // [REF] 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL
+#define BSP_PIN_TOUCH_INT   38   // [REF] 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT
+#define BSP_PIN_TOUCH_RST   9    // [REF] 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET
+
+// ============================================================================
+// 共享 I2C 总线 (AXP2101 PMIC / PCF85063 RTC / QMI8658 IMU / FT3168 Touch / ES8311 / ES7210)
+// ============================================================================
+#define BSP_PIN_I2C_SDA     15   // [REF] 原理图 ESP32_SDA / TP_SDA 共享总线
+#define BSP_PIN_I2C_SCL     14   // [REF] 原理图 ESP32_SCL / TP_SCL 共享总线
+
+// ============================================================================
+// Micro SD (TF) — SPI / SDMMC 模式 (1-bit / SPI)
+// ============================================================================
+#define BSP_PIN_SD_CMD      1    // [REF] 原理图 MOSI / 示例 SDMMC_CMD=1
+#define BSP_PIN_SD_CLK      2    // [REF] 原理图 SCK / 示例 SDMMC_CLK=2
+#define BSP_PIN_SD_D0       3    // [REF] 原理图 MISO / 示例 SDMMC_DATA=3
+#define BSP_PIN_SD_CS       17   // [REF] 原理图 SD_CS / 示例 SDMMC_CS=17
+
+// ============================================================================
+// 其它外设中断与信号
+// ============================================================================
+#define BSP_PIN_IMU_INT1    21   // [REF] 原理图 QMI_INT1
+#define BSP_PIN_RTC_INT     39   // [REF] 原理图 RTC_INT
+
+// ============================================================================
+// 音频 Subsystem (ES8311 DAC + ES7210 ADC + NS4150B PA)
+// ============================================================================
+#define BSP_PIN_I2S_MCLK    16   // [REF] 原理图 I2S_MCLK
+#define BSP_PIN_I2S_SCLK    41   // [REF] 原理图 I2S_SCLK
+#define BSP_PIN_I2S_LRCK    45   // [REF] 原理图 I2S_LRCK
+#define BSP_PIN_I2S_DSDIN   40   // [REF] 原理图 I2S_DSDIN
+#define BSP_PIN_I2S_ASDOUT  42   // [REF] 原理图 I2S_ASDOUT
+#define BSP_PIN_PA_CTRL     46   // [REF] 原理图 PA_CTRL
+
+// ============================================================================
+// USB / UART / 按键 / 电源
+// ============================================================================
+#define BSP_PIN_USB_N       19   // [REF] 原理图 USB_N
+#define BSP_PIN_USB_P       20   // [REF] 原理图 USB_P
+#define BSP_PIN_UART_TX     43   // [REF] 原理图 U0TXD
+#define BSP_PIN_UART_RX     44   // [REF] 原理图 U0RXD
+
+#define BSP_PIN_BTN_BOOT    0    // [REF] 原理图 Key1 / BOOT
+#define BSP_PIN_SYS_OUT     10   // [REF] 原理图 SYS_OUT (PWR key / PMIC IRQ/STATUS 关联)

@@ -7,38 +7,99 @@
 
 | # | 类型 | 名称/URL | 获取日期 | 本地路径 | 是否读完 |
 |---|---|---|---|---|---|
-| 1 | Wiki | https://docs.waveshare.com/ESP32-S3-Touch-AMOLED-2.06 | 2026-08-05 | — | 是 |
+| 1 | 原理图 | ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf，https://raw.githubusercontent.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/main/Schematic/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf | 2026-08-06 | boards/amoled_206/docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf | 是（单页，ESP32-S3 / AMOLED / Touch / PMIC / Audio / IMU / RTC / SD 完整通读） |
+| 2 | Wiki 主页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06 | 2026-08-06 | archive/amoled_206/wiki-01-main.pdf | 是（Peripheral Quick Reference 与 Pinout Definition 表格通读） |
+| 3 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Resources | 2026-08-06 | archive/amoled_206/wiki-02-resources.pdf | 是（Resources 页面直链汇总） |
+| 4 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Using_Factory_Firmware | 2026-08-06 | archive/amoled_206/wiki-03-using-factory-firmware.pdf | 是 |
+| 5 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_Arduino | 2026-08-06 | archive/amoled_206/wiki-04-working-with-arduino.pdf | 是 |
+| 6 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_ESP-IDF | 2026-08-06 | archive/amoled_206/wiki-05-working-with-esp-idf.pdf | 是 |
+| 7 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-06-xiaozhi-ai-application-tutorial.pdf | 是（232KB 打印件，比对确认缺图） |
+| 8 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-07-xiaozhi-ai-application-tutorial.pdf | 是（1.93MB 打印件，比对确认含完整流程图） |
+| 9 | 官方示例 | pin_config.h（摘自官方 Demo repo examples/arduino/libraries/Mylibrary/pin_config.h） | 2026-08-06 | boards/amoled_206/docs/refs/demo/pin_config.h | 是（硬件引脚定义与芯片型号选择宏） |
+
+> 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
+> 7 份 Wiki PDF 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
+> 校验跑 `python tools/harvest_pdf.py --verify amoled_206`。
 
 ## 2. 未能获取的资料
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 原理图 PDF | Wiki 页面资源区 | 引脚无法与 wiki 交叉核对，全部维持 `[DOC]` |
-| ESP-IDF BSP 源码 | 未查找 | 缺 QSPI 时钟频率、AMOLED 初始化寄存器序列 |
-| PMIC 手册 | 未查找 | 电源/电池相关能力宏一律置 0 |
-| Arduino 示例 / Demo 包 | 未查找 | 同上 |
+| 官方示例 Demo 完整压缩包 / 完整源码仓 | Resources 页给出 GitHub 链接，本轮在线查阅了 `pin_config.h` 与 `Arduino_CO5300` 等文件并将 `pin_config.h` 摘录入库，完整 repo 未下载入库 | 完整工程代码未全部归档 |
+| CO5300 芯片数据手册 | Resources 页有直链 `CO5300_Datasheet_V0.00.pdf`，本轮未单独下载 | 寄存器与 QSPI 时序参数依赖 Arduino_CO5300 驱动与原理图互证 |
+| FT3168 数据手册 | Resources 页有直链 `FT3168.pdf`，本轮未单独下载 | 寄存器映射与手势中断逻辑依赖 SensorLib/Arduino_DriveBus 示例 |
+| PCB 板载丝印实物照片 | 无实物 | 外壳与 PCB 丝印标记无法实物核对 |
+| 实物 | 无 | 全表无一 `[OK]`，本板永远停在 v0.x draft |
 
 ## 3. 关键参数来源对照
 
+`[REF]` 在本板指「官方原理图 或 官方示例代码」。本板无实物，无一项 `[OK]`。
+
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
-| BSP_PIN_AMOLED_CS | 9 | Wiki | Wiki section Hardware |
-| BSP_PIN_AMOLED_SCK | 10 | Wiki | Wiki section Hardware |
-| BSP_PIN_AMOLED_D0 | 11 | Wiki | Wiki section Hardware |
-| BSP_PIN_AMOLED_D1 | 12 | Wiki | Wiki section Hardware |
-| BSP_PIN_AMOLED_D2 | 13 | Wiki | Wiki section Hardware |
-| BSP_PIN_AMOLED_D3 | 14 | Wiki | Wiki section Hardware |
-| BSP_PIN_BTN_BOOT | 0 | Wiki | Wiki section Hardware |
-
-**已知缺口**：QSPI 时钟频率、AMOLED 驱动 IC 型号与初始化序列、触摸控制器、PMIC 型号与电池分压系数 —— 尚未定义进 `bsp_pins.h`。
+| BSP_PIN_AMOLED_CS | 12 | 原理图+示例 | 原理图 LCD_CS + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_CS |
+| BSP_PIN_AMOLED_SCK | 11 | 原理图+示例 | 原理图 LCD_SCLK + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SCLK |
+| BSP_PIN_AMOLED_D0 | 4 | 原理图+示例 | 原理图 SIO0 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO0 |
+| BSP_PIN_AMOLED_D1 | 5 | 原理图+示例 | 原理图 SIO1 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO1 |
+| BSP_PIN_AMOLED_D2 | 6 | 原理图+示例 | 原理图 SIO2 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO2 |
+| BSP_PIN_AMOLED_D3 | 7 | 原理图+示例 | 原理图 SIO3 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO3 |
+| BSP_PIN_AMOLED_RST | 8 | 原理图+示例 | 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET |
+| BSP_PIN_AMOLED_TE | 13 | 原理图 | 原理图 LCD_TE |
+| BSP_PIN_TOUCH_SDA | 15 | 原理图+示例 | 原理图 TP_SDA + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SDA |
+| BSP_PIN_TOUCH_SCL | 14 | 原理图+示例 | 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL |
+| BSP_PIN_TOUCH_INT | 38 | 原理图+示例 | 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT |
+| BSP_PIN_TOUCH_RST | 9 | 原理图+示例 | 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET |
+| BSP_PIN_I2C_SDA | 15 | 原理图 | 原理图 ESP32_SDA / TP_SDA 共享总线 |
+| BSP_PIN_I2C_SCL | 14 | 原理图 | 原理图 ESP32_SCL / TP_SCL 共享总线 |
+| BSP_PIN_SD_CMD | 1 | 原理图+示例 | 原理图 MOSI / 示例 SDMMC_CMD=1 |
+| BSP_PIN_SD_CLK | 2 | 原理图+示例 | 原理图 SCK / 示例 SDMMC_CLK=2 |
+| BSP_PIN_SD_D0 | 3 | 原理图+示例 | 原理图 MISO / 示例 SDMMC_DATA=3 |
+| BSP_PIN_SD_CS | 17 | 原理图+示例 | 原理图 SD_CS / 示例 SDMMC_CS=17 |
+| BSP_PIN_IMU_INT1 | 21 | 原理图 | 原理图 QMI_INT1 |
+| BSP_PIN_RTC_INT | 39 | 原理图 | 原理图 RTC_INT |
+| BSP_PIN_I2S_MCLK | 16 | 原理图 | 原理图 I2S_MCLK |
+| BSP_PIN_I2S_SCLK | 41 | 原理图 | 原理图 I2S_SCLK |
+| BSP_PIN_I2S_LRCK | 45 | 原理图 | 原理图 I2S_LRCK |
+| BSP_PIN_I2S_DSDIN | 40 | 原理图 | 原理图 I2S_DSDIN |
+| BSP_PIN_I2S_ASDOUT | 42 | 原理图 | 原理图 I2S_ASDOUT |
+| BSP_PIN_PA_CTRL | 46 | 原理图 | 原理图 PA_CTRL |
+| BSP_PIN_USB_N | 19 | 原理图 | 原理图 USB_N |
+| BSP_PIN_USB_P | 20 | 原理图 | 原理图 USB_P |
+| BSP_PIN_UART_TX | 43 | 原理图 | 原理图 U0TXD |
+| BSP_PIN_UART_RX | 44 | 原理图 | 原理图 U0RXD |
+| BSP_PIN_BTN_BOOT | 0 | 原理图 | 原理图 Key1 / BOOT |
+| BSP_PIN_SYS_OUT | 10 | 原理图 | 原理图 SYS_OUT (PWR key / PMIC IRQ/STATUS 关联) |
 
 ## 4. 存疑与冲突
 
-目前只有 wiki 一份资料，**无法交叉核对，因此本节为空不代表无冲突**。
+### 4.1 v0.1.0 7 个宏的撤回与修正（详见 CHANGELOG v0.2.0）
 
-拿到 ESP-IDF BSP 源码后需优先核对：QSPI 时钟频率（跑超会花屏）、电池分压系数 —— 0.85 上的 ×3.0 只在 `bsp_power_manager.c` 里，wiki 没有。
+v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=12, D2=13, D3=14（标注 `[DOC] Wiki section Hardware`）。
+经过原理图与官方示例代码 `boards/amoled_206/docs/refs/demo/pin_config.h` 的双重核对，实际对应关系为：
+- CS = 12 (原 9 实际是 TP_RESET)
+- SCK = 11 (原 10 实际是 SYS_OUT)
+- D0 = 4 (原 11 实际是 SCK)
+- D1 = 5 (原 12 实际是 CS)
+- D2 = 6 (原 13 实际是 TE)
+- D3 = 7 (原 14 实际是 SCL)
 
-## 5. 本板与 0.85 的结构性差异
+此为典型推断错（误将 GPIO 连续编号假设为 QSPI 信号线）。已在 v0.2.0 中彻底修正。
 
-- QSPI 总线驱动 AMOLED（0.85 是普通 SPI + GC9107），显示抽象需验证是否覆盖。
-- 带 PMIC 电源管理，与 0.85 的 GPIO 锁存模型不同。
+### 4.2 优先取证四项结论
+
+1. **QSPI 时钟频率未知 (已知缺口)**：官方示例使用 `Arduino_ESP32QSPI`，在 Demo 代码中未显示传入自定义 clock_speed 参数，采用默认配置。无硬件时序标定前，暂不定义 `BSP_AMOLED_QSPI_FREQ`。
+2. **AMOLED 驱动 IC 型号与初始化寄存器序列**：驱动 IC 为 **CO5300**（QSPI 总线，分辨率 410x502）。初始化关键寄存器为：`0x11` (SLPOUT), `0xFE` (0x00 Page Select), `0xC4` (0x80 SPI Mode Ctrl), `0x3A` (0x55 16-bit RGB565 format), `0x53` (0x20 CTRL Display1), `0x63` (0xFF Brightness HBM), `0x29` (DISPON), `0x51` (0xD0 Normal Brightness), `0x58` (0x00 CE off)。
+3. **触摸控制器型号**：触摸控制器为 **FT3168**（I2C 地址 0x38），引脚为 SDA=15, SCL=14, INT=38, RST=9。在 `bsp_caps.h` 中保留 `BSP_HAS_TOUCH=1`。
+4. **PMIC 型号与电池分压**：电源管理芯片为 **AXP2101**（I2C 地址 0x34），包含内部 14-bit ADC 与库库库测量回路（VBUS/VBAT/SYS_V/TS）。**本板不存在外部 GPIO 电池分压电阻网络**，绝对不定义或套用 0.85 板的 `×3.0` 外部分压系数！
+
+### 4.3 wiki-06 与 wiki-07 打印对比
+
+- `wiki-06-xiaozhi-ai-application-tutorial.pdf` (232 KB)：文本完整，但 HTML 打印时丢失了所有 Markdown/HTML 图片。
+- `wiki-07-xiaozhi-ai-application-tutorial.pdf` (1.93 MB)：完整包含全部流程图与软件配置截图。
+- 判读结论：两份教程均为 XiaoZhi AI 烧录及 ESP-IDF 配置流程，均未包含任何硬件 Pinout 表格或原理图信息。
+
+## 5. 本板与其它板的结构性差异
+
+- **自发光 AMOLED，无背光控制**：AMOLED 像素自带发光，背光控制宏 `BSP_HAS_BACKLIGHT=0`。亮度调节通过 CO5300 寄存器 `0x51` (WDBRIGHTNESSVALNOR) 发送 I8/SPI 指令实现，而非 GPIO PWM。
+- **PMIC (AXP2101) 电源架构**：完全取代简单的 GPIO 锁存与外部电阻分压电路。系统电源（SYS_OUT）、RTC/IMU/Touch 供电及电池充放电均由 AXP2101 芯片内部 Reg/ADC 统一管理。
+- **QSPI 高速显示总线**：不同于 0.85 (SPI+GC9107) 与 1.54 (SPI+ST7789V2)，本板使用 4-bit QSPI 高速总线 (D0-D3) 驱动 410x502 高清屏。
