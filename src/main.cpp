@@ -4,6 +4,8 @@
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
 // 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
 void bsp_display_calibration_pattern(void);
+bool bsp_audio_init(uint32_t sample_rate, int volume);
+bool bsp_mic_init(uint8_t gain_db);
 bool bsp_audio_ready(void);
 void bsp_audio_beep_startup(void);
 void bsp_audio_tone(uint32_t freq, uint32_t ms, uint8_t amp = 40);
@@ -34,6 +36,26 @@ void setup()
 
     bsp_ui_clear();
     bsp_ui_printf("%s\n", bsp_version_string());
+
+    /* 音频与录音在这里初始化。**这一句以前不存在** —— 板级 audio.cpp 写好了、
+     * 能力宏也置了 1，但全仓库没有任何地方调 bsp_audio_init()，于是 s_ready 恒为
+     * false：开机不响、自检 Audio/Mic 两项必 FAIL，而代码看上去一切正常。
+     * 隔壁 esp32-system-embedded 项目在实机上撞过同一个坑，那边的注释是
+     * 「every "no audio" symptom was this line's absence, not a missing decoder」。
+     *
+     * 放在 main 而不是 bsp_board_init()：初始化外设是应用的决定（要不要用音频、
+     * 用多高采样率），而 bsp_board_init() 的职责是让板子活下来（电源锁存）。
+     * 16kHz 是 0.85 实机验证过的速率，也是 ES7210 录音侧需要的；两颗芯片共用
+     * MCLK/BCLK/LRCK，这一次调用装的是它们共用的那个全双工 I2S。 */
+#if BSP_HAS_AUDIO_OUT
+    if (!bsp_audio_init(16000, 75)) {
+        Serial.println("[audio] 初始化失败，本次开机不会有声音");
+    }
+#endif
+
+#if BSP_HAS_AUDIO_IN
+    bsp_mic_init(24);      /* 必须在 bsp_audio_init() 之后：I2S 由放音侧安装 */
+#endif
 
 #if BSP_HAS_AUDIO_OUT
     if (bsp_audio_ready()) {

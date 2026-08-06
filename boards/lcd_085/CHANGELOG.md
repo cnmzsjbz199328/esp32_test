@@ -1,3 +1,44 @@
+# [0.9.1] - 2026-08-06
+
+补上 `bsp_audio_init()` 的调用点。**本板的音频从重构起就是死的。**
+
+**级别判定**：PATCH ③（实现 bug 修正，无参数、无接口、无能力宏变动）。
+引脚一个没动，`bsp_pins.h` 未被触碰。
+
+### 修复
+- `src/main.cpp`：`setup()` 里新增 `bsp_audio_init(16000, 75)` 与 `bsp_mic_init(24)`，
+  由 `BSP_HAS_AUDIO_OUT` / `BSP_HAS_AUDIO_IN` 保护。
+
+  **全仓库此前没有任何地方调用这两个函数**（只有定义）。后果不是编译错误，
+  而是 `s_ready` 恒为 false：开机不响、`bsp_audio_tone()` 直接 return、
+  自检的 `Audio` 与 `Mic` 两项必报 FAIL —— 而 `audio.cpp` / `mic.cpp` 本身完好无损。
+
+  v0.9.0 的「补齐重构中丢失的自检项（…音频 / 麦克风），恢复 11 项计数」
+  恢复的是**汇报**，不是**初始化**。11 项确实回来了，其中两项注定失败。
+  这也说明当时那次「恢复」是对着代码数出来的，不是对着实机日志数出来的。
+
+  同一个坑在隔壁 `esp32-system-embedded` 项目的实机上撞过并已修好，
+  那边 `src/main.cpp` 的注释原话：「Until this ran, the board had a working
+  speaker that nothing had ever powered up — every "no audio" symptom was
+  this line's absence, not a missing decoder.」
+
+  放在 `main` 而非 `bsp_board_init()`：初始化外设是应用的决定（要不要用音频、
+  用多高采样率），`bsp_board_init()` 的职责是让板子活下来（电源锁存）。
+
+### 标注（无行为变化）
+- `audio.cpp` / `audio.h`：给 `bsp_audio_deinit()` 加地雷警告。
+  `i2s_driver_uninstall()` 在别的任务占着 core 0 时会卡在 spinlock 出不来，
+  中断看门狗复位，Saved PC 落在 `xPortEnterCriticalTimeout`。
+  隔壁项目实机撞过：单任务下侥幸能跑，一接上网络电台必然死机。
+  **当前固件单任务所以没炸 —— 没炸不等于安全。**
+  换采样率尤其不要走 deinit + init，用 `i2s_set_clk()` 只重算时钟。
+
+### 未验证 / 遗留
+- **本次修复未在实机验证。** 判据很直接：烧录后开机应听到 523/659/784Hz 三声，
+  自检 `Audio` / `Mic` 应由 FAIL 转 PASS。听不到就是这块板真的有别的问题了。
+- 重构后的整体实机回归仍未做，`baseline/` 里依旧只有 `size_before.txt`。
+- 上一版其余遗留项（充电检测、电源锁存实战、BLE、四麦 TDM）原样保留。
+
 # [0.9.0] - 2026-08-05
 
 > ⚠️ **成熟度降级：verified → draft。** 引脚参数没有任何改动（重构前后 45 个常量逐一比对全等），

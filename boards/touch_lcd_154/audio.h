@@ -12,6 +12,8 @@
  * 原因见 mic.h 顶部注释。 */
 
 bool   bsp_audio_init(uint32_t sample_rate = 16000, int volume = 75);
+/* ⚠️ 有并发任务时不要调 —— i2s_driver_uninstall() 会卡死在 spinlock，
+ * 详见 audio.cpp 里这个函数上方的注释。换采样率更不要用 deinit+init。 */
 void   bsp_audio_deinit(void);
 void   bsp_audio_set_volume(int volume);
 void   bsp_audio_amp(bool on);

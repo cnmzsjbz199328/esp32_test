@@ -98,6 +98,15 @@ bool bsp_audio_init(uint32_t sample_rate, int volume)
     return true;
 }
 
+/* ⚠️ 地雷：i2s_driver_uninstall() 在别的任务占着 core 0 时会卡在 spinlock 里出不来，
+ * 中断看门狗复位，Saved PC 落在 xPortEnterCriticalTimeout。
+ * 隔壁 esp32-system-embedded 项目实机撞过：单任务下侥幸能跑，一接上网络电台
+ * （RadioTask/WiFi 都在 core 0）必然死机。
+ *
+ * 当前固件是单任务的，所以没炸 —— **没炸不等于安全**。
+ * 尤其是「换采样率」不要用 deinit + init 这条路：那正是那边踩响的走法，
+ * 正确做法是 i2s_set_clk() 只重算时钟、不拆驱动
+ * （i2s_config_t 里设了 mclk_multiple，IDF 会据此重算 MCLK）。 */
 void bsp_audio_deinit(void)
 {
     if (!s_ready) return;

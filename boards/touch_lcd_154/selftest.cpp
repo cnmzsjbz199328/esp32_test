@@ -143,6 +143,8 @@ static void test_power(void)
  * 因此本项恒为 WARN，等实机听到声音后才允许改成 PASS。 */
 static void test_audio(void)
 {
+    /* main.cpp 的 setup() 已经初始化过一次，这里再调是幂等的（s_ready 直接返回 true）。
+     * 保留这一句是为了让自检不依赖调用方做过什么 —— 单独跑自检也要能得出结论。 */
     const bool ok = bsp_audio_init(16000, 75);
 
     uint8_t id1 = 0, id2 = 0;

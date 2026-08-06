@@ -15,10 +15,24 @@ bool bsp_sd_init(void)
         return false;
     }
 
-    /* 默认 4-bit。失败最常见的原因是没插卡，其次才是引脚错 ——
-     * 两者在这一层分不开，所以调用方（自检）把 false 报成 WARN 而不是 FAIL。 */
-    if (!SD_MMC.begin()) {
-        Serial.println("[sd] begin 失败（未插卡？引脚错？）");
+    /* 三个参数全部写明，不吃默认值：
+     *   mode1bit        = false → 4-bit SDIO（本板是六线，不是 SPI）
+     *   format_if_empty = false → **绝不自动格式化**。当前 Arduino 版本的默认值
+     *                     恰好也是 false，但这个默认值不值得赌 —— 挂不上时把
+     *                     用户卡里的东西格式化掉，是这段代码能造成的最大伤害，
+     *                     而它与「没插卡」只差一个参数。
+     * 失败最常见的原因是没插卡，其次才是引脚错 —— 两者在这一层分不开，
+     * 所以调用方（自检）把 false 报成 WARN 而不是 FAIL。 */
+    if (!SD_MMC.begin("/sdcard", false, false)) {
+        Serial.println("[sd] begin 失败（未插卡 / 非 FAT / 引脚错 / 接触不良）");
+        return false;
+    }
+
+    /* begin() 成功不等于有卡：挂载层可能挂上一个空壳，cardType 报 CARD_NONE。
+     * 不拦下来的话，后面 size_mb 报 0、rw_check 失败，症状会被误读成「卡坏了」。 */
+    if (SD_MMC.cardType() == CARD_NONE) {
+        Serial.println("[sd] 已挂载但卡类型为 NONE");
+        SD_MMC.end();
         return false;
     }
 
