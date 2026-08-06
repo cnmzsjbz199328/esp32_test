@@ -18,6 +18,10 @@
 | 9 | Wiki 子页 | Resources 资源区 | 2026-08-06 | boards/epaper_154/docs/refs/wiki-text/wiki_05_resources.txt | 是（一手原理图与 Datasheet 直链来源） |
 | 10 | Wiki 子页 | Working with ESP-IDF | 2026-08-06 | boards/epaper_154/docs/refs/wiki-text/wiki_06_working_with_esp_idf.txt | 是 |
 | 11 | Wiki 子页 | XiaoZhi AI 教程 | 2026-08-06 | boards/epaper_154/docs/refs/wiki-text/wiki_07_xiaozhi_ai_application_tutorial.txt | 是 |
+| 12 | 官方示例 | user_config.h（摘自官方 Demo repo `02_Example/Arduino/12_FT6336_Test/`），https://github.com/waveshareteam/ESP32-S3-ePaper-1.54 | 2026-08-06 | boards/epaper_154/docs/refs/demo/user_config.h | 是（全板引脚定义与三个 I2C 器件地址） |
+| 13 | 官方示例 | sdcard_bsp.cpp（摘自 `02_Example/Arduino/04_SD_Card/`） | 2026-08-06 | boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp | 是（SDMMC 1-bit 挂载，三根线归属） |
+| 14 | 官方示例 | epaper_driver_bsp.cpp（摘自 `02_Example/Arduino/09_LVGL_V8_Test/src/display/`） | 2026-08-06 | boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp | 是（BUSY 极性、8 像素对齐、SPI 频率、全刷/局刷 LUT 波形表） |
+| 15 | 官方示例 | ft6336_bsp.cpp（摘自 `02_Example/Arduino/12_FT6336_Test/`） | 2026-08-06 | boards/epaper_154/docs/refs/demo/ft6336_bsp.cpp | 是（触摸控制器复位时序与 I2C 400kHz） |
 
 > 七份 wiki PDF 原件与 Datasheet 存放于 `archive/epaper_154/`，
 > 清单是被跟踪的 [refs/archive.json](refs/archive.json)。
@@ -27,8 +31,9 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 官方 Demo 代码（**存在，本轮未取**） | Resources 页第 3 节明确列有「ESP32-S3-ePaper-1.54 Demo (GitHub)」 | **不是没有，是没去取**。它不是 `*-Demo.zip` 而是 GitHub 仓库，本轮未克隆也未在线阅读。这是可信度阶梯第 3 层的板级代码，SD_CS 归属、触摸 IC 型号、LUT 波形三个已知缺口很可能都在里面。⚠️ 同批次的 amoled_206 正是靠在线读该仓库的 `pin_config.h` 完成互证的 —— 两块板对同类资料用了不同标准，**下一轮必须补取** |
-| 触摸屏 controller 数据手册 | Wiki 页面及 Resources 区 | 具体触摸 IC 型号（I2C 地址及寄存器）未确定。故 `bsp_caps.h` 的 `BSP_HAS_TOUCH` 维持 `0` —— 引脚与外设存在，但型号未知且无 `bsp_touch_*` 实现（VERSIONING.md §2.1：能力宏 =1 要求「有此外设**且接口已实现**」） |
+| FT6336 数据手册 | 未查找 | 触摸控制器**型号与 I2C 地址已在 v0.3.0 取证**（0x38，见 §1 #12/#15），但寄存器映射仍只有官方示例一个来源，无手册背书。`BSP_HAS_TOUCH` 仍维持 `0` —— 型号已知不改变「本板没有 `bsp_touch_*` 实现」这个事实（SOURCE_HARVESTING §4.7） |
+| SSD1681 完整数据手册 | 未查找 | 已有 1.54inch e-Paper V2 Datasheet（§1 #2）覆盖时序、BUSY 极性、RAM 窗口寻址；驱动 IC 自身的完整寄存器表未单独取 |
+| 全刷/局刷**耗时** | 官方示例与 Datasheet | LUT 波形表已取（§1 #14），但两种刷新的实际毫秒数只能实测，无实物 |
 | 电池分压电阻准确阻值 | 原理图（已读完，见 §1 #1） | 原理图给出 BAT_ADC 经分压及 BAT_Control 开关，但未标注两个电阻的阻值，故**不定义** `BSP_BAT_ADC_RATIO` —— 从别的板抄一个过来就是制造假值（SOURCE_HARVESTING §4.5） |
 | 实物 | 无 | 全表无一 `[OK]`，本板成熟度停在 draft |
 
@@ -43,18 +48,23 @@
 | BSP_PIN_EPD_CLK | 12 | 原理图 | 原理图 IO12 (EPD_SCLK) |
 | BSP_PIN_EPD_DIN | 13 | 原理图 | 原理图 IO13 (EPD_SDI) |
 | BSP_PIN_EPD_PWR_EN | 6 | 原理图 | 原理图 IO6 (EPD3V3_EN) |
-| BSP_EPD_BUSY_ACTIVE_HIGH | 1 | Datasheet | Datasheet Note 1.5-4: "When Busy is High ... data will not be issued" |
-| BSP_EPD_PARTIAL_8PIXEL_ALIGN | 1 | Datasheet | Datasheet Set RAM X-address (0x44): A[5:0] unit is 1 byte (8 pixels) |
+| BSP_EPD_BUSY_ACTIVE_HIGH | 1 | Datasheet+示例 | Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1) |
+| BSP_EPD_PARTIAL_8PIXEL_ALIGN | 1 | Datasheet+示例 | Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3) |
+| BSP_EPD_SPI_FREQ | 40000000 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6） |
 | BSP_EPD_W | 200 | Datasheet | Datasheet 1.54" 200(H)x200(V) |
 | BSP_EPD_H | 200 | Datasheet | Datasheet 1.54" 200(H)x200(V) |
 | BSP_PIN_I2C_SDA | 47 | 原理图 | 原理图 IO47 (SDA) |
 | BSP_PIN_I2C_SCL | 48 | 原理图 | 原理图 IO48 (SCL) |
 | BSP_PIN_TOUCH_RST | 7 | 原理图 | 原理图 IO7 (EPD_TP_RST) |
 | BSP_PIN_TOUCH_INT | 21 | 原理图 | 原理图 IO21 (EPD_TP_INT) |
+| BSP_TOUCH_I2C_ADDR | 0x38 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_FT6336_DEV_Address |
 | BSP_PIN_RTC_INT | 5 | 原理图 | 原理图 IO5 (RTC_INT) |
-| BSP_PIN_SD_CLK | 39 | 原理图 | 原理图 IO39 (SD_CLK) |
-| BSP_PIN_SD_MISO | 40 | 原理图 | 原理图 IO40 (SD_MISO) |
-| BSP_PIN_SD_MOSI | 41 | 原理图 | 原理图 IO41 (SD_MOSI) |
+| BSP_RTC_I2C_ADDR | 0x51 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_RTC_DEV_Address |
+| BSP_SHTC3_I2C_ADDR | 0x70 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_SHTC3_DEV_Address |
+| BSP_PIN_SD_CLK | 39 | 原理图+示例 | 原理图 IO39 (SD_CLK) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_CLK_PIN |
+| BSP_PIN_SD_CMD | 41 | 原理图+示例 | 原理图 IO41 (SD_MOSI) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_CMD_PIN |
+| BSP_PIN_SD_D0 | 40 | 原理图+示例 | 原理图 IO40 (SD_MISO) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_D0_PIN |
+| BSP_SD_BUS_WIDTH | 1 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp slot_config.width = 1 |
 | BSP_PIN_I2S_MCLK | 14 | 原理图 | 原理图 IO14 (I2S_MCLK) |
 | BSP_PIN_I2S_SCLK | 15 | 原理图 | 原理图 IO15 (I2S_SCLK) |
 | BSP_PIN_I2S_ASDOUT | 16 | 原理图 | 原理图 IO16 (I2S_ASDOUT) |
@@ -67,10 +77,15 @@
 | BSP_PIN_BAT_KEY | 18 | 原理图 | 原理图 IO18 (BAT_KEY) |
 | BSP_PIN_BTN_BOOT | 0 | 原理图 | 原理图 IO0 (BOOT0) |
 
-**已知缺口**：
-- SD_CS 选通引脚未在原理图 U8 映射表中明确标记（只在 SD 卡座标注并注有 R41 NC），需实测或进一步查证。
-- 触摸屏 IC 具体型号及 I2C Slave Address 未在手册/原理图中明示。
-- 墨水屏全刷/局刷具体耗时及 custom LUT 波形表（默认使用 SSD1681 OTP 内置 LUT）。
+**v0.2.1 的三条「已知缺口」在 v0.3.0 全部由官方 Demo 解决**，且其中一条的结论与提问方式本身相反：
+
+| v0.2.1 的提法 | v0.3.0 的结论 |
+|---|---|
+| SD_CS 选通引脚未在原理图中明确标记，需进一步查证 | **本板没有 SD_CS。** 官方驱动走 SD_MMC 1-bit (SDIO)，只有 CLK/CMD/D0 三根线，原理图 SD_CS 处的 R41 NC 与此吻合。问题问错了方向 —— 见 §4.5 |
+| 触摸 IC 型号与 I2C 地址未明示 | **FT6336 @ 0x38**（§1 #12/#15）。⚠️ 这不改变 `BSP_HAS_TOUCH=0` |
+| 全刷/局刷 LUT 波形表未知（推测走 OTP 内置） | 官方驱动**自带两张 LUT**：`WF_Full_1IN54[159]` 与 `WF_PARTIAL_1IN54_0[159]`，经 `EPD_SetLut()` 下发，**不是 OTP 内置**（§1 #14）。推测错了 |
+
+**剩余缺口**：全刷/局刷的实际耗时（毫秒）只能实测，见 §2。
 
 ## 4. 存疑与冲突
 
@@ -93,15 +108,74 @@
 根据 `1.54inch_e-paper_V2_Datasheet.pdf` Note 1.5-4 规定："When Busy is High the data will not be issued to the module... Busy pad will output high during operation."
 **确定 BUSY 为高有效（High = Working/Busy, Low = Idle/Ready）。** 之前软件中若等待 Low 有效将导致永久死等。
 
+> v0.3.0 补：官方驱动 `read_busy()` 与之独立吻合 —— `while(gpio_get_level(busy) == 1) vTaskDelay(5);`，
+> 行内注释 `//LOW: idle, HIGH: busy`。两个独立来源指向同一结论，
+> 但按 SOURCE_HARVESTING §1，**互证不升级为 `[OK]`，只有实机可以**，标记仍是 `[REF]`。
+
 ### 4.3 局刷区域 X 轴 8 像素对齐约束
 
 根据 Datasheet `Set RAM X-address counter (0x44)` 寄存器说明：
 X 起始/结束地址 `XSA[5:0]` / `XEA[5:0]` 独立以 1 字节（8 像素）为单位。
 **确定局刷区域在 X 轴方向必须按 8 像素对齐。**
 
-### 4.4 SD 卡 CS 信号存疑
+> v0.3.0 补：官方驱动两处独立印证 —— `EPD_SetWindows()` 下发 0x44 时写的是 `(Xstart>>3) & 0xFF`；
+> 像素寻址 `index = y * 25 + (x >> 3)`，源码注释直接写着 `//25是200/8`。
+> 这条是架构前提而不只是参数：`bsp_ui_status()` 的行定位抽象成不成立取决于它
+> （SOURCE_HARVESTING §7.3）。标记同上仍为 `[REF]`。
 
-原理图 SD 模块电路中，SD_CS 标有 R41 NC 挂载到 IO41(SD_MOSI) 或其他控制线上，但在 U8 IO 映射表中未单独列出 `SD_CS` 的 GPIO。因此 `bsp_pins.h` 中暂未强制定义 `BSP_PIN_SD_CS`，记入已知缺口。
+### 4.4 SD 卡 CS 信号存疑 —— **v0.3.0 已解决，且问法本身是错的**
+
+原文：「原理图 SD 模块电路中，SD_CS 标有 R41 NC…在 U8 IO 映射表中未单独列出 `SD_CS` 的 GPIO。
+因此 `bsp_pins.h` 中暂未强制定义 `BSP_PIN_SD_CS`，记入已知缺口。」
+
+不定义 `BSP_PIN_SD_CS` 这个处置是对的，但理由错了 —— 不是「还没查到 CS 接在哪」，
+而是**这条总线上根本没有 CS**。官方驱动走 SD_MMC 1-bit (SDIO)，只有 CLK/CMD/D0。
+R41 NC 不是待解的线索，它本身就是答案。详见 §4.5。
+
+留着这一条不删，是因为「问错了方向」这件事本身值得留档：
+缺口清单上写着的问题，可能连问题都不成立。
+
+### 4.5 SD 接口形态：原理图的命名与官方驱动的用法不一致（v0.3.0）
+
+原理图 U8 IO 映射表把 IO40 / IO41 标成 **SD_MISO / SD_MOSI** —— SPI 味的命名。
+但官方 Demo `02_Example/Arduino/04_SD_Card/sdcard_bsp.cpp` 用的是：
+
+```c
+#define SDMMC_D0_PIN    GPIO_NUM_40
+#define SDMMC_CLK_PIN   GPIO_NUM_39
+#define SDMMC_CMD_PIN   GPIO_NUM_41
+...
+sdmmc_slot_config_t slot_config = SDMMC_SLOT_CONFIG_DEFAULT();
+    slot_config.width = 1;           //1线
+```
+
+即 **SD_MMC 1-bit (SDIO)**，三根线是 CLK / CMD / D0。
+
+**结论：本板没有 SD_CS。** v0.2.1 把「SD_CS 归属未明」记成已知缺口，
+问的方向就是错的 —— 不是「CS 接在哪个 GPIO」，是「这条总线上根本没有 CS」。
+原理图 SD_CS 处标注的 R41 NC 与此完全吻合，那个 NC 本身就是答案。
+
+这与 SOURCE_HARVESTING §4.3（名字对不上物理归属）是同一类，
+也与 `lcd_085` 栽过的那次同源：那次是官方文档把 SDIO 写成 SPI，
+照着写怎么都初始化不了。**信号名里的 MISO/MOSI 不能推出总线形态。**
+
+处理：`BSP_PIN_SD_MISO` / `BSP_PIN_SD_MOSI` 撤回，改为 `BSP_PIN_SD_D0` / `BSP_PIN_SD_CMD`，
+并新增 `BSP_SD_BUS_WIDTH=1`。GPIO 号一个都没变，变的是名字与语义。
+
+### 4.6 官方驱动里 SPI 频率的注释与代码不符（v0.3.0）
+
+`epaper_driver_bsp.cpp`：
+
+```c
+devcfg.clock_speed_hz = 40 * 1000 * 1000;  //Clock out at 10 MHz
+```
+
+代码是 40 MHz，同一行的注释写 10 MHz。**取代码值**（40 MHz）——
+注释不会被编译，跑在板子上的是 40 MHz。已如实记入 `BSP_EPD_SPI_FREQ`
+并在行内注明这处冲突，避免下一个人看到注释后以为宏写错了。
+
+无实物，这个值未经实测确认；墨水屏 SPI 跑超的症状是刷不出或花屏，无编译期信号。
+
 
 ## 5. 本板与 0.85 的结构性差异
 

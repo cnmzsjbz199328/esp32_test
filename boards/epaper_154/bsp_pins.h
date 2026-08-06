@@ -11,6 +11,9 @@
  * v0.2.0 起本表以官方原理图 ESP32-S3-Touch-ePaper-1.54-Schematic 为基准重建
  * （docs/refs/ESP32-S3-Touch-ePaper-1.54-Schematic.pdf）。
  *
+ * v0.3.0 起补入官方 Demo 仓库（github.com/waveshareteam/ESP32-S3-ePaper-1.54）
+ * 作为第 3 层来源，与原理图互证；摘录的源文件在 docs/refs/demo/。
+ *
  * ⚠️ v0.1.0 的 BUSY/RST/DC/CS/CLK/DIN 6 个引脚宏已撤回，理由见 CHANGELOG。
  */
 #pragma once
@@ -31,8 +34,10 @@
 #define BSP_PIN_EPD_PWR_EN  6    // [REF] 原理图 IO6 (EPD3V3_EN)
 
 // --- EPD 逻辑控制与物理特性 ---
-#define BSP_EPD_BUSY_ACTIVE_HIGH 1 // [REF] Datasheet Note 1.5-4: "When Busy is High ... data will not be issued"
-#define BSP_EPD_PARTIAL_8PIXEL_ALIGN 1 // [REF] Datasheet Set RAM X-address (0x44): A[5:0] unit is 1 byte (8 pixels)
+#define BSP_EPD_BUSY_ACTIVE_HIGH 1 // [REF] Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1)
+#define BSP_EPD_PARTIAL_8PIXEL_ALIGN 1 // [REF] Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3)
+
+#define BSP_EPD_SPI_FREQ    40000000 // [REF] 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6）
 
 // --- EPD 面板与 GRAM 几何 ---
 #define BSP_EPD_W           200  // [REF] Datasheet 1.54" 200(H)x200(V)
@@ -45,21 +50,35 @@
 #define BSP_PIN_I2C_SDA     47   // [REF] 原理图 IO47 (SDA)
 #define BSP_PIN_I2C_SCL     48   // [REF] 原理图 IO48 (SCL)
 
-// --- 触摸屏 (EPD TP) ---
+// --- 触摸屏 (EPD TP) —— 控制器为 FT6336 ---
 #define BSP_PIN_TOUCH_RST   7    // [REF] 原理图 IO7 (EPD_TP_RST)
 #define BSP_PIN_TOUCH_INT   21   // [REF] 原理图 IO21 (EPD_TP_INT)
+#define BSP_TOUCH_I2C_ADDR  0x38 // [REF] 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_FT6336_DEV_Address
+// ⚠️ 型号与地址已取证，但 bsp_caps.h 的 BSP_HAS_TOUCH 仍为 0：
+//    本板没有任何 bsp_touch_* 实现。取证到型号不等于有支持（SOURCE_HARVESTING §4.7）。
 
 // --- RTC (PCF85063) ---
 #define BSP_PIN_RTC_INT     5    // [REF] 原理图 IO5 (RTC_INT)
+#define BSP_RTC_I2C_ADDR    0x51 // [REF] 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_RTC_DEV_Address
+
+// --- 温湿度 (SHTC3) ---
+#define BSP_SHTC3_I2C_ADDR  0x70 // [REF] 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_SHTC3_DEV_Address
 
 // ============================================================================
-// Micro SD (TF) 卡座 —— SPI 模式 / SDIO 模式
-// 原理图 IO39(SD_CLK), IO40(SD_MISO), IO41(SD_MOSI)
-// ⚠️ 原理图 U8 IO 映射表中 SD_CS 未直接标注 GPIO，且 SD_CS 处标有 R41 NC。
+// Micro SD (TF) 卡座 —— SD_MMC **1-bit (SDIO)，不是 SPI**
+//
+// 官方 Demo 04_SD_Card/sdcard_bsp.cpp 用的是 sdmmc_slot_config_t 且 width = 1，
+// 三根线是 CLK / CMD / D0。**因此本板根本没有 SD_CS** —— v0.2.1 记在「已知缺口」
+// 里的「SD_CS 归属未明」是个伪问题，原理图 SD_CS 处的 R41 NC 与此完全吻合。
+//
+// ⚠️ 原理图把 IO40/IO41 标成 SD_MISO / SD_MOSI，是 SPI 味的命名，
+//    但物理形态是 SDIO（SOURCE_HARVESTING §4.3：名字对不上物理归属）。
+//    lcd_085 在同一件事上栽过 —— 那次是文档写成 SPI，照着写怎么都初始化不了。
 // ============================================================================
-#define BSP_PIN_SD_CLK      39   // [REF] 原理图 IO39 (SD_CLK)
-#define BSP_PIN_SD_MISO     40   // [REF] 原理图 IO40 (SD_MISO)
-#define BSP_PIN_SD_MOSI     41   // [REF] 原理图 IO41 (SD_MOSI)
+#define BSP_PIN_SD_CLK      39   // [REF] 原理图 IO39 (SD_CLK) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_CLK_PIN
+#define BSP_PIN_SD_CMD      41   // [REF] 原理图 IO41 (SD_MOSI) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_CMD_PIN
+#define BSP_PIN_SD_D0       40   // [REF] 原理图 IO40 (SD_MISO) + 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp SDMMC_D0_PIN
+#define BSP_SD_BUS_WIDTH    1    // [REF] 示例 boards/epaper_154/docs/refs/demo/sdcard_bsp.cpp slot_config.width = 1
 
 // ============================================================================
 // 音频 (I2S Codec ES8311 + PA)

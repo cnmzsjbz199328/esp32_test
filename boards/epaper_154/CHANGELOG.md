@@ -1,3 +1,73 @@
+# [0.3.0] - 2026-08-06
+
+取到官方 Demo 仓库 `github.com/waveshareteam/ESP32-S3-ePaper-1.54`（可信度阶梯第 3 层），
+与原理图互证。**v0.2.1 记录的三条「已知缺口」一次全部解决**，其中两条的结论
+与当初的提法相反 —— 不是补上了答案，是问题问错了方向。
+
+**级别判定：本应 MAJOR ②（已发布引脚宏的语义修正），因 draft 降为 MINOR，
+见 VERSIONING.md §3.1.1。GPIO 号一个都没变，变的是名字与总线形态。**
+
+### 撤回
+
+| 参数 | 旧值 | 新值 | 撤回理由 |
+|---|---|---|---|
+| BSP_PIN_SD_MISO | 40 | **改名** `BSP_PIN_SD_D0` = 40 | 本板 SD 走 SD_MMC 1-bit (SDIO) 而非 SPI，40 是 D0 不是 MISO |
+| BSP_PIN_SD_MOSI | 41 | **改名** `BSP_PIN_SD_CMD` = 41 | 同上，41 是 CMD 不是 MOSI |
+
+**这两条属于「来源错」，不是「推断错」。** 资料本身把话说歪了：原理图 U8 IO 映射表
+就是把 IO40/IO41 标成 `SD_MISO` / `SD_MOSI` 的，SPI 味的命名。而官方驱动
+`04_SD_Card/sdcard_bsp.cpp` 用 `sdmmc_slot_config_t` 且 `slot_config.width = 1`，
+三根线是 CLK / CMD / D0。**信号名里的 MISO/MOSI 推不出总线形态**
+（SOURCE_HARVESTING §4.3）。`lcd_085` 在同源的坑里栽过 —— 那次是官方文档把
+SDIO 写成 SPI，照着写怎么都初始化不了。
+
+### 已解决的缺口（v0.2.1 §3「已知缺口」三条）
+
+| v0.2.1 的提法 | v0.3.0 的结论 |
+|---|---|
+| SD_CS 归属未明，需进一步查证 | **本板没有 SD_CS。** SDIO 总线上不存在这根线；原理图 SD_CS 处的 `R41 NC` 本身就是答案，不是待解的线索 |
+| 触摸 IC 型号与 I2C 地址未明示 | **FT6336 @ 0x38**，INT=IO21 / RST=IO7（示例 `12_FT6336_Test/`） |
+| LUT 波形未知，推测走 SSD1681 OTP 内置 | **不是 OTP。** 官方驱动自带两张表 `WF_Full_1IN54[159]` 与 `WF_PARTIAL_1IN54_0[159]`，经 `EPD_SetLut()` 下发。推测错了 |
+
+前两条的价值不在答案本身，在于**缺口清单上写着的问题可能连问题都不成立**。
+SOURCES.md §4.4 保留了原文与更正，没有删掉。
+
+### 新增
+
+- `BSP_TOUCH_I2C_ADDR` = 0x38、`BSP_RTC_I2C_ADDR` = 0x51、`BSP_SHTC3_I2C_ADDR` = 0x70
+  （示例 `user_config.h`，三个器件挂同一条 I2C）。
+- `BSP_SD_BUS_WIDTH` = 1（示例 `sdcard_bsp.cpp` `slot_config.width = 1`）。
+- `BSP_EPD_SPI_FREQ` = 40000000。⚠️ 官方源码里这一行的注释写的是 10 MHz，
+  与代码不符 —— **取代码值**，注释不会被编译。冲突已记入 SOURCES §4.6。
+- `docs/refs/demo/` 入库四个官方源文件：`user_config.h`、`sdcard_bsp.cpp`、
+  `epaper_driver_bsp.cpp`、`ft6336_bsp.cpp`（照 SOURCE_HARVESTING §5.1
+  「示例包里**实际引用过**的少数几个源文件」）。
+
+### 可信度提升（值未变）
+
+`BSP_EPD_BUSY_ACTIVE_HIGH` 与 `BSP_EPD_PARTIAL_8PIXEL_ALIGN` 此前只有 Datasheet
+一个来源，现在官方驱动独立吻合：
+- `read_busy()` 是 `while(gpio_get_level(busy) == 1)`，注释 `//LOW: idle, HIGH: busy`；
+- `EPD_SetWindows()` 下发 0x44 时写 `(Xstart>>3)`，像素寻址 `index = y*25 + (x>>3)`，
+  源码注释 `//25是200/8`。
+
+BUSY 写反会刷屏死等，8 像素对齐是 `bsp_ui_status()` 行定位抽象的架构前提 ——
+这两条各拿到第二个独立来源，是本次最有分量的收获。
+**但按 SOURCE_HARVESTING §1，互证不升级为 `[OK]`，只有实机可以。标记仍是 `[REF]`。**
+
+### 未验证 / 遗留
+
+- **`BSP_HAS_TOUCH` 仍为 0。** FT6336 的型号、地址、两个引脚现在全都取证到位，
+  但本板没有任何 `bsp_touch_*` 实现。**取证到型号不等于有支持**
+  （SOURCE_HARVESTING §4.7；amoled_206 v0.3.0 正是在这里栽的）。
+- `BSP_EPD_BUSY_ACTIVE_HIGH` / `BSP_EPD_PARTIAL_8PIXEL_ALIGN` 目前**零使用点**。
+  `ui.cpp` 60 行、`board.cpp` 29 行都还是骨架。现在拿到官方驱动了，
+  接驱动的前置条件已满足 —— 但那是下一版的事，本版只做取证。
+- 全刷/局刷的实际耗时（毫秒）只能实测。
+- 电池分压电阻阻值原理图未标，仍不定义 `BSP_BAT_ADC_RATIO`。
+- 无实物，全表无一 `[OK]`，成熟度维持 `draft`。
+- FT6336 与 SSD1681 的完整数据手册未取，寄存器映射目前只有官方示例一个来源。
+
 # [0.2.1] - 2026-08-06
 
 审查 v0.2.0 那一轮取证时发现三处**记载与代码不符**，本条目只做更正，不动任何引脚值。

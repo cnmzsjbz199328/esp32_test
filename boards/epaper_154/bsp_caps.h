@@ -5,8 +5,8 @@
 #define BSP_BOARD_MODULE        "ESP32-S3-WROOM-1"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     2
-#define BSP_BOARD_VER_PATCH     1
+#define BSP_BOARD_VER_MINOR     3
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
