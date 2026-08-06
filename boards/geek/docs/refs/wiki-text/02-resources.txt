@@ -1,0 +1,85 @@
+
+===== PAGE 1 =====
+ESP32-S3-GEEK Resources
+Resources
+1. Hardware Resources
+Development Board Design Files
+ESP32-S3-GEEK Schematic
+2. Technical Manuals
+ESP32-S3 Chip Official Manuals
+ESP32-S3 Datasheet
+ESP32-S3 Technical Reference Manual
+ESP32-S3-WROOM-1 Datasheet
+Datasheets
+ST7789P3 Datasheet
+3. Example
+ESP32-S3-GEEK Example
+
+===== PAGE 2 =====
+4. Software Tools
+Arduino:
+Arduino IDE Official Download Link
+VScode:
+VScode Official Download Link
+Thonny:
+Thonny Official Download Link
+Debugging Tools:
+Serial Port Debug Assistant
+Network Debug Assistant
+iOS Bluetooth Debug Assistant
+Android Bluetooth Debug Assistant
+Android TCP Debug Assistant
+Firmware Flashing Tool:
+Flash_download_tool
+Other Resource Links:
+ESP32-Arduino Official Documentation
+ESP32-Arduino Official Resources
+ESP-IDF Official Resources
+MicroPython Official Documentation
+5. Community Showcase
+===== PAGE 3 =====
+INFO
+Check out these amazing projects created by the
+community! Please note these are independently
+maintained by their creators.
+Electronic Clinic - ESP32-S3 Geek and Arduino
+IDE Getting Started Tutorial
+YouTube: https://www.youtube.com/watch?
+v=6VoTgCVr1DU
+Code Program: https://www.electroniclinic.com/esp32-s3-
+geek-and-arduino-ide-getting-started-tutorial/
+Hakista TV (Pinoy Hacker) - USB Army Knife on
+Waveshare ESP32-S3 1.47" Display/ESP32-S3-
+Electronic Clinic
+E S P 3 2 - S 3  G e e k  a n d  A r d u i n o  I D E  G e t t i n g  S t
+E S P 3 2 - S 3  G e e k  a n d  A r d u i n o  I D E  G e t t i n g  S t
+Watch on
+===== PAGE 4 =====
+p y
+Geek
+YouTube: https://www.youtube.com/watch?
+v=eMnJFsxMS94
+GitHub: https://github.com/espressif/arduino-
+esp32/blob/master/tools/partitions/boot_app0.bin
+Hakista TV (Pinoy Hacker)
+E S P 3 2 - S 3 - G e e k :  Y o u r  C h e a p e s t  U S B  A r m y
+E S P 3 2 - S 3 - G e e k :  Y o u r  C h e a p e s t  U S B  A r m y
+Watch on
+===== PAGE 5 =====
+YouTube: https://www.youtube.com/watch?v=roNRKHlf9f0
+GitHub: https://github.com/i-am-shodan/USBArmyKnife
+Jstudner10 - Jcorp Nomad: Mini WIFI Media
+Server
+Hakista TV (Pinoy Hacker)
+U S B  A r m y  K n i f e  o n  W a v e s h a r e  E S P 3 2 - S 3  1
+U S B  A r m y  K n i f e  o n  W a v e s h a r e  E S P 3 2 - S 3  1
+Watch on
+Jackson Studner
+J c o r p  N o m a d  P r o m o
+J c o r p  N o m a d  P r o m o
+Watch on
+===== PAGE 6 =====
+Instructables: https://www.instructables.com/Jcorp-Nomad-
+Mini-WIFI-Media-Server/
+GitHub: https://github.com/Jstudner/jcorp-nomad
+Give Feedback

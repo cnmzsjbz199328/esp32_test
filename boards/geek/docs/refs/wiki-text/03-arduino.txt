@@ -1,0 +1,1411 @@
+
+===== PAGE 1 =====
+ESP32-S3-GEEK Working with Arduino
+Working with Arduino
+This chapter contains the following sections. Please read as
+needed:
+Arduino Getting Started
+Setting Up Development Environment
+Example
+Arduino Getting Started
+New to Arduino ESP32 development and looking for a quick
+start? We have prepared a comprehensive Getting Started
+Tutorial for you.
+Section 0: Getting to Know ESP32
+Section 1: Installing and Configuring Arduino IDE
+Section 2: Arduino Basics
+Section 3: Digital Output/Input
+Section 4: Analog Input
+Section 5: Pulse Width Modulation (PWM)
+Section 6: Serial Communication (UART)
+Section 7: I2C Communication
+
+===== PAGE 2 =====
+Section 8: SPI Communication
+Section 9: Wi-Fi Basics
+Section 10: Web Server
+Section 11: Bluetooth
+Section 12: LVGL GUI Development
+Section 13: Comprehensive Project
+Note: This tutorial uses the ESP32-S3-Zero as a reference
+example, and all hardware code is based on its pinout. Before
+you start, we recommend checking the pinout of your
+development board to ensure the pin configuration is correct.
+Setting Up Development Environment
+1. Installing and Configuring Arduino IDE
+Please refer to the tutorial Installing and Configuring Arduino
+IDE to download and install the Arduino IDE and add ESP32
+support.
+Board Name Board Installation
+Requirement
+Version
+Requirement
+esp32 by
+Espressif
+"Offline Installation" /
+"Online Installation"
+2.0.7
+===== PAGE 3 =====
+Board Name Board Installation
+Requirement
+Version
+Requirement
+Systems
+2. Installing Libraries
+To run the example, you need to install the corresponding
+library.
+You can click this link to download the example package for the
+ESP32-S3-GEEK development board. The Arduino\libraries
+directory within this package contains all the necessary library
+files required for this tutorial.
+Library or
+File Name Description Version Installation
+Method
+ESP32-BLE-
+Keyboard-
+master
+ESP32
+Bluetooth
+Keyboard
+Library
+v0.3.2 Manual
+Installation
+TFT_eSPI TFT Display
+Driver
+Library
+v2.4.78 Install via
+Library
+===== PAGE 4 =====
+Library or
+File Name Description Version Installation
+Method
+Manager or
+manually
+PubSubClient
+MQTT
+Message
+Pub/Sub
+Library
+v2.8.0
+Install via
+Library
+Manager or
+manually
+JPEGDecoder
+JPEG Image
+Decoder
+Library
+v2.0.0
+Install via
+Library
+Manager or
+manually
+OneButton
+Single
+Button
+Event
+Handling
+Library
+v2.5.0
+Install via
+Library
+Manager or
+manually
+BME68x
+Sensor library
+BME68x
+Sensor
+Driver
+Library
+v1.1.40406
+Install via
+Library
+Manager or
+manually
+===== PAGE 5 =====
+Library or
+File Name Description Version Installation
+Method
+ArduinoJson
+Lightweight
+JSON
+Library
+v7.2.1
+Install via
+Library
+Manager or
+manually
+Installation Steps:
+1. Unzip the downloaded example package.
+2. Copy all folders (Arduino_DriveBus,
+GFX_Library_for_Arduino, etc.) in the Arduino\libraries
+directory to the Arduino library folder.
+INFO
+The path to the Arduino libraries folder is typically:
+c:\Users\<username>\Documents\Arduino\libraries.
+You can also locate it in the Arduino IDE by going to
+File > Preferences and checking the "Sketchbook
+location". The libraries folder is the libraries
+subfolder within this path.
+===== PAGE 6 =====
+3. For other installation methods, please refer to: Arduino
+Library Management Tutorial.
+3. Other Tips
+You need to select and configure the development board for
+ESP32-S3-GEEK.
+===== PAGE 7 =====
+
+===== PAGE 8 =====
+1. Select the ESP32S3 Dev Module for ESP32-S3-GEEK.
+2. Select the USB port.
+3. The ESP32-S3-GEEK uses the ESP32-S3 native USB
+interface, not a UART-to-USB bridge. For serial
+communication:
+The printf() function can be used directly;
+To use the Serial.println() function, additional
+configuration is required: Enable the "USB CDC On
+Boot" option in the IDE's Tools menu, or declare an
+HWCDC object in your code to handle USB serial
+communication.
+4. Select 16MB Flash
+5. Select a Partition Table of the appropriate size
+===== PAGE 9 =====
+Required Components
+ESP32-S3-GEEK x1
+TF card x1
+BME680 Environmental Sensor x1
+USB to UART Universal Serial Communication Module x1
+Example
+The Arduino examples are located in the Arduino/examples
+directory of the example package.
+Example Basic
+Description
+Dependency
+Library
+01_OneButton
+Button
+interaction and
+LCD display
+OneButton
+02_ADC_Read ADC sampling
+===== PAGE 10 =====
+Example Basic
+Description
+Dependency
+Library
+03_IIC_BME68X_SensorDriving I2C
+module
+BME68x Senso
+libraryXPowersL
+04_UART0 Serial
+communication
+05_LCD_Button
+Button
+operation to
+switch images,
+control
+backlight
+OneButton
+06_LCD_Time
+Display date
+and time on
+LCD
+07_SD_Test
+Perform file
+operations
+(create, read,
+update, delete)
+on TF card
+08_SD_LCD Read JPEG
+images from TF
+JPEGDecoder
+===== PAGE 11 =====
+Example Basic
+Description
+Dependency
+Library
+card and
+display them
+on screen
+09_BLE_LCD
+ESP32-S3
+interacts with
+BLE and LCD,
+acts as a BLE
+server to
+send/receive
+data and
+display it on
+LCD
+ESP32-BLE-
+Keyboard-mast
+===== PAGE 12 =====
+Example Basic
+Description
+Dependency
+Library
+10_BLE_UART
+ESP32-S3
+interacts with
+BLE, acts as a
+BLE server to
+send/receive
+data and uses
+UART to
+display
+message
+content
+ESP32-BLE-
+Keyboard-mast
+11_BLE_Keyboard Simulate a BLE
+Keyboard
+ESP32-BLE-
+Keyboard-mast
+12_WIFI_AP_LCD
+Interacts with
+Wi-Fi and LCD,
+acts as a Wi-Fi
+Access Point to
+communicate
+with clients
+and display on
+LCD
+===== PAGE 13 =====
+Example Basic
+Description
+Dependency
+Library
+13_WIFI_TCP_Client
+Interacts with
+Wi-Fi and LCD,
+connects to
+Wi-Fi, then
+attempts to
+connect to a
+server,
+sends/receives
+data and
+displays on
+LCD
+14_WIFI_TCP_Server
+Interacts with
+Wi-Fi and LCD,
+acts as a Wi-Fi
+Server, receives
+client data and
+displays on
+LCD
+15_WIFI_Web_Server Interacts with
+Wi-Fi and LCD,
+acts as a Wi-Fi
+===== PAGE 14 =====
+Example Basic
+Description
+Dependency
+Library
+Access Point
+Server, handles
+client requests
+16_MQTT_sub_pub
+Interacts with
+Wi-Fi and LCD,
+acts as a Wi-Fi
+Access Point
+Server, handles
+client requests
+ArduinoJson,
+PubSubClient
+17_MQTT_BLE_Keyboard
+Integrates BLE
+Keyboard, Wi-
+Fi, and MQTT,
+controls LCD
+display
+ArduinoJson,
+PubSubClient
+ESP32-BLE-
+Keyboard-mast
+01_OneButton
+This example demonstrates how to use the ESP32-S3-
+GEEK's Boot button as a multi-function button, capable of
+performing different actions such as single-click, double-
+click, or long-press. It is suitable for learning ESP32-S3
+===== PAGE 15 =====
+button interaction and LCD display. You can observe LCD
+changes through button operations to test its reliability.
+Code
+Code Analysis
+Button event binding:
+Continuous monitoring:
+Button event callback:
+01_OneButton.ino
+button.attachLongPressStart(LongPressStart, 
+&button);
+button.attachClick(Click, &button);
+button.attachDoubleClick(DoubleClick, &button);
+button.setLongPressIntervalMs(1000);
+void loop() {
+// keep watching the push button:
+button.tick();
+delay(10);
+}
+===== PAGE 16 =====
+Operation Result
+LCD Screen Display
+void LongPressStart(void *oneButton)
+{
+  LCD_Clear(BLACK);
+  Paint_DrawString_EN(50, 50, "LongPress", 
+&Font24, BLACK, RED);
+}
+void Click(void *oneButton)
+{
+  LCD_Clear(BLACK);
+  Paint_DrawString_EN(75, 50, "Click", &Font24, 
+BLACK, YELLOW);
+}
+void DoubleClick(void *oneButton)
+{
+  LCD_Clear(BLACK);
+  Paint_DrawString_EN(35, 50, "DoubleClick", 
+&Font24, BLACK, BLUE);
+}
+===== PAGE 17 =====
+02_ADC_Read
+This example uses the GPIO interface of the ESP32-S3-
+GEEK to perform ADC sampling, reading voltages within
+the 3.3V range. Pay attention to common grounding and
+do not exceed the measurement range during use. It is
+suitable for learning analog input on the ESP32-S3. You can
+read analog values from specific pins, observe changes,
+and test stability.
+Hardware Connection
+Connect the development board to the computer.
+Connect both ends of an SH1.0 3PIN cable to the
+development board and the voltage source under test.
+===== PAGE 18 =====
+The pin connected to GPIO6 on the development
+board is used to read the measured voltage.
+The GND pin on the development board (the GND of
+the I2C or UART interface can be used) is connected to
+the GND pin of the voltage source under test, ensuring
+a common ground connection.
+Code
+Code Analysis
+Initialize the backlight control pin to a low level.
+Enable serial communication, set the baud rate to 115200.
+Set the ADC resolution to 12-bit.
+02_ADC_Read.ino
+  void setup() {
+  analogWrite(DEV_BL_PIN,0);
+  Serial.begin(115200);      //The serial port is 
+initially configured
+  analogReadResolution(12);  //Set ADC resolution 
+to 12 bits (0-4096)
+  }
+===== PAGE 19 =====
+Define variables to store the raw ADC value and the
+voltage value.
+Read the raw ADC value and the voltage value from the
+specified pin.
+Output the ADC value via the serial port.
+  void loop() {
+  // Define two variables to hold the original 
+value and the voltage value (millivolts) 
+collected by the ADC
+  int analogOriginalValue = 0;
+  int analogVoltsValue = 0;
+  analogOriginalValue = 
+analogRead(ADC1_CHANNEL_0);         // Read the 
+ADC raw value
+  analogVoltsValue = 
+analogReadMilliVolts(ADC1_CHANNEL_0);  // Read 
+ADC voltage values (millivolt range)
+  // Upload read ADC values:
+  Serial.printf("ADC analog value = 
+%d\n",analogOriginalValue);
+  Serial.printf("ADC millivolts value = %d 
+mV\n",analogVoltsValue);
+  delay(3000);
+  }
+===== PAGE 20 =====
+Operation Result
+Open the serial port debugging assistant
+03_IIC_BME68X_Sensor
+This example uses the I2C hardware interface of the ESP32-
+S3-GEEK to drive an I2C module. The example
+demonstrates using a BME680 sensor, printing data output
+via the serial port. It is suitable for learning how the ESP32-
+S3 interacts with BME68X sensors. You can set pins and
+communication modes, read various data, and test
+compatibility and stability.
+Hardware Connection
+===== PAGE 21 =====
+Code
+Code Analysis
+Use analogWrite to set the backlight control pin PIN_BL to
+0, turning off the backlight.
+Use Wire.begin(PIN_SDA, PIN_SCL) to initialize I2C
+communication (the commented SPI.begin() indicates
+SPI mode is also possible but is not enabled here).
+Initialize serial communication, set the baud rate to 115200.
+Wait for the serial port connection to be ready.
+03_IIC_BME68X_Sensor.ino
+===== PAGE 22 =====
+Initialize the BME68X sensor according to the configured
+communication method (I2C here). If an error or warning
+occurs during initialization, corresponding information will
+be output via serial.
+Set the sensor's temperature, pressure, and humidity
+measurement configurations, and configure the heater.
+Output a header row for the data via serial, including
+timestamp, temperature, pressure, humidity, gas resistance,
+and status.
+void setup(void)
+{
+  analogWrite(PIN_BL,0);
+  Wire.begin(PIN_SDA, PIN_SCL);     //I2C mode
+  //SPI.begin();    //SPI mode
+  Serial.begin(115200);
+  delay(100);
+  Serial.println(PIN_SDA);
+  Serial.println(PIN_SCL);
+  while (!Serial)
+    delay(10);
+  /* initializes the sensor based on SPI library 
+*/
+  //bme.begin(PIN_CS, SPI);     //SPI mode
+  bme.begin(ADD_I2C, Wire);     //I2C mode
+  if(bme.checkStatus())
+===== PAGE 23 =====
+Operation Result
+Open the serial port debugging assistant
+  {
+    if (bme.checkStatus() == BME68X_ERROR)
+    {
+      Serial.println("Sensor error:" + 
+bme.statusString());
+      return;
+    }
+    else if (bme.checkStatus() == 
+BME68X_WARNING)
+    {
+      Serial.println("Sensor Warning:" + 
+bme.statusString());
+    }
+  }
+  /* Set the default configuration for 
+temperature, pressure and humidity */
+  bme.setTPH();
+  /* Set the heater configuration to 300 deg C 
+for 100ms for Forced mode */
+  bme.setHeaterProf(300, 100);
+  Serial.println("TimeStamp(ms), Temperature(deg 
+C), Pressure(Pa), Humidity(%), Gas 
+resistance(ohm), Status");
+}
+===== PAGE 24 =====
+04_UART0
+This example opens the UART0 serial port on the ESP32-S3-
+GEEK. By opening a serial debug assistant, serial
+communication can be performed. It is suitable for learning
+ESP32-S3 serial communication; you can receive data and
+output it, testing stability and accuracy.
+Hardware Connection
+===== PAGE 25 =====
+Code
+Code Analysis
+Check if there is data available to read from the serial port.
+If data is available, enter a loop to process the input data.
+Create a character array buffer to store input data and a
+variable bufferSize to record the amount of data in the
+buffer.
+In the loop, read one character at a time and store it in the
+buffer, while incrementing the buffer size.
+04_UART0.ino
+===== PAGE 26 =====
+When the buffer is full (reaches the array size) or a newline
+character is read, output the data in the buffer via serial,
+then delay for 10 milliseconds.
+Finally, reset the buffer size to 0 and use the memset
+function to clear the buffer, preparing for the next input.
+void loop() {
+  if (Serial.available()) {
+    char buffer[256];                 // Buffer 
+to store input data
+    size_t bufferSize = 0;  // Current size of 
+data in buffer
+    while (Serial.available() > 0) {
+      char input = Serial.read();
+      buffer[bufferSize++] = input;   // Store 
+input in buffer
+      // Check if the buffer is full, or a 
+newline character is received
+      if (bufferSize >= sizeof(buffer) || input 
+== '\n') {
+      // Send the entire buffer via Serial2
+        Serial.println(buffer);
+        delay(10);
+      // Reset buffer and size for the next input
+        bufferSize = 0;
+        memset(buffer, 0, sizeof(buffer));
+      }
+    }
+  }
+===== PAGE 27 =====
+Operation Result
+Open the serial port debugging assistant
+05_LCD_Button
+This example uses the Boot button of the ESP32-S3-GEEK
+to achieve a short press to turn on the LCD and switch to
+the next image, and a long press to turn off the LCD. It is
+suitable for learning button interaction and LCD image
+display on the ESP32-S3. You can switch images and
+control the backlight through button operations to test
+stability.
+Code
+}
+===== PAGE 28 =====
+Code Analysis
+When the button is clicked, this function is called. It
+switches the display to different images (gImage_pic1,
+gImage_pic2, gImage_pic3) based on different click
+values:
+05_LCD_Button.ino
+  void Click(void *oneButton)
+{
+  LCD_SetBacklight(1000);
+  Paint_NewImage(LCD_WIDTH, LCD_HEIGHT, 0, 
+BLACK);
+  click++;
+  if(click >= 4)click = 1;
+  switch(click)
+  {
+    case 1:
+    Paint_DrawImage(gImage_pic1, 0, 0, 135, 
+240);
+    break;
+    case 2:
+    Paint_DrawImage(gImage_pic2, 0, 0, 135, 
+240);
+    break;
+    case 3:
+    Paint_DrawImage(gImage_pic3, 0, 0, 135, 
+240);
+    break;
+===== PAGE 29 =====
+Operation Result
+LCD Screen Display
+06_LCD_Time
+This example uses the ESP32-S3-GEEK to connect to Wi-Fi,
+obtain the current time, and display the time and date on
+both the LCD and a serial debug assistant. It is suitable for
+learning Wi-Fi connection and time synchronization on the
+ESP32-S3. You can connect to a specific network,
+synchronize time, display the date and time on the LCD,
+and test stability and accuracy.
+Additional Preparation
+  }
+}
+===== PAGE 30 =====
+Use a PC to open a hotspot. Set the network band to "Any
+available frequency". Modify ssid and password to the
+Wi-Fi name and password you want to connect to.
+utcOffsetInSeconds is the time zone for which we need to
+obtain the time. For example, Beijing, UTC+8 (East 8th
+zone), is 8 * 60 *60=28800.
+Note: When the ESP32-S3-GEEK operates in STA mode and
+connects to the same Wi-Fi network as the PC, the Wi-Fi
+network the ESP32-S3-GEEK connects to must have a 2.4GHz
+band. If there is no 2.4GHz band, set the network band to "Any
+available frequency". Here, we directly choose "Any available
+frequency".
+Code
+===== PAGE 31 =====
+Code Analysis
+Display "Wifi Connecting..." on the LCD to indicate that the
+device is attempting to connect to Wi-Fi. Initiate the
+connection process using WiFi.begin(ssid, password)
+with the specified network name and password, and enter a
+loop to wait for a successful connection. During this
+process, print "Connecting to WiFi..." to the serial monitor
+every 1000 milliseconds to inform the user of the
+connection progress. Once the connection is successful,
+clear the LCD screen and display "Wifi Connected",
+preparing for subsequent network-dependent operations.
+06_LCD_Time.ino
+  void setup() {
+  Serial.begin(115200);
+  Config_Init();
+  LCD_Init();
+  LCD_SetBacklight(100);
+  Paint_NewImage(LCD_WIDTH, LCD_HEIGHT, 90, 
+WHITE);
+  Paint_SetRotate(90);
+  LCD_Clear(BLACK);
+  delay(1000);
+  while (!Serial);
+===== PAGE 32 =====
+Operation Result
+Open the serial port debugging assistant
+  Paint_DrawString_EN(20, 50, "Wifi 
+Connecting...", &Font20, BLACK, GREEN);
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(1000);
+    Serial.println("Connecting to WiFi...");
+  }
+  LCD_Clear(BLACK);
+  Paint_DrawString_EN(20, 50, "Wifi Connected", 
+&Font20, BLACK, GREEN);
+  Serial.println("Connected to WiFi");
+  //Acquisition time
+  configTime(utcOffsetInSeconds, 0, ntpServer);
+  while (!time(nullptr)) {
+    delay(1000);
+    Serial.println("Waiting for time sync...");
+  }
+  LCD_Clear(BLACK);
+  Serial.println("Time synced successfully");
+}
+===== PAGE 33 =====
+07_SD_Test
+This example uses the TF card slot of the ESP32-S3-GEEK.
+Insert a TF card into the slot and open a serial debug
+assistant. You will see the ESP32-S3-GEEK performing file
+operations (create, read, update, delete) on the TF card. It is
+suitable for learning TF card interaction on the ESP32-S3,
+performing various file operations, and testing stability and
+reliability.
+Code
+Code Analysis
+07_SD_Test.ino
+===== PAGE 34 =====
+Initialize serial communication, start the HSPI bus and set
+the clock divider, then attempt to initialize the TF card
+connected to specific pins. If successful, determine the TF
+card type and display its capacity. After that, perform a
+series of tests on file system operations on the TF card,
+such as listing directories, creating and deleting directories,
+reading and writing files, renaming files, and testing
+read/write performance, while outputting the total space
+and used space of the TF card.
+  void setup() {
+  Serial.begin(115200);
+  while (!Serial){
+    delay(10);
+  }
+#ifdef REASSIGN_PINS
+  SPI.begin(sck, miso, mosi, cs);
+  if (!SD.begin(cs)) {
+#else
+  if (!SD.begin()) {
+#endif
+    Serial.println("Card Mount Failed");
+    return;
+  }
+  uint8_t cardType = SD.cardType();
+  if (cardType == CARD_NONE) {
+    Serial.println("No TF card attached");
+    return;
+  }
+===== PAGE 35 =====
+  Serial.print("TF Card Type: ");
+  if (cardType == CARD_MMC) {
+    Serial.println("MMC");
+  } else if (cardType == CARD_SD) {
+    Serial.println("SDSC");
+  } else if (cardType == CARD_SDHC) {
+    Serial.println("SDHC");
+  }else{
+    Serial.println("UNKNOWN");
+  }
+  uint64_t cardSize = SD.cardSize() / (1024 * 
+1024);
+  Serial.printf("TF Card Size: %lluMB\n", 
+cardSize);
+  listDir(SD, "/", 0);
+  createDir(SD, "/mydir");
+  listDir(SD, "/", 0);
+  removeDir(SD, "/mydir");
+  listDir(SD, "/", 2);
+  writeFile(SD, "/hello.txt", "Hello ");
+  appendFile(SD, "/hello.txt", "World!\n");
+  readFile(SD, "/hello.txt");
+  deleteFile(SD, "/foo.txt");
+  renameFile(SD, "/hello.txt", "/foo.txt");
+  readFile(SD, "/foo.txt");
+  testFileIO(SD, "/test.txt");
+  Serial.printf("Total space: %lluMB\n", 
+SD.totalBytes() / (1024 * 1024));
+  Serial.printf("Used space: %lluMB\n", 
+SD.usedBytes() / (1024 * 1024));
+===== PAGE 36 =====
+Operation Result
+Open the serial port debugging assistant
+08_SD_LCD
+This example uses the TF card slot of the ESP32-S3-GEEK to
+read images from a TF card. After storing images on the TF
+  }
+===== PAGE 37 =====
+card and inserting it into the slot, the ESP32-S3-GEEK can
+read and display the images on the LCD, or create a
+slideshow to form an animation. It is suitable for learning
+the interaction between the ESP32-S3, TF card, and TFT
+screen. You can read JPEG images from the TF card and
+display them on the screen, testing stability and reliability.
+TF Card Preparation
+Use a card reader to save the photos from the path 
+.\ESP32-
+S3-GEEK-Demo\Arduino\pic onto the TF card, or save your own
+photos. For optimal display, modify the image size to 240×135.
+Hardware Connection
+Connect both ends of an SH1.0 3PIN cable to the development
+board and the voltage source under test.
+The pin connected to GPIO6 on the development board is
+used to read the measured voltage.
+The GND pin on the development board (the GND of the
+I2C or UART interface can be used) is connected to the
+GND pin of the voltage source under test, ensuring a
+common ground connection.
+Code
+08_SD_LCD.ino
+===== PAGE 38 =====
+Code Analysis
+Decode the JPEG image and draw it centered on the TFT
+display.
+  void renderJPEG() {
+  uint16_t *pImg;
+  uint16_t mcu_w = JpegDec.MCUWidth;
+  uint16_t mcu_h = JpegDec.MCUHeight;
+  uint32_t jpeg_width = JpegDec.width;
+  uint32_t jpeg_height = JpegDec.height;
+  Serial.print("270-degree rotation: ");
+  Serial.print(jpeg_width);
+  Serial.print(" x ");
+  Serial.println(jpeg_height);
+  uint16_t rotated_width = jpeg_height;   // 135
+  uint16_t rotated_height = jpeg_width;   // 240
+  uint16_t x_pos = (LCD_WIDTH - rotated_width) / 
+2;
+  uint16_t y_pos = (LCD_HEIGHT - rotated_height) 
+/ 2;
+  Paint_Clear(WHITE);
+  while (JpegDec.read()) {
+    pImg = JpegDec.pImage;
+    uint16_t mcu_x = JpegDec.MCUx * mcu_w;
+===== PAGE 39 =====
+Operation Result
+You can view the cyclically printed image information on
+the Arduino Serial Monitor or any serial terminal, and the
+    uint16_t mcu_y = JpegDec.MCUy * mcu_h;
+    for (int y = 0; y < mcu_h; y++) {
+      for (int x = 0; x < mcu_w; x++) {
+        uint16_t orig_x = mcu_x + x;
+        uint16_t orig_y = mcu_y + y;
+        if (orig_x >= jpeg_width || orig_y >= 
+jpeg_height) continue;
+        // Rotation formula:
+        uint16_t screen_x = x_pos + (jpeg_height 
+- orig_y - 1);
+        uint16_t screen_y = y_pos + orig_x;
+        if (screen_x < LCD_WIDTH && screen_y < 
+LCD_HEIGHT) {
+          uint16_t color = pImg[x + y * mcu_w];
+          Paint_SetPixel(screen_x, screen_y, 
+color);
+        }
+      }
+    }
+  }
+  JpegDec.abort();
+}
+===== PAGE 40 =====
+LCD screen will cycle through the images stored on the TF
+card.
+Animation: Uncomment the relevant part to play the
+Waveshare boot animation.
+===== PAGE 41 =====
+09_BLE_LCD
+This example enables Bluetooth BLE on the ESP32-S3-GEEK.
+Use a mobile phone to open a Bluetooth debug assistant,
+connect to the ESP32-S3-GEEK, and perform BLE
+communication with the phone. Messages sent and
+received are displayed on the LCD. It is suitable for learning
+how the ESP32-S3 interacts with BLE and LCD, acting as a
+BLE server to send/receive data and display it on the LCD,
+testing stability and reliability.
+Code
+09_BLE_LCD.ino
+===== PAGE 42 =====
+Operation Result
+BLEDevice::init("Waveshare_ESP32S3_GEEK") – the Bluetooth
+name is Waveshare_ESP32S3_GEEK.
+Use the mobile phone's Bluetooth debug assistant to scan
+and connect to the device.
+===== PAGE 43 =====
+Use the mobile Bluetooth debug assistant to send a
+Bluetooth message to the ESP32-S3-GEEK. Upon receiving
+the message, the ESP32-S3-GEEK will display it on the LCD,
+and the serial debug assistant will print the message
+content.
+===== PAGE 44 =====
+
+===== PAGE 45 =====
+
+===== PAGE 46 =====
+In the mobile Bluetooth debug assistant, open the receive
+settings. Connect the ESP32-S3-GEEK to a PC using a USB
+to UART adapter. Open a serial debug assistant on the PC.
+Send a serial message converted to a Bluetooth message
+to the phone. Note: When sending, check "AddCrLf". The
+sent message content will be displayed on the LCD.
+Observe on the mobile phone whether the Bluetooth
+message is received.
+===== PAGE 47 =====
+
+===== PAGE 48 =====
+
+===== PAGE 49 =====
+
+===== PAGE 50 =====
+10_BLE_UART
+===== PAGE 51 =====
+This example enables Bluetooth BLE on the ESP32-S3-GEEK.
+Use a mobile phone to open a Bluetooth debug assistant,
+connect to the ESP32-S3-GEEK, and perform BLE
+communication with the phone. Messages sent and
+received are displayed via the serial port. The operation is
+the same as 09_BLE_LCD, but the LCD is not enabled. It
+uses UART to display message content, significantly
+reducing power consumption. For the operation procedure,
+please see 09_BLE_LCD.
+11_BLE_Keyboard
+This example turns the ESP32-S3-GEEK into a Bluetooth
+keyboard. Use a PC to connect via Bluetooth to the device,
+then perform a series of single-key or combination key
+operations. This example program will cause the computer
+to repeatedly lock and unlock the screen. Press the Boot
+button and power-cycle to exit the program. It is suitable
+for simulating a BLE keyboard with the ESP32-S3-GEEK,
+sending text and key commands, and testing stability and
+reliability.
+The PC will automatically lock and unlock the screen. Press
+the Boot button and power-cycle to exit the program.
+Code
+11_BLE_Keyboard.ino
+===== PAGE 52 =====
+Code Analysis
+Bluetooth name
+loop(): Check if the Bluetooth keyboard is connected. If
+connected:
+Output the prompt "Sending 'Waveshare'..." to the
+serial port, then use the print method to send the
+string "Waveshare".
+Output the prompt "Sending Enter key..." to the serial
+port, then use the write method to send the Enter
+key (KEY_RETURN).
+Output the prompt "Sending Ctrl+Alt+Delete..." to the
+serial port. Press the left Ctrl, left Alt, and Delete keys
+in sequence, delay for 100 milliseconds, then release
+all keys.
+Output the prompt "Waiting 5 seconds..." to the serial
+port, then delay for 5000 milliseconds, waiting for the
+next loop.
+  BleKeyboard bleKeyboard("ESP32-S3-GEEK", 
+"Waveshare", 100);
+  void loop() {
+  if(bleKeyboard.isConnected()) {
+===== PAGE 53 =====
+Operation Result
+Use the PC to turn on Bluetooth, scan and connect to the
+device.
+After successful connection, a series of keyboard actions
+(output "Waveshare", Ctrl +Alt +Delete ) will be
+performed every 5 seconds.
+Press the Boot button to reboot and exit the program.
+    Serial.println("Sending 'Waveshare'...");
+    bleKeyboard.print("waveshare");
+    delay(500);
+    Serial.println("Sending Enter key...");
+    bleKeyboard.write(KEY_RETURN);
+    delay(500);
+    Serial.println("Sending Ctrl+Alt+Delete...");
+    bleKeyboard.press(KEY_LEFT_CTRL);
+    bleKeyboard.press(KEY_LEFT_ALT);
+    bleKeyboard.press(KEY_DELETE);
+    delay(100);
+    bleKeyboard.releaseAll();
+  }
+  Serial.println("Waiting 5 seconds...");
+  delay(5000);
+}
+===== PAGE 54 =====
+You can view the values of individual keys in the
+BleKeyboard.h file located in the libraries folder.
+12_WIFI_AP_LCD
+This example enables the Wi-Fi AP mode on the ESP32-S3-
+GEEK. After a PC connects to its Wi-Fi, you can log in to the IP
+address and control the LCD display of the ESP32-S3-GEEK via a
+web interface to show images. It is suitable for learning how the
+ESP32-S3-GEEK interacts with Wi-Fi and LCD, acting as a Wi-Fi
+Access Point to communicate with clients and display content
+on the LCD, testing stability and reliability.
+Code
+Code Analysis
+Initialize related configurations and the LCD display.
+Call WIFI_AP_Init() to initialize the Wi-Fi Access Point.
+12_WIFI_AP_LCD.ino
+  void setup()
+{
+  Config_Init();
+  LCD_Init();
+  Serial.begin(115200);
+===== PAGE 55 =====
+Monitor if any client connects to the server via 
+WiFiClient
+client = server.available();.
+Call the WIFI_LCD_Control(client) function to handle the
+connected client. This may perform operations related to
+LCD display, with specific functionality depending on the
+implementation of that function.
+Operation Result
+The ssid is the name of the AP created by the ESP32-S3-GEEK
+(ESP32-S3-GEEK), and password is the password (Waveshare).
+  LCD_SetBacklight(100);
+  Paint_NewImage(LCD_WIDTH, LCD_HEIGHT, 90, 
+WHITE);
+  Paint_SetRotate(90);
+  LCD_Clear(0x000f);
+  WIFI_AP_Init();
+}
+void loop()
+{
+  WiFiClient client = server.available();   // 
+listen for incoming clients
+  WIFI_LCD_Control(client);
+}
+===== PAGE 56 =====
+Use a PC to connect to the AP of the ESP32-S3-GEEK, and
+enter the password Waveshare.
+If the program is successfully flashed but the PC cannot
+detect the Wi-Fi, power cycle the development board and
+try again.
+The LCD will display the IP address of the HTTP server.
+===== PAGE 57 =====
+Use a browser to log in to the IP: 192.168.4.1. Control the LCD
+of the ESP32-S3-GEEK via buttons on the server. Press different
+buttons and observe the changes on the LCD. For more LCD
+display functions, refer to the LCD Program Description.
+===== PAGE 58 =====
+13_WIFI_TCP_Client
+This example enables the STA mode of Wi-Fi on the ESP32-
+S3-GEEK. After connecting to the same Wi-Fi network as a
+PC or mobile phone, it acts as a TCP Client to access a TCP
+Server created by the PC or phone, establishes TCP
+communication with them, and displays the received
+content on the LCD. It is suitable for learning the
+interaction between the ESP32-S3-GEEK, Wi-Fi, and LCD.
+After connecting to Wi-Fi, it attempts to connect to a
+===== PAGE 59 =====
+server, sends/receives data, and displays it on the LCD,
+testing stability and reliability.
+Code Modification
+1. Use a PC to open a hotspot, set the network band to "Any
+available frequency". Ensure the ssid and password in the
+program match the Wi-Fi name and password you want to
+connect to.
+2. Download the Network Debug Assistant, and modify it to
+your local IP address (the following 192.168.137.1 is an
+example IP address).
+Code
+===== PAGE 60 =====
+Code Analysis
+Use the sprintf function to convert the passed IP address
+integer into a string in dotted-decimal format and store it
+in the character array pointed to by the result pointer.
+Operation Result
+The LCD screen shows an attempt to connect, and after a
+few moments it shows that it is connected
+Modify the NetAssist parameters: set the protocol type to
+TCP Server, the local IP address to match the one in the
+program, and the local port to 8080. Click "Open" to
+establish a connection and TCP communication with the
+ESP32-S3-GEEK (TCP Client).
+13_WIFI_TCP_Client.ino
+  void intToIpAddress(uint32_t ip, char *result) 
+{
+  sprintf(result, "%d.%d.%d.%d", ip & 255,(ip >> 
+8) & 255,(ip >> 16) & 255,(ip >> 24) & 255);
+}
+===== PAGE 61 =====
+After a successful connection, the TCP Server will receive
+the TCP message "Hello world" sent by the ESP32-S3-GEEK,
+and the LCD will display "Access successful".
+===== PAGE 62 =====
+Send a TCP message from the PC-side TCP Server to the
+ESP32-S3-GEEK. If sent successfully, the ESP32-S3-GEEK,
+acting as a TCP Client, will receive the message and display
+its content on the LCD.
+===== PAGE 63 =====
+You can also use a mobile phone to open a hotspot. The
+hotspot name and password should be the same as above,
+and select the 2.4GHz band.
+After opening the hotspot, use a TCP debug assistant on
+the phone to perform TCP communication with the ESP32-
+S3-GEEK.
+===== PAGE 64 =====
+After flashing the code and a successful connection, the
+TCP Server will receive the TCP message "Hello world" sent
+by the ESP32-S3-GEEK, and the LCD will display "Access
+successful". You can send TCP messages from the mobile
+===== PAGE 65 =====
+TCP Server to the ESP32-S3-GEEK. If sent successfully, the
+ESP32-S3-GEEK, acting as a TCP Client, will receive the
+message and display its content on the LCD.
+14_WIFI_TCP_Server
+This example enables the STA mode of Wi-Fi on the ESP32-
+S3-GEEK. After connecting to a hotspot opened by a PC, it
+creates a TCP Server. The PC creates a TCP Client to access
+the ESP32-S3-GEEK, establishing TCP communication
+between them. The GEEK displays the received content on
+the LCD. It is suitable for learning the interaction between
+the ESP32-S3-GEEK, Wi-Fi, and LCD. It acts as a Wi-Fi
+===== PAGE 66 =====
+server, receives client data and displays it on the LCD,
+testing stability and reliability.
+Code Modification
+Use a PC to open a hotspot, set the network band to "Any
+available frequency". Ensure the ssid and password in the
+program match the Wi-Fi name and password you want to
+connect to.
+Code
+Code Analysis
+Use the sprintf function to convert the passed IP address
+integer into a string in dotted-decimal format and store it
+in the character array pointed to by the result pointer.
+Operation Result
+14_WIFI_TCP_Server.ino
+  void intToIpAddress(uint32_t ip, char *result) 
+{
+  sprintf(result, "%d.%d.%d.%d", ip & 255,(ip >> 
+8) & 255,(ip >> 16) & 255,(ip >> 24) & 255);
+}
+===== PAGE 67 =====
+After successful flashing, the LCD displays:
+After Wi-Fi connection, the LCD will display the TCP Server
+IP. Open a TCP Client in a serial debug assistant to connect
+and communicate with the ESP32-S3-GEEK (TCP Server).
+① . Modify the port name to "TCPClient", set the
+remote address to the IP displayed on the LCD screen,
+port 8080, and click Connect.
+② . Check AddCrLf.
+③ . Enter the message.
+① . Click Send.
+===== PAGE 68 =====
+After the message is sent successfully, the LCD screen
+displays:
+15_WIFI_Web_Server
+===== PAGE 69 =====
+This example enables the AP mode of Wi-Fi on the ESP32-S3-
+GEEK. After a PC connects to its Wi-Fi, open a serial debug
+assistant. Send messages to the GEEK via the HTTP webpage
+created by the ESP32-S3-GEEK, and observe the received
+content on the serial debug assistant and LCD. It is suitable for
+learning the interaction between the ESP32-S3-GEEK, Wi-Fi, and
+LCD. It acts as a Wi-Fi Access Point server, handles client
+requests, and tests stability and reliability.
+Hardware Connection
+Connect the UART interface of the ESP32-S3-GEEK to a PC
+using a USB to UART tool, and open a serial debug
+assistant.
+Code
+===== PAGE 70 =====
+Code Analysis
+Initialize related configurations and the LCD display.
+Call WIFI_AP_Init() to initialize the Wi-Fi Access Point.
+Operation Result
+After successful flashing, use a PC to connect to the AP of
+the ESP32-S3-GEEK.
+The LCD will display the IP address of the HTTP server. Use
+a browser to log in to the IP: 192.168.4.1.
+15_WIFI_Web_Server.ino
+  void setup()
+{
+  Config_Init();
+  LCD_Init();
+  Serial.begin(115200);
+  LCD_SetBacklight(100);
+  Paint_NewImage(LCD_WIDTH, LCD_HEIGHT, 90, 
+WHITE);
+  Paint_SetRotate(90);
+  LCD_Clear(0x000f);
+  WIFI_AP_Init();
+}
+===== PAGE 71 =====
+Connect the UART interface of the ESP32-S3-GEEK to a PC
+using a USB to UART tool, and open a serial debug
+assistant.
+You can enter text content on the HTTP Web page and
+send an HTTP request to the ESP32-S3-GEEK. The received
+content will be displayed on both the serial debug assistant
+and the LCD.
+
+===== PAGE 72 =====
+16_MQTT_sub_pub
+===== PAGE 73 =====
+This example enables the STA mode of Wi-Fi on the ESP32-
+S3-GEEK. After connecting to Wi-Fi, it uses the Waveshare
+Cloud Platform for MQTT communication, subscribing to
+and publishing topics to achieve long-distance information
+transmission. It is suitable for learning the interaction
+between the ESP32-S3-GEEK, Wi-Fi, MQTT, and LCD. It
+connects to Wi-Fi and an MQTT server, sends/receives
+JSON data and displays it on the LCD, testing stability and
+reliability.
+Code
+Code Analysis
+Convert the received byte array into a string inputString.
+Find specific JSON fields within the string, such as "data"
+and "key" (these can be modified to specific data
+identifiers according to actual needs).
+Extract the value of the "builtIn" field and perform
+different operations based on that value. If the value is 0,
+display "close!" on the LCD; otherwise, display "open!". Also
+output the corresponding information via the serial port.
+16_MQTT_sub_pub.ino
+===== PAGE 74 =====
+void callback(char* topic, byte* payload, 
+unsigned int length) {
+  String inputString;
+  for (int i = 0; i < length; i++) {
+    inputString += (char)payload[i];
+  }
+  Serial.println(inputString);
+  int dataBegin = 
+inputString.indexOf("\"data\"");
+  if (dataBegin == -1) {
+    Serial.println(F("Missing 'data' field in 
+JSON."));
+    return;
+  }
+  int builtInBegin = 
+inputString.indexOf("\"key\"", dataBegin); // 
+Please change to your data identifier
+  if (builtInBegin == -1) {
+    Serial.println(F("Missing 'builtIn' field in 
+'data' object."));
+    return;
+  }
+  int valueBegin = inputString.indexOf(':', 
+builtInBegin);
+  int valueEnd = inputString.indexOf('}', 
+valueBegin);
+  if (valueBegin == -1 || valueEnd == -1) {
+    Serial.println(F("Invalid 'builtIn' 
+value."));
+    return;
+  }
+  String builtInValueStr = 
+inputString.substring(valueBegin + 1, valueEnd);
+===== PAGE 75 =====
+Display "Wifi Connecting..." on the LCD.
+Output the name of the Wi-Fi network being connected to
+via the serial port.
+After a successful connection, clear the LCD screen and
+display "Wifi Connected", while also outputting the local IP
+address via the serial port.
+  int builtInValue = builtInValueStr.toInt();
+  if (builtInValue == 0) {
+    LCD_Clear(BLACK);
+    Paint_DrawString_EN(75, 55, "close!", 
+&Font24, BLACK, GREEN);
+    Serial.println("close!");
+  }else{
+    LCD_Clear(BLACK);
+    Paint_DrawString_EN(75, 55, "open!", 
+&Font24, BLACK, GREEN);
+    Serial.println("open!");
+  }
+}
+void setup_wifi() {
+  Paint_DrawString_EN(20, 50, "Wifi 
+Connecting...", &Font20, BLACK, GREEN);
+  Serial.println();
+  Serial.print("Connecting to ");
+  Serial.println(ssid);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(ssid, password);
+===== PAGE 76 =====
+Code Modification
+The hotspot name and password you open must match those in
+the code. After registering an account and creating a device on
+the Waveshare Cloud Platform, you can view the device's
+Client ID, Pub Topic, Sub Topic from the "View Address" of
+the newly created device on the platform. Write these into the
+example program for assignment, so the ESP32-S3-GEEK can
+connect to your own cloud platform device.
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  LCD_Clear(BLACK);
+  Paint_DrawString_EN(20, 50, "Wifi Connected", 
+&Font20, BLACK, GREEN);
+  Serial.println("IP address: ");
+  Serial.println(WiFi.localIP());
+}
+===== PAGE 77 =====
+In the callback function, you can modify the recognized
+identifier to the device property identifier you created on the
+===== PAGE 78 =====
+cloud platform.
+Operation Result
+Flash the code. After connecting to Wi-Fi, check if the
+device enters the online state on the Waveshare Cloud
+Platform. If not, try refreshing the webpage or using a USB
+to UART adapter to connect to a PC and view the Wi-Fi and
+===== PAGE 79 =====
+MQTT connection status via a serial debug assistant. The
+connection status of Wi-Fi and MQTT will also be displayed
+on the LCD screen.
+After the ESP32-S3-GEEK successfully connects to the
+Waveshare Cloud, you can send MQTT messages via the
+Dashboard.
+===== PAGE 80 =====
+We can see different feedback on the LCD and serial debug
+assistant for changes in the device property value (e.g.,
+"key"). Also, in the device's received values on the
+===== PAGE 81 =====
+Waveshare Cloud, we can see the data sent by the ESP32-
+S3-GEEK to the cloud device (the received value is your
+own Client ID; you can later send back the return value of
+"key" or status to the Waveshare Cloud). This achieves
+MQTT data uplink and downlink, topic subscription and
+publication.
+
+===== PAGE 82 =====
+17_MQTT_BLE_Keyboard
+This example enables the STA mode of Wi-Fi and Bluetooth on
+the ESP32-S3-GEEK. After connecting to Wi-Fi and Bluetooth, it
+uses the Waveshare Cloud Platform to achieve remote
+Bluetooth screen locking and password input for unlocking,
+with more key combinations awaiting your development. It is
+suitable for integrating BLE keyboard, Wi-Fi, and MQTT on the
+ESP32-S3-GEEK, controlling LCD display, and testing stability
+and reliability.
+Code
+17_MQTT_BLE_Keyboard.ino
+===== PAGE 83 =====
+Code Analysis
+Acts as the callback function for MQTT subscription, used
+to process received messages.
+Prints the topic of the received message, then converts the
+received byte array into a string.
+Finds the specific JSON field "key" within the string. If your
+identifier is not "key", you need to modify the code.
+Extracts the value of the "key" field, and calls the
+Screen_ON or Screen_OFF function depending on whether
+the value is "1" or something else.
+  void callback(char* topic, byte* payload, 
+unsigned int length) {
+  Serial.print("Message arrived [");
+  Serial.print(topic);
+  Serial.println("] ");
+  String payloadString = "";
+  for (int i = 0; i < length; i++) {
+    Serial.print((char)payload[i]);
+    payloadString += (char)payload[i];
+  }
+  int keyPosition = 
+payloadString.indexOf("\"key\"");                   
+// Locate to "key", If your identifier is not 
+"key", change it to your own!
+===== PAGE 84 =====
+Outputs the name of the Wi-Fi network being connected to
+via the serial port.
+Sets the Wi-Fi mode to STA (client mode) and attempts to
+connect using the specified SSID and password.
+During the connection process, continuously outputs
+connection status information via the serial port in a loop
+until the connection is successful.
+After a successful connection, clear the LCD screen and
+display "Wifi Connected", while also outputting the local IP
+address via the serial port.
+  char keyChar1 = 
+payloadString.charAt(keyPosition + 
+(strlen("\"key\"")+1));    // extract the first 
+digit of the "key" value
+  // char keyChar2 = 
+payloadString.charAt(keyPosition + 
+(strlen("\"key\"")+2)); // If the extracted value 
+is greater than one digit, add another digit
+  if (keyChar1 == '1') Screen_ON();
+  else Screen_OFF();
+}
+  void setupWiFi() {
+  Paint_DrawString_EN(20, 50, "Wifi 
+Connecting...", &Font20, BLACK, GREEN);
+===== PAGE 85 =====
+Code Modification
+The hotspot name and password you open must match
+those in the code (2.4GHz or Any available frequency).
+After registering an account and creating a device on the
+Waveshare Cloud Platform, you can view the device's
+Client ID, Sub Topic from the "View Address" of the
+newly created device on the platform. Write these into the
+example program for assignment, so the ESP32-S3-GEEK
+can connect to your own cloud platform device.
+The Bluetooth name and password you connect to must
+match those in the code.
+  Serial.print("Connecting to WiFi: ");
+  WiFi.setSleep(true);
+  WiFi.begin(SSID, PASSWORD);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  LCD_Clear(BLACK);docs
+  Paint_DrawString_EN(20, 50, "Wifi Connected", 
+&Font20, BLACK, GREEN);
+  Serial.println("\nWiFi connected");
+  Serial.println("IP address: " + 
+WiFi.localIP().toString());
+}
+===== PAGE 86 =====
+In the callback function, you can modify the recognized
+identifier to the device property identifier you created on
+the cloud platform.
+===== PAGE 87 =====
+Modify to the text or password you want to input.
+===== PAGE 88 =====
+Operation Result
+Flash the code. After connecting to Wi-Fi, turn on the PC's
+Bluetooth function to pair and connect the device. Check if
+the device enters the online state on the Waveshare Cloud
+Platform. If not, try refreshing the webpage or using a USB
+to UART adapter to connect to a PC and view the Wi-Fi and
+MQTT connection status via a serial debug assistant. The
+connection status of Wi-Fi and MQTT will also be displayed
+on the LCD screen.
+===== PAGE 89 =====
+After the ESP32-S3-GEEK successfully connects to the
+Waveshare Cloud, you can log in to the Waveshare Cloud
+Dashboard via a mobile phone for remote control.
+===== PAGE 90 =====
+You will see on the LCD and serial monitor the different
+feedback corresponding to changes in the device attribute
+value (e.g., "key"). You can further modify the callback
+function to send combination keys like Ctrl +C ,
+Ctrl +V , etc., DIY your own remote control Bluetooth
+keyboard.
+===== PAGE 91 =====
+You can also test which keys are pressed by the Bluetooth
+control of the ESP32-S3-GEEK using the Keyboard Tester
+website.
+Open the keyboard tester interface on your PC, control it
+via your mobile phone, and the keyboard tester interface
+will display which keys are being pressed.
+
+===== PAGE 92 =====
+Give Feedback

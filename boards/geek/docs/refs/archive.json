@@ -1,0 +1,77 @@
+{
+ "board": "geek",
+ "archive_dir": "archive/geek",
+ "_comment": [
+  "原件仓的被跟踪清单。archive/ 本身不入库（见 .gitignore），本文件负责让它可重建、可校验。",
+  "python tools/harvest_pdf.py --verify <board>    校验本地原件与本清单是否一致",
+  "python tools/harvest_pdf.py --fetch  <board>    按 url 重下缺失项",
+  "python tools/harvest_pdf.py --manifest <board>  收录新放进去的文件（保留已填的 url/note/kind）",
+  "kind=download：可自动重下，sha256 应当一致。",
+  "kind=print：浏览器打印出来的，只能人工重新打印，且 sha256 一定不同 —— 打印不是确定性过程。"
+ ],
+ "files": [
+  {
+   "file": "ESP32-S3-GEEK-Demo.zip",
+   "kind": "download",
+   "bytes": 13894672,
+   "sha256": "f208a1df56cc9af0c05427d005971be3479f02a6fa6e8ba04d506f2d422b09ba",
+   "url": "https://files.waveshare.com/wiki/ESP32-S3-GEEK/ESP32-S3-GEEK-Demo.zip",
+   "note": "官方示例包 4543 项。引脚与 LCD 初始化相关的 4 个文件已摘录入库到 docs/refs/demo/。"
+  },
+  {
+   "file": "ESP32-S3-GEEK-Schematic1.pdf",
+   "kind": "download",
+   "bytes": 393160,
+   "sha256": "1980ef13d155c18d3a0089232baca061922a10bee636d28bbcb8c1d8a09e9ae4",
+   "url": "https://files.waveshare.com/wiki/ESP32-S3-GEEK/ESP32-S3-GEEK-Schematic1.pdf",
+   "note": "一手真值。同一份也已入库到 docs/refs/，因为体积小且 check_status_sync.py R3 要求被引用的文件真实存在。"
+  },
+  {
+   "file": "wiki-01-main.pdf",
+   "kind": "print",
+   "missing": true,
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK",
+   "note": "原件已丢失（2026-08-06 本地目录整理时清掉）。正文抽取在 docs/refs/wiki-text/01-main.txt，两张判读用图在 docs/refs/img/。需要复查请重新打印该页面；sha256 不会与原值 84066d4c7068554b 相同，打印非确定性过程。"
+  },
+  {
+   "file": "wiki-02-resources.pdf",
+   "kind": "print",
+   "bytes": 383588,
+   "sha256": "8a33b5bc0661d2ed0a7add65f43d4d1ddd3eaf09b34d3a2cc5950fec9e74906c",
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK/Resources-And-Documents",
+   "note": "原理图与示例包的直链就在这一页的链接注解里。"
+  },
+  {
+   "file": "wiki-03-arduino.pdf",
+   "kind": "print",
+   "bytes": 10603396,
+   "sha256": "34532a8c0091ea0d9589021c7c8cc2d650c66ecc02fc68283ed72f1cd784f7c5",
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK/Development-Environment-Setup-Arduino",
+   "note": "⚠️ 通用教程页，正文明写 '基于 ESP32-S3-Zero 的引脚'。本板不得从此页取任何引脚值，见 SOURCES.md §4.3。"
+  },
+  {
+   "file": "wiki-04-esp-idf.pdf",
+   "kind": "print",
+   "bytes": 1763375,
+   "sha256": "23430221b33654f1d218634ee973b6d84aafa22933f705719abd828a78d1a6c4",
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK/Development-Environment-Setup-ESP-IDF",
+   "note": "同上，也是以别的板为例的通用页。"
+  },
+  {
+   "file": "wiki-05-micropython.pdf",
+   "kind": "print",
+   "bytes": 1737309,
+   "sha256": "a36acfa84edcf2c762e298eebc76c94f6578400352ddbbc7775115083ed01320",
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK",
+   "note": "MicroPython 篇，从主页左侧导航进入。未从中取任何引脚值。"
+  },
+  {
+   "file": "wiki-06-flashing.pdf",
+   "kind": "print",
+   "bytes": 471213,
+   "sha256": "efb3f369cc11eb36ce13f64c5c0f93614fb0deca08e8c9cd8d2bf4f200166870",
+   "url": "https://docs.waveshare.com/ESP32-S3-GEEK",
+   "note": "烧录方法篇，从主页左侧导航进入。"
+  }
+ ]
+}
