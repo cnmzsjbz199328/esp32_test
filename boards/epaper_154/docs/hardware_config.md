@@ -23,8 +23,14 @@
 | Flash | ESP32-S3-WROOM-1 | — | ✅ 模组片内 Flash |
 | PSRAM | ESP32-S3-WROOM-1 | — | ✅ 模组片内 PSRAM |
 
-`bsp_caps.h` 里 `BSP_HAS_DISPLAY=1`、`BSP_HAS_TOUCH=1`、`BSP_HAS_AUDIO_OUT=1`、`BSP_HAS_SDCARD=1`、`BSP_HAS_BATTERY=1`
-在 draft 阶段的含义是「本板有此外设 + 引脚已取证」，**不含"接口已完全实现或验证"**。
+⚠️ 上表的 `[REF]` 说的是**引脚已取证**，与能力宏是两回事。`bsp_caps.h` 里
+`BSP_HAS_DISPLAY=1`，而 `BSP_HAS_TOUCH` / `BSP_HAS_AUDIO_OUT` / `BSP_HAS_SDCARD` /
+`BSP_HAS_BATTERY` **全部为 `0`**：能力宏 =1 的含义是「有此外设**且 `bsp_*` 接口已实现**」
+（VERSIONING.md §2.1），本板这四项目前只有引脚，没有任何实现。
+
+> 本节此前写着这四个宏「=1」并解释成「有外设 + 引脚已取证」—— 那是对能力宏语义的
+> 误述，且与 `bsp_caps.h` 的实际取值不符。v0.2.1 已改正，见 CHANGELOG。
+> 参照 BOARD_MATRIX.md 给 `touch_lcd_154` 触摸列写的那条脚注：**有外设不等于有支持。**
 
 ## 拿到实物后怎么验证
 

@@ -27,9 +27,9 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 官方 Demo 代码包 (*-Demo.zip) | Wiki 主页及 Resources 页面 | 未找到官方打包的 Demo zip 链接，代码细节及初始化序列需参考 Datasheet 或开源工程 |
-| 触摸屏 controller 数据手册 | Wiki 页面及 Resources 区 | 具体触摸 IC 型号（I2C 地址及寄存器）未确定，`bsp_caps.h` 中 `BSP_HAS_TOUCH=1` 仅代表引脚与外设存在 |
-| 电池分压电阻准确阻值 | 原理图 | 原理图仅示 BAT_ADC 经过分压及 BAT_Control 开关，未标明准确分压比例 |
+| 官方 Demo 代码（**存在，本轮未取**） | Resources 页第 3 节明确列有「ESP32-S3-ePaper-1.54 Demo (GitHub)」 | **不是没有，是没去取**。它不是 `*-Demo.zip` 而是 GitHub 仓库，本轮未克隆也未在线阅读。这是可信度阶梯第 3 层的板级代码，SD_CS 归属、触摸 IC 型号、LUT 波形三个已知缺口很可能都在里面。⚠️ 同批次的 amoled_206 正是靠在线读该仓库的 `pin_config.h` 完成互证的 —— 两块板对同类资料用了不同标准，**下一轮必须补取** |
+| 触摸屏 controller 数据手册 | Wiki 页面及 Resources 区 | 具体触摸 IC 型号（I2C 地址及寄存器）未确定。故 `bsp_caps.h` 的 `BSP_HAS_TOUCH` 维持 `0` —— 引脚与外设存在，但型号未知且无 `bsp_touch_*` 实现（VERSIONING.md §2.1：能力宏 =1 要求「有此外设**且接口已实现**」） |
+| 电池分压电阻准确阻值 | 原理图（已读完，见 §1 #1） | 原理图给出 BAT_ADC 经分压及 BAT_Control 开关，但未标注两个电阻的阻值，故**不定义** `BSP_BAT_ADC_RATIO` —— 从别的板抄一个过来就是制造假值（SOURCE_HARVESTING §4.5） |
 | 实物 | 无 | 全表无一 `[OK]`，本板成熟度停在 draft |
 
 ## 3. 关键参数来源对照
