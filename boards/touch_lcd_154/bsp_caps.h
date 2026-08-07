@@ -16,10 +16,11 @@
 //   v0.18.0 加重力小球判读工具（BSP_DEMO_GRAVITY），自检项数不变，仍是 13 项。
 // ⚠️ 自检结果自 v0.17.0 起**未经实机回归**，见 CHANGELOG [0.17.0]/[0.18.0]
 //    与 BOARD_MATRIX 验证列。
-#define BSP_BOARD_VER_MINOR     18
-// v0.18.1：BOOT 键去抖（真 bug，见 CHANGELOG）+ 三处排障输出。无能力变化。
-// v0.18.2：重力方向符号修正（实测三轴一致反于「比力」假设）。**修正本身待复验。**
-#define BSP_BOARD_VER_PATCH     2
+// v0.19.0：新增 ImuInt 自检项（13→14 项），IMU_INT(IO6) 首次被驱动。
+// ⚠️ 本版**未经实机回归**，v0.18.2 的基线日志不是这一份固件的证据 ——
+//    项数都不一样。回归前 bsp_pins.h 的 BSP_PIN_IMU_INT 维持 [DOC]。
+#define BSP_BOARD_VER_MINOR     19
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -72,8 +73,10 @@
 //    把工具开关塞进能力命名空间，本表就会多出一列没有外设对应的 ✅。
 #define BSP_DEMO_GRAVITY        1
 
-// 电池刷新行的屏幕行号 = 版本行(1) + 自检项(13) + 汇总行(1) = line 0..14 之后。
+// 电池刷新行的屏幕行号 = 版本行(1) + 自检项(14) + 汇总行(1) = line 0..15 之后。
 // v0.17.0 由 main.cpp 里写死的 14 挪到这里并改成 15：合并成 13 项后，
 // 14 正好压在汇总行上，而汇总行是 EVALUATION.md B2/B3 的判读锚点。
-// **改自检项数就要改这个数**，两者之间没有编译期检查。
-#define BSP_UI_STATUS_LINE      15
+// v0.19.0 加 ImuInt 项后 13→14 项，这个数随之 15→16。
+// **改自检项数就要改这个数**，两者之间没有编译期检查 ——
+// 漏改的表现是屏幕上汇总行被每 500ms 刷新一次的电池行盖掉，不会有编译错误。
+#define BSP_UI_STATUS_LINE      16

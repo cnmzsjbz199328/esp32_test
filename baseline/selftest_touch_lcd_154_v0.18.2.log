@@ -1,0 +1,53 @@
+touch_lcd_154 v0.18.2 (draft) / api 1.0 / built Aug  7 2026
+touch_lcd_154 v0.18.2 (draft) / api 1.0 / built Aug  7 2026
+[audio] ready: 16000 Hz, vol=75
+[mic] ES7210 ready: MIC1+MIC2, gain=24dB
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[PASS] PSRAM  8386183 B (8.0MB)
+[PASS] Flash  16.0MB
+[PASS] LCD    240x240 off0,0
+[PASS] I2C    15 18 40 6B | miss:- flaky:-
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[WARN] Touch  CST816 idB6 proj27 fw01, 需手指确认
+[PASS] TpInt  IO48 静0/测54 沿
+[PASS] WiFi   9 APs, RSSI -43
+[PASS] Btn    idle B1 K1 P1
+[PASS] Bat    raw1372 x3=4119mV 100% chg1
+[WARN] Audio  ES8311 id 8311 确认, 已发声, 需耳朵确认
+[WARN] Mic    ES7210 peak19, 需对麦确认
+E (8342) sdmmc_common: sdmmc_init_ocr: send_op_cond (1) returned 0x107
+E (8342) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+[  8527][E][SD_MMC.cpp:148] begin(): Failed to initialize the card (0x107). Make sure SD card lines have pull-up resistors in place.
+[sd] begin 失败（未插卡 / 非 FAT / 引脚错 / 接触不良）
+[WARN] SD     挂载失败(未插卡?)
+[PASS] IMU    QMI8658C 确认(rev7C) |a|=990mg 重力自洽
+9 PASS / 4 WARN / 0 FAIL
+[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）
+
+--- 采集条件 ---
+日期     : 2026-08-07
+版本     : touch_lcd_154 v0.18.2 (draft) / api 1.0
+端口     : COM10（ESP32-S3，MAC 28:84:85:56:ec:38）
+工具链   : espressif32@7.0.1 / LovyanGFX 1.2.26
+自检项数 : 13
+SD 卡    : **未插卡** —— SD 项因此是 WARN，与 v0.14.0/v0.16.0/v0.18.0 各轮相同。
+           IO13~IO18 的 [OK] 依据仍是 v0.12.0 那 6 次冷启动的 rwOK。不是回归。
+板子状态 : 平放桌面、静止（IMU 项的判读前提）
+
+--- 与 v0.18.0 那轮的差异 ---
+计数完全相同：9 PASS / 4 WARN / 0 FAIL，13 项逐行对应。
+唯一的结构性差异是**汇总行之后多了一行**：
+
+  [demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）
+
+v0.18.1 加的判读工具提示，**刻意放在汇总行之后** ——
+汇总行是 EVALUATION.md B2/B3 的判读锚点，它前面多一行就要多解释一行。
+做 B3 逐行 diff 的人请把这一行算作已知差异。
+
+--- 属环境量、不参与 diff 的 ---
+WiFi RSSI（本轮 9 APs / -43）、Mic peak（本轮 19）、电池毫伏级抖动、
+IMU 模长的个位数噪声（990mg，与 v0.16.0 的 995、v0.18.0 的 990 同一静止姿态）。
+
+--- 本轮之外、另行判读的 ---
+IMU 三轴与屏幕坐标的**方向对应**已于本版实机确认（重力小球，需人判读，
+见 hardware_config.md 第 10 项），但它不产生自检项，不在本日志内。
