@@ -230,15 +230,14 @@ void bsp_selftest_board_specific(void)
     test_wifi();
 }
 
-void geek_lcd_width_probe(void);
-
 void geek_external_retest(void)
 {
     Serial.println("[retest] external interfaces");
 
-    /* R2 复测：可视宽度到底是 320 还是 135。判读方法见 board.cpp 里的注释。
-     * 放在 retest 开头 —— 后面那些串口输出会滚很多行，图先画上人才来得及看。 */
-    geek_lcd_width_probe();
+    /* v0.6.1：边界探针**不再挂在 BOOT 上自动跑**。v7 是逐试次问答式的，
+     * 一屏只有一条带子、要人逐个回 y/n；跟在它后面的 UART/I2C/ADC 输出
+     * 会把试次提示滚走。改为串口发 p 显式启动，见 board.cpp 的 v7 注释。 */
+    Serial.println("[retest] 可视边界探针 v7：串口发 p 启动（y/n 应答）");
 
     const int uart_bytes = uart_loopback_bytes();
     const bool tx_to_rx = gpio_continuity(BSP_PIN_UART_TX, BSP_PIN_UART_RX);
