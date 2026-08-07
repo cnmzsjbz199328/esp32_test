@@ -13,8 +13,10 @@
 //   v0.17.0 是两条线合并本身 —— 合并产生了一个**双方都没跑过的固件**：
 //   触摸那轮跑的是 12 项（无 IMU），姿态那轮跑的也是 12 项（无 Touch/TpInt），
 //   合并后是 13 项。三份固件互不相同，前两份的日志都不是这一份的证据。
-// ⚠️ v0.17.0 的自检结果**未经实机回归**，见 CHANGELOG [0.17.0] 与 BOARD_MATRIX 验证列。
-#define BSP_BOARD_VER_MINOR     17
+//   v0.18.0 加重力小球判读工具（BSP_DEMO_GRAVITY），自检项数不变，仍是 13 项。
+// ⚠️ 自检结果自 v0.17.0 起**未经实机回归**，见 CHANGELOG [0.17.0]/[0.18.0]
+//    与 BOARD_MATRIX 验证列。
+#define BSP_BOARD_VER_MINOR     18
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -58,6 +60,15 @@
 // （但 IMU_INT(IO6) 仍是 [DOC] —— 驱动走轮询，那根脚不在本能力的必需集内）。
 #define BSP_HAS_IMU             1
 #define BSP_HAS_WIFI            1
+
+// 重力小球判读工具（demo_gravity.cpp）：点屏幕生成小球，倾斜板子小球往低处滚。
+// 运行时按 BOOT 键进出，默认不启动，**不参与自检，不影响 baseline 日志**。
+//
+// ⚠️ 刻意不叫 BSP_HAS_DEMO_GRAVITY。BSP_HAS_* 是能力宏，含义是「有此外设且
+//    bsp_* 接口已实现」，要上 BOARD_MATRIX 的能力列、要被 check_status_sync.py
+//    的 R6 管。这里没有新外设，只是一个判读工具的开关 —— 与 BSP_UI_REALTIME 同类。
+//    把工具开关塞进能力命名空间，本表就会多出一列没有外设对应的 ✅。
+#define BSP_DEMO_GRAVITY        1
 
 // 电池刷新行的屏幕行号 = 版本行(1) + 自检项(13) + 汇总行(1) = line 0..14 之后。
 // v0.17.0 由 main.cpp 里写死的 14 挪到这里并改成 15：合并成 13 项后，

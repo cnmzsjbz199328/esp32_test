@@ -20,6 +20,17 @@ uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
 
+/* 重力小球判读工具（板级可选）。BOOT 键进出，默认关闭。
+ * 开着的时候它独占屏幕 —— 电平条与电池行会画在小球上面，
+ * 而「球往哪边滚」是要用眼睛判读的，判据被盖住就不成其为判据。 */
+#if BSP_DEMO_GRAVITY
+bool bsp_demo_gravity_active(void);
+void bsp_demo_gravity_toggle(void);
+void bsp_demo_gravity_step(void);
+#else
+#define bsp_demo_gravity_active() false
+#endif
+
 /* 电池状态刷新行的屏幕行号。**必须由板级给出**，因为它取决于该板自检有几项：
  * 版本行 + N 项 + 汇总行占满 line 0..N+1，状态行只能从 N+2 起。
  * 压到汇总行上去，EVALUATION.md B2/B3 的判读锚点就没了。
@@ -98,12 +109,28 @@ void setup()
 void loop()
 {
 #if BSP_UI_REALTIME
-    bsp_button_monitor();
-    bsp_mic_meter();
+#if BSP_DEMO_GRAVITY
+    /* BOOT 边沿进出 demo。KEY 已经占给了 1kHz 试音、PWR 长按是关机，
+     * BOOT 是三颗里唯一没有别的用途的。 */
+    static bool boot_prev = false;
+    const bool boot_now = bsp_button_pressed(BSP_BTN_BOOT);
+    if (boot_now && !boot_prev) bsp_demo_gravity_toggle();
+    boot_prev = boot_now;
+
+    if (bsp_demo_gravity_active()) bsp_demo_gravity_step();
+#endif
+
+    /* demo 开着时只让出「会画屏幕的那几样」，**按键处理照常往下走** ——
+     * 早期版本这里直接 return，顺带把 PWR 长按关机也屏蔽了。
+     * 电池供电的板子上，唯一的关机手段被一个 demo 挡住是不能接受的。 */
+    if (!bsp_demo_gravity_active()) {
+        bsp_button_monitor();
+        bsp_mic_meter();
 
 #if BSP_HAS_TOUCH
-    bsp_touch_monitor();
+        bsp_touch_monitor();
 #endif
+    }
 
 #if BSP_HAS_RGB_LED
     static uint32_t led_last = 0;
@@ -147,7 +174,7 @@ void loop()
 
 #if BSP_HAS_BATTERY
     static uint32_t last = 0;
-    if (millis() - last > 500) {
+    if (!bsp_demo_gravity_active() && millis() - last > 500) {
         last = millis();
         bsp_ui_status(BSP_UI_STATUS_LINE, "%lus %umV %d%% c%d",
                       millis() / 1000,
