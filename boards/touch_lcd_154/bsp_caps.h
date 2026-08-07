@@ -17,7 +17,8 @@
 // ⚠️ 自检结果自 v0.17.0 起**未经实机回归**，见 CHANGELOG [0.17.0]/[0.18.0]
 //    与 BOARD_MATRIX 验证列。
 #define BSP_BOARD_VER_MINOR     18
-#define BSP_BOARD_VER_PATCH     0
+// v0.18.1：BOOT 键去抖（真 bug，见 CHANGELOG）+ 三处排障输出。无能力变化。
+#define BSP_BOARD_VER_PATCH     1
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"

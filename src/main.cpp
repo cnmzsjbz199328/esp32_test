@@ -103,6 +103,12 @@ void setup()
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
 
+    /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
+     * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */
+#if BSP_DEMO_GRAVITY
+    Serial.println("[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）");
+#endif
+
     delay(5000);       // 留时间看清自检结果
 }
 
@@ -111,11 +117,24 @@ void loop()
 #if BSP_UI_REALTIME
 #if BSP_DEMO_GRAVITY
     /* BOOT 边沿进出 demo。KEY 已经占给了 1kHz 试音、PWR 长按是关机，
-     * BOOT 是三颗里唯一没有别的用途的。 */
-    static bool boot_prev = false;
+     * BOOT 是三颗里唯一没有别的用途的。
+     *
+     * ⚠️ **必须去抖。** loop() 每轮不到 1ms，而机械按键弹跳有几毫秒 ——
+     * 不去抖的话一次按下会被读成「按下-松开-按下」，demo 开了又立刻关，
+     * 现象是「按了没反应」，与「按键根本没读到」长得一模一样。
+     * 这里是纯软件的开关，30ms 锁定窗口足够（人手最快也按不出 30ms 两下）。
+     *
+     * 边沿一律打串口，不管开还是关 —— 排障要能分开
+     * 「没按到」（无这行）与「按到了但 demo 没起来」（有这行、无 [demo] 行）。 */
+    static bool     boot_prev = false;
+    static uint32_t boot_edge_at = 0;
     const bool boot_now = bsp_button_pressed(BSP_BTN_BOOT);
-    if (boot_now && !boot_prev) bsp_demo_gravity_toggle();
-    boot_prev = boot_now;
+    if (boot_now != boot_prev && millis() - boot_edge_at > 30) {
+        boot_edge_at = millis();
+        boot_prev    = boot_now;
+        Serial.printf("[btn] BOOT %s\n", boot_now ? "DOWN" : "UP");
+        if (boot_now) bsp_demo_gravity_toggle();
+    }
 
     if (bsp_demo_gravity_active()) bsp_demo_gravity_step();
 #endif

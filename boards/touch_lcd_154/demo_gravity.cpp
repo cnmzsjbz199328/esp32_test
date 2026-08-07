@@ -162,7 +162,9 @@ void bsp_demo_gravity_step(void)
     /* ② 姿态：读一次加速度，换算成屏幕坐标下的重力方向 */
     bsp_imu_raw_t raw;
     float gx = 0, gy = 0;
-    if (bsp_imu_ready() && bsp_imu_read(&raw)) {
+    const bool imu_ok = bsp_imu_ready() && bsp_imu_read(&raw);
+
+    if (imu_ok) {
         const float ax_g = (float)raw.ax / BSP_QMI8658_ACC_LSB_PER_G;
         const float ay_g = (float)raw.ay / BSP_QMI8658_ACC_LSB_PER_G;
 
@@ -174,14 +176,24 @@ void bsp_demo_gravity_step(void)
         gx = -AXIS_X_SIGN * ax_g * GRAVITY_PX_S2;
         gy = -AXIS_Y_SIGN * ay_g * GRAVITY_PX_S2;
 #endif
+    }
 
-        /* 每秒一行，供串口留档。**这是本 demo 唯一的机器可读输出** ——
-         * 「往哪边滚」靠眼睛，但滚错时要回答「固件以为低处在哪」，
-         * 得有这行数。屏幕上的现象与这行数对不上，说明错在渲染不在 IMU。 */
-        if (millis() - log_last >= 1000) {
-            log_last = millis();
+    /* 每秒一行，供串口留档。**这是本 demo 唯一的机器可读输出** ——
+     * 「往哪边滚」靠眼睛，但滚错时要回答「固件以为低处在哪」，得有这行数。
+     * 屏幕上的现象与这行数对不上，说明错在渲染不在 IMU。
+     *
+     * ⚠️ **读失败时也要打。** 初版把这行放在 `if (imu_ok)` 里面，于是
+     * IMU 读不到 = 一个字节都不输出 = 与「demo 没进」「板子没跑」三种情况
+     * 在串口上长得一模一样。球不动的时候，最需要分开的正是这三种。
+     * 这是本仓库反复栽的同一个跟头的又一形态：**沉默不是信息。** */
+    if (millis() - log_last >= 1000) {
+        log_last = millis();
+        if (imu_ok) {
             Serial.printf("[demo] a=%+5d,%+5d,%+5d LSB -> 屏幕重力 %+6.0f,%+6.0f px/s2 | 球 %d\n",
                           raw.ax, raw.ay, raw.az, gx, gy, s_next);
+        } else {
+            Serial.printf("[demo] IMU 读失败 (ready=%d) —— 球不会动，但 demo 在跑 | 球 %d\n",
+                          bsp_imu_ready() ? 1 : 0, s_next);
         }
     }
 
