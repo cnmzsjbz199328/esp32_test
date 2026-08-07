@@ -43,18 +43,23 @@
 ## 3. 关键参数来源对照
 
 `[REF]` 在本板指「官方原理图 或 官方示例代码」，两者都是一手设计资料；
-`[DOC]` 指「只有 wiki 正文或外壳丝印图说过」。本板无实物，无一项 `[OK]`。
+`[DOC]` 指「只有 wiki 正文或外壳丝印图说过」。
+v0.5.0 起本板有实物，`[OK]` 表示本仓库固件已在实物上跑通过。
+
+⚠️ **来源列与标记不是一回事。** 来源列记「这个值最初从哪抄来的」，
+标记记「凭什么可以信它」。一根脚可以来源是原理图、标记是 `[OK]`
+（值抄自原理图，而实机跑通过）—— 两列各说各的，不要合并。
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
-| BSP_PIN_LCD_SCLK | 12 | 原理图 | 原理图 LCD_CLK |
-| BSP_PIN_LCD_MOSI | 11 | 原理图 | 原理图 LCD_MOSI |
-| BSP_PIN_LCD_MISO | -1 | 原理图 | 原理图 LCD1 无 MISO 引脚，只写屏 |
-| BSP_PIN_LCD_DC | 8 | 原理图+示例 | 原理图 LCD_DC + 示例 DEV_DC_PIN |
-| BSP_PIN_LCD_RST | 9 | 原理图+示例 | 原理图 LCD_RST + 示例 DEV_RST_PIN |
-| BSP_PIN_LCD_CS | 10 | 原理图+示例 | 原理图 LCD_CS + 示例 DEV_CS_PIN |
-| BSP_PIN_LCD_BL | 7 | 原理图+示例 | 原理图 LCD_BL + 示例 DEV_BL_PIN |
-| BSP_LCD_BL_PWM | 1 | 原理图+示例 | 原理图 T1 SS8050 + 示例 analogWrite |
+| BSP_PIN_LCD_SCLK | 12 | 实机+原理图 | 实物点亮并可重画校准图，显示链路整体验证 |
+| BSP_PIN_LCD_MOSI | 11 | 实机+原理图 | 实物点亮并可重画校准图，显示链路整体验证 |
+| BSP_PIN_LCD_MISO | -1 | 实机+原理图 | 只写不接，实机无需读回 |
+| BSP_PIN_LCD_DC | 8 | 实机+原理图+示例 | 实物点亮并可重画校准图，显示链路整体验证 |
+| BSP_PIN_LCD_RST | 9 | 实机+原理图+示例 | 实物点亮并可重画校准图，显示链路整体验证 |
+| BSP_PIN_LCD_CS | 10 | 实机+原理图+示例 | 实物点亮并可重画校准图，显示链路整体验证 |
+| BSP_PIN_LCD_BL | 7 | 实机+原理图+示例 | ledcWrite(140) 实物屏幕点亮 |
+| BSP_LCD_BL_PWM | 1 | 原理图+示例 | 单点 duty=140 亮，亮度阶梯未观察 |
 | BSP_LCD_SPI_HOST | SPI2_HOST | 示例 | 示例走默认 SPI 对象，S3 上即 FSPI |
 | BSP_LCD_W | 135 | 示例 | 示例 LCD_WIDTH |
 | BSP_LCD_H | 240 | 示例 | 示例 LCD_HEIGHT |
@@ -64,21 +69,21 @@
 | BSP_LCD_OFFSET_Y | 40 | 示例 | 示例 LCD_SetWindow Ystart+40 |
 | BSP_LCD_INVERT | true | 示例 | 示例 LCD_Init 发 0x21 INVON |
 | BSP_LCD_MADCTL | 0x70 | 示例 | 示例 LCD_Init 发 0x36 = 0x70 |
-| BSP_PIN_SD_CLK | 36 | 原理图+示例 | 原理图 SD_SCK + 示例 SPI1_SCK |
-| BSP_PIN_SD_MOSI | 35 | 原理图+示例 | 原理图 SD_MOSI + 示例 SPI1_MOSI |
-| BSP_PIN_SD_MISO | 37 | 原理图+示例 | 原理图 SD_MISO + 示例 SPI1_MISO |
-| BSP_PIN_SD_CS | 34 | 原理图+示例 | 原理图 SD_CS + 示例 SPI1_SS |
-| BSP_SD_SPI_HOST | SPI3_HOST | 示例 | 示例 SPIClass(HSPI) |
+| BSP_PIN_SD_CLK | 36 | 实机+原理图+示例 | 实物 SDHC 29827MB rwOK，小文件写入读回比对通过 |
+| BSP_PIN_SD_MOSI | 35 | 实机+原理图+示例 | 实物 SDHC 29827MB rwOK，小文件写入读回比对通过 |
+| BSP_PIN_SD_MISO | 37 | 实机+原理图+示例 | 实物 SDHC 29827MB rwOK，小文件写入读回比对通过 |
+| BSP_PIN_SD_CS | 34 | 实机+原理图+示例 | 实物 SDHC 29827MB rwOK，小文件写入读回比对通过 |
+| BSP_SD_SPI_HOST | SPI3_HOST | 实机+示例 | 随 SD 读写整体验证 |
 | BSP_PIN_SD_SDIO_D1 | 33 | 原理图 | 原理图 SDIO_D1，SPI 模式下未用 |
 | BSP_PIN_SD_SDIO_D2 | 38 | 原理图 | 原理图 SDIO_D2，SPI 模式下未用 |
 | BSP_PIN_I2C_SDA | 16 | 丝印图 | 外壳丝印 SDA 16，原理图仅示 H1 接 GPIO16 |
 | BSP_PIN_I2C_SCL | 17 | 丝印图 | 外壳丝印 SCL 17，原理图仅示 H1 接 GPIO17 |
 | BSP_PIN_UART_TX | 43 | 丝印图 | 外壳丝印 TX 43，原理图 H2 接 U0TXD |
 | BSP_PIN_UART_RX | 44 | 丝印图 | 外壳丝印 RX 44，原理图 H2 接 U0RXD |
-| BSP_PIN_HDR_GPIO0 | 13 | 原理图 | 原理图 H3 pin1 = GPIO13 |
-| BSP_PIN_HDR_GPIO1 | 14 | 原理图 | 原理图 H3 pin2 = GPIO14 |
-| BSP_PIN_HDR_GPIO2 | 6 | 原理图 | 原理图 H3 pin3 = GPIO6 |
-| BSP_PIN_BTN_BOOT | 0 | 原理图 | 原理图 Key1 接 GPIO0 |
+| BSP_PIN_HDR_GPIO0 | 13 | 原理图 | pad readback OK，排针连通性待跨脚短接 |
+| BSP_PIN_HDR_GPIO1 | 14 | 原理图 | pad readback OK，排针连通性待跨脚短接 |
+| BSP_PIN_HDR_GPIO2 | 6 | 原理图 | pad readback OK，排针连通性待跨脚短接 |
+| BSP_PIN_BTN_BOOT | 0 | 实机+原理图 | 实测 [btn] BOOT DOWN/UP |
 
 **已知缺口**：SPI 时钟频率（示例用 Arduino 默认值，未显式设置）、ST7789P3 手册未取、
 排针第 1 脚的物理方向、`BSP_LCD_MADCTL=0x70` 与偏移 52/40 的组合在 rotation≠0 下是否仍成立。
