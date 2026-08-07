@@ -1,41 +1,55 @@
-geek v0.6.0 (draft) / api 1.0 / built Aug  7 2026
-[lcd] geom 0 visible 320x240
-[ui] clear
-geek v0.6.0 (draft) / api 1.0 / built Aug  7 2026
+geek v0.6.3 (draft) / api 1.0 / built Aug  7 2026
+[lcd] geom 0 visible 240x135
+[ui] clear
+geek v0.6.3 (draft) / api 1.0 / built Aug  7 2026
 [PASS] Chip   flash 16.0MB psram present=1
 [PASS] Flash  16.0MB
 [PASS] PSRAM  2095103 B (2.0MB) rw255KB OK
 [PASS] USB    CDC/JTAG serial alive
-[WARN] LCD    ST7789 visible native 135x240 off52,40; judge corners by eye
+[PASS] LCD    ST7789 visible raw x[40,279] y[53,187] = 240x135
 [PASS] SD     SDHC 29827MB rwOK
 [PASS] BOOT   GPIO0 idle=1, press test in loop
 [PASS] Pins   7/7 readback
-[WARN] ADC    GPIO6 raw=3815 2970mV, apply 0..3.3V to verify
+[WARN] ADC    GPIO6 raw=3608 2820mV, apply 0..3.3V to verify
 [WARN] I2C    empty; attach a known I2C target
 [WARN] UART   TX43 RX44 loopback bytes=0
-[PASS] WiFi   9 APs, RSSI -41
-8 PASS / 4 WARN / 0 FAIL
+[PASS] WiFi   4 APs, RSSI -41
+9 PASS / 3 WARN / 0 FAIL
 
 --- 采集条件 ---
 日期     : 2026-08-07
-版本     : geek v0.6.0 (draft) / api 1.0
+版本     : geek v0.6.3 (draft) / api 1.0
 端口     : COM11（ESP32-S3-GEEK，MAC 8c:fd:49:93:77:f0）
-自检项数 : 12（v0.5.0 是 11 项，本版新增共享层的 PSRAM 读写比对）
+自检项数 : 12（未变）
 
---- 与 v0.5.0 那轮的差异 ---
-  +1 PASS  PSRAM  2095103 B (2.0MB) rw255KB OK   ← 新增项，共享层升级
-   改文案  Chip   psram 2.0MB → psram present=1  ← 容量数字挪到 PSRAM 项，避免两处各记一遍
+--- 与 v0.6.0 那轮的差异 ---
+   LCD  WARN → PASS，文案由「visible native 135x240 off52,40; judge corners by eye」
+        改为「visible raw x[40,279] y[53,187] = 240x135」
+   头部 [lcd] geom 0 由 visible 320x240 改为 visible 240x135
 
-7 PASS / 4 WARN → 8 PASS / 4 WARN。WARN 四项未变（LCD 需人判、ADC/I2C/UART 待外接）。
+8 PASS / 4 WARN → 9 PASS / 3 WARN。**只有 LCD 一项变化**，
+其余十一项逐字未动 —— 本轮改的是几何常数与绘图窗口，不涉及别的外设。
 
---- ⚠️ 两项已知未决，不要当结论用 ---
-1. `LCD` 项恒 WARN 且**可视几何仍存疑**：日志里 `[lcd] geom 0 visible 320x240`
-   与 `[WARN] LCD ... visible native 135x240 off52,40` 互相矛盾。
-   「满屏无黑带」分不开「窗口正确」与「窗口过大被物理裁切」。
-   按 BOOT 键会画一张四色竖线探针图（白20/黄134/青200/红319），判读见
-   boards/geek/board.cpp 的 geek_lcd_width_probe() 注释。**本轮尚未判读。**
-2. `Pins 7/7 readback` **不构成排针连通的证据** —— 驱动与读回是同一根脚。
-   HDR_13/14/6 已于 v0.5.1 退回 [REF]。同日志里 UART 的 continuity 才是跨脚测法。
+--- LCD 项为什么可以从 WARN 升 PASS ---
+旧文案里那句 `judge corners by eye`，正是被证明**分不开**
+「窗口正确」与「窗口过大被物理裁切」的那个判据 —— 两种情况屏幕上都是填满、都没黑带。
+现在几何由五套探针、七批盲测定死（每批含一阳一阴对照，全部通过）：
+
+  A 四边探针      2 批  raw-x ⊆ [40,279]；raw-y 高端 > 186
+  B raw-y 粗阶梯  1 批  高端落在 [187,196]，197↑ 至 GRAM 顶全不可见
+  C 判据分辨力    1 批  1/2/4/8 行白线均可稳定识别（先量尺子，再量东西）
+  D raw-y 细分    1 批  190/192/194/196 全不可见 => 边界 ∈ [187,189]
+  E 偏移 52/53    2 批  52 不可见、53 可见、187 可见、188 不可见
+
+日志：baseline/geek_edge_probe_v7*.log、geek_yladder_probe.log、
+geek_resolution_probe.log、geek_yfine_probe.log、geek_offset_probe_e*.log
+
+由此 BSP_LCD_OFFSET_X 由 52（[REF] 抄自厂商示例）改为 53（[OK] 实测），
+可视 raw-y = [53,187] 正好 135 行，与屏规格吻合。
+
+--- ⚠️ 一项已知未决，不要当结论用 ---
+`Pins 7/7 readback` **不构成排针连通的证据** —— 驱动与读回是同一根脚。
+HDR_13/14/6 已于 v0.5.1 退回 [REF]。同日志里 UART 的 continuity 才是跨脚测法。
 
 --- 属环境量、不参与 diff 的 ---
 WiFi RSSI 与 AP 数、ADC GPIO6 的读数（悬空脚，raw 在 28~3673 之间跳过）。

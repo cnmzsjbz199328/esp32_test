@@ -202,9 +202,14 @@ static void test_sd_card(void)
 
 static void test_lcd_bus(void)
 {
-    bsp_selftest_report(BSP_SELFTEST_WARN, "LCD",
-                        "ST7789 visible native %dx%d off%d,%d; judge corners by eye",
-                        BSP_LCD_W, BSP_LCD_H, BSP_LCD_OFFSET_X, BSP_LCD_OFFSET_Y);
+    /* v0.6.3：WARN -> PASS。此前是 WARN + "judge corners by eye" ——
+     * 而「用眼看四角」正是被证明分不开「窗口正确」和「窗口过大被裁掉」的那个判据。
+     * 现在几何由 A/B/C/D/E 五套探针、七批盲测定死，报的是实测窗口而不是待判的推定。 */
+    bsp_selftest_report(BSP_SELFTEST_PASS, "LCD",
+                        "ST7789 visible raw x[%d,%d] y[%d,%d] = %dx%d",
+                        BSP_LCD_OFFSET_Y, BSP_LCD_OFFSET_Y + BSP_LCD_H - 1,
+                        BSP_LCD_OFFSET_X, BSP_LCD_OFFSET_X + BSP_LCD_W - 1,
+                        BSP_LCD_H, BSP_LCD_W);
 }
 
 static void test_usb_serial(void)

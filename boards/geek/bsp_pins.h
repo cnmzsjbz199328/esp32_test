@@ -43,12 +43,22 @@
 
 // --- ST7789 面板/GRAM 几何 ---
 // 控制器 GRAM 240x320，屏 135x240，因此必须加偏移，否则整屏错位。
+//
+// ⚠️ **偏移的名字与实际轴是反的。** MADCTL 0x70 置了 MV（行列交换），
+//    所以 OFFSET_X 加在 **raw-y**（CASET 之外那根轴）上，OFFSET_Y 加在 **raw-x** 上。
+//    照名字直接用必错。实测可视窗口：raw-x [40,279]（240 列）、raw-y [53,187]（135 行）。
 #define BSP_LCD_W           135  // [REF] 示例 LCD_WIDTH
 #define BSP_LCD_H           240  // [REF] 示例 LCD_HEIGHT
 #define BSP_LCD_MEM_W       240  // [REF] ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit
 #define BSP_LCD_MEM_H       320  // [REF] ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit
-#define BSP_LCD_OFFSET_X    52   // [REF] 示例 LCD_SetWindow Xstart+52
-#define BSP_LCD_OFFSET_Y    40   // [REF] 示例 LCD_SetWindow Ystart+40
+// ⚠️ 曾经是 52（[REF] 抄自示例 Xstart+52），**实测证伪：真值 53**。
+//    两批盲测一致（顺序 #1/#2、逐次与批量两种应答方式）：
+//    raw-y 52 不可见、53 可见、187 可见、188 不可见 => 可视 [53,187] 正好 135 行。
+//    52 会让整幅图上移一行，且症状是「边缘少一行」——
+//    肉眼几乎看不出来，正因如此它挂着 [REF] 活过了多个版本。
+//    日志：baseline/geek_offset_probe_e.log、geek_offset_probe_e_batch2.log
+#define BSP_LCD_OFFSET_X    53   // [OK] 实测 raw-y 可视区 [53,187]，两批盲测一致
+#define BSP_LCD_OFFSET_Y    40   // [OK] 实测 raw-x 可视区 [40,279]，两批盲测一致
 #define BSP_LCD_INVERT      true // [REF] 示例 LCD_Init 发 0x21 INVON
 #define BSP_LCD_MADCTL      0x70 // [REF] 示例 LCD_Init 发 0x36 = 0x70
 
