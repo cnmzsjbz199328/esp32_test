@@ -1,3 +1,31 @@
+# [0.5.0] - 2026-08-07
+
+首次接入 ESP32-S3-GEEK 实物（COM11，MAC `8c:fd:49:93:77:f0`）并完成基础自检。
+
+### 实物确认
+
+- USB CDC/JTAG 可烧录、可串口监视。
+- esptool 确认 ESP32-S3R2、2MB embedded PSRAM、16MB Flash；固件运行时也确认 `flash 16.0MB psram 2.0MB`。
+- LCD 点亮并完成窗口实测：`MADCTL=0x70` 下可视写入窗口需使用 `CASET 0..319 / RASET 0..239`。
+  资料中的 `LCD_WIDTH=135` / `LCD_HEIGHT=240` / offset(52,40) 是官方 demo 的底层/画布组合，不能直接作为本仓库 BSP 的最终可视窗口。
+- TF 卡走 HSPI 挂载成功，并完成小文件写入/读取：`SDHC 29827MB rwOK`。
+- BOOT(GPIO0) 实物确认 DOWN/UP 边沿，可触发 LCD 校准图和外接接口重测。
+- 外接 GPIO 级 readback：I2C_SDA16、I2C_SCL17、UART_TX43、UART_RX44、HDR13、HDR14、HDR6 全部 OK。
+- GPIO6 ADC 能读到近 0V 与悬空/外部状态变化。
+- Wi-Fi 扫描成功。
+- 新增 `board_profile.json`，供具体应用项目读取 GEEK 的能力、证据和暂缓项；它是机器可读摘要，不是独立真值来源。
+
+### 暂缓
+
+- UART 排针 loopback：用户当前只插杜邦线，未形成 TX/RX 短接；continuity 为 OPEN，不判 FAIL。
+- I2C 排针：未接已知 I2C 目标，扫描为空，不判 FAIL。
+- GPIO13 与 FSPI 默认 MISO 的外部干扰测试暂缓。
+- 背光只确认可点亮，亮度阶梯未细测。
+
+### 验证基线
+
+见 `baseline/selftest_geek.log`：当前结果为 `7 PASS / 4 WARN / 0 FAIL`。
+
 # [0.4.0] - 2026-08-06
 
 取 ST7789P3 数据手册（Resources 页现成直链，一条 curl）。

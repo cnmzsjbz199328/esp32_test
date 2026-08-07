@@ -1,0 +1,30 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+mode:DIO, clock div:1
+geek v0.4.0 (draft) / api 1.0 / built Aug  7 2026
+[lcd] geom 0 visible 320x240
+[ui] clear
+geek v0.4.0 (draft) / api 1.0 / built Aug  7 2026
+[PASS] Chip   flash 16.0MB psram 2.0MB
+[PASS] Flash  16.0MB
+[PASS] USB    CDC/JTAG serial alive
+[WARN] LCD    ST7789 visible native 135x240 off52,40; judge corners by eye
+[PASS] SD     SDHC 29827MB rwOK
+[PASS] BOOT   GPIO0 idle=1, press test in loop
+[PASS] Pins   7/7 readback
+[WARN] ADC    GPIO6 raw=3593 2763mV, apply 0..3.3V to verify
+[WARN] I2C    empty; attach a known I2C target
+[WARN] UART   TX43 RX44 loopback bytes=0
+[PASS] WiFi   7 APs, RSSI -58
+7 PASS / 4 WARN / 0 FAIL
+
+[btn] BOOT DOWN
+[lcd] geom 0 visible 320x240
+[retest] external interfaces
+[retest] UART TX43->RX44 bytes=0 short TX/RX to test
+[retest] UART continuity TX->RX=OPEN RX->TX=OPEN
+[retest] I2C SDA16 SCL17 found=0 attach known I2C target
+[retest] ADC GPIO6 raw=28 mv=25
+[retest] GPIO readback I2C_SDA=OK I2C_SCL=OK UART_TX=OK UART_RX=OK HDR_13=OK HDR_14=OK HDR_6=OK
+[btn] BOOT UP

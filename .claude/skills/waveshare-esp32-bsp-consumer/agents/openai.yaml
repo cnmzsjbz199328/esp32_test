@@ -1,0 +1,4 @@
+interface:
+  display_name: "Waveshare ESP32 BSP Consumer"
+  short_description: "Use BSP evidence to start board apps"
+  default_prompt: "Use $waveshare-esp32-bsp-consumer to plan a new ESP32 app from this repo's verified board capabilities."

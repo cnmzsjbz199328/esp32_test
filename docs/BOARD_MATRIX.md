@@ -11,7 +11,7 @@
 | `touch_lcd_154` | ESP32-S3-Touch-LCD-1.54 | v0.18.2 | draft | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 13 项已回归，9 PASS / 4 WARN / 0 FAIL；触摸坐标与 IMU 轴向均实机判读通过；⚠️ 电池两个数待仪器 |
 | `epaper_154` | ESP32-S3-ePaper-1.54 | v0.3.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**、Datasheet 与官方 Demo 三方互证；无实物，无一 `[OK]` |
 | `amoled_206` | ESP32-S3-Touch-AMOLED-2.06 | v0.4.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**与 Demo 源码重建；无实物，无一 `[OK]` |
-| `geek` | ESP32-S3-GEEK | v0.4.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**重建，与官方示例代码逐脚互证；无实物，无一 `[OK]` |
+| `geek` | ESP32-S3-GEEK | v0.5.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 首次实物接入，基础自检 7 PASS / 4 WARN / 0 FAIL；LCD、TF 卡硬件读写、BOOT、GPIO readback、WiFi scan 已验证；UART/I2C/ADC 外接条件测试暂缓 |
 
 > **v0.15.0 顺带修正了两处版本号漂移**：`lcd_085` 记的是 v0.10.1（实际 v0.11.0）、
 > `touch_lcd_154` 记的是 v0.11.1（实际 v0.13.0）。
