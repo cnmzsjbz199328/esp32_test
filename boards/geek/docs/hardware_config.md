@@ -4,29 +4,29 @@
 
 ## 外设验证总表
 
-最近一次实机验证：**从未有过。本板无实物。**
+最近一次实机验证：**2026-08-07，实物 GEEK，COM11，MAC 8c:fd:49:93:77:f0。**
 
-下表所有 ✅ 的含义都只是「两个官方一手来源互相印证」，**不等于跑通过**。
-本板一个 `[OK]` 都没有，`maturity` 维持 `draft`。
+下表的 `[OK]` 只表示本仓库固件已经在这块实物上跑通过；`[REF]` / `[DOC]`
+仍表示只来自资料取证。UART/I2C/ADC 需要外接短接线或模块，当前按用户决定暂缓。
 
 | 外设 | 器件 | 标记 | 状态 |
 |---|---|---|---|
-| LCD 引脚 | ST7789(P3) 135x240 SPI | `[REF]` | ✅ 原理图与官方示例逐脚一致（CLK12/MOSI11/DC8/RST9/CS10） |
-| LCD 几何 | 135x240 on 240x320 GRAM | `[REF]` | ⚠️ 偏移(52,40)、MADCTL 0x70、INVON 均取自示例，**写错的症状是整屏错位** |
-| 背光 | GPIO7 经 SS8050，PWM 可调 | `[REF]` | ⚠️ 高低有效性由三极管电路推定，未测 |
-| TF 卡 | SPI 模式，HSPI | `[REF]` | ✅ 原理图 + 示例头注释 + 示例 #define 三处吻合 |
-| I2C 排针 | GPIO16/17 | `[DOC]` | ⚠️ 引脚号确定，**谁是 SDA 只有丝印图说了算** |
-| UART 排针 | GPIO43/44 | `[DOC]` | ⚠️ 同上，且未验证 TX/RX 是否需交叉 |
-| GPIO 排针 | GPIO13/14/6 | `[REF]` | ⚠️ GPIO13 与 FSPI 默认 MISO 冲突，见 SOURCES.md §4.2 |
-| 按键 | 仅 BOOT，GPIO0 | `[REF]` | ✅ 原理图 Key1 + 板载清单只列一个键 |
+| LCD 引脚 | ST7789(P3) SPI | `[OK]` | 实物点亮，BOOT 可重画校准图；最终可视写入窗口实测为 `CASET 0..319 / RASET 0..239` + `MADCTL 0x70` |
+| LCD 几何 | visible 320x240 under MADCTL 0x70 | `[OK]` | RAW swapped 模式满屏无黑带；资料中的 135x240/offset(52,40) 不可直接作为 BSP 可视坐标窗口 |
+| 背光 | GPIO7 经 SS8050，PWM 可调 | `[OK]` | `ledcWrite(..., 140)` 实物可见点亮；亮度阶梯未细测 |
+| TF 卡 | SPI 模式，HSPI | `[OK]` | 实物 `SDHC 29827MB rwOK`，完成小文件写入/读取 |
+| I2C 排针 | GPIO16/17 | `[DOC]` | 暂缓；当前未接已知 I2C 目标，扫描为空 |
+| UART 排针 | GPIO43/44 | `[DOC]` | 暂缓；当前只插杜邦线，未形成 TX/RX loopback，continuity 为 OPEN |
+| GPIO 排针 | GPIO13/14/6 | `[OK]` | 7 个对外引脚 GPIO 级输出读回均 OK；GPIO6 ADC 能读到近 0V 和悬空/外部电平变化 |
+| 按键 | 仅 BOOT，GPIO0 | `[OK]` | 实物确认 `[btn] BOOT DOWN/UP`，并可触发 LCD/外接接口重测 |
 | 电源 | USB VBUS → ME6217C33M5G LDO | — | ✅ 原理图证实：无电池、无充电、无锁存 |
-| Flash | W25Q128（16MB） | — | ✅ 原理图 U3 |
-| PSRAM | 2MB 片内（ESP32-S3R2） | — | ✅ wiki 规格 |
+| Flash | W25Q128（16MB） | `[OK]` | esptool `flash_id` 与固件 `ESP.getFlashChipSize()` 均确认 16MB |
+| PSRAM | 2MB 片内（ESP32-S3R2） | `[OK]` | esptool 与固件均确认 2MB PSRAM |
 | 音频 / RGB / 触摸 | 无 | — | ✅ 原理图上不存在这些器件 |
 
-`bsp_caps.h` 里 `BSP_HAS_DISPLAY=1`、`BSP_HAS_SDCARD=1`、`BSP_HAS_BACKLIGHT=1` 三项
-在 draft 阶段的含义是「本板有此外设 + 引脚已取证」，**不含"接口已实现"** ——
-本板 `board.cpp` 目前仍是全空实现。
+当前 `board.cpp` 已具备基础 LCD/背光/BOOT/串口 UI 支持；`selftest.cpp` 已覆盖
+Flash、PSRAM、USB CDC、LCD、SD 读写、BOOT、GPIO readback、ADC、I2C 扫描、UART loopback 与 Wi-Fi 扫描。
+UART/I2C/ADC 的外部条件测试暂缓，不作为 FAIL 处理。
 
 ## 拿到实物后怎么验证
 

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "board_id": "geek",
+  "board_name": "Waveshare ESP32-S3-GEEK",
+  "version": "0.5.0",
+  "maturity": "draft",
+  "last_physical_validation": {
+    "date": "2026-08-07",
+    "port": "COM11",
+    "mac": "8c:fd:49:93:77:f0",
+    "baseline_log": "baseline/selftest_geek.log",
+    "summary": "7 PASS / 4 WARN / 0 FAIL"
+  },
+  "bsp_caps": {
+    "display": true,
+    "backlight": false,
+    "ui_realtime": true,
+    "touch": false,
+    "audio_out": false,
+    "audio_in": false,
+    "rgb_led": false,
+    "sdcard": false,
+    "battery": false,
+    "pwr_latch": false,
+    "wifi": true
+  },
+  "verified": {
+    "chip": "ESP32-S3R2, 2MB embedded PSRAM",
+    "flash": "16MB",
+    "usb_cdc_jtag": "serial and upload alive",
+    "display": "ST7789 physical LCD lit; empirical raw window CASET 0..319 / RASET 0..239 with MADCTL 0x70",
+    "backlight_hw": "GPIO7 PWM visibly lights panel; BSP backlight API not implemented",
+    "sd_rw_hw": "SPI TF card mounted as SDHC 29827MB and small file read/write passed; BSP SD API not implemented",
+    "boot_button": "GPIO0 DOWN/UP observed and used for retest",
+    "gpio_readback": "I2C_SDA16, I2C_SCL17, UART_TX43, UART_RX44, HDR13, HDR14, HDR6 readback OK",
+    "adc_basic": "GPIO6 responds to near-0V and floating/external levels",
+    "wifi_scan": "AP scan passed"
+  },
+  "deferred": {
+    "uart_loopback": "TX43/RX44 not shorted; continuity OPEN",
+    "i2c_known_target": "No known I2C device attached; scan empty",
+    "adc_calibrated_voltage": "Known 0..3.3V calibration not performed",
+    "gpio13_external_interference": "Not tested with external signal against default FSPI MISO behavior",
+    "backlight_ramp": "Visible on only; brightness ramp not characterized",
+    "usb_msc_host": "Not tested; USB CDC/JTAG does not imply U disk host support"
+  },
+  "app_guidance": {
+    "cloud_download_to_sd": "WiFi is available, but implement bsp_sd_* and set BSP_HAS_SDCARD before treating SD as an app capability.",
+    "u_disk_read": "Requires a new USB Host/MSC capability and physical validation.",
+    "do_not_copy": [
+      "pins from bsp_pins.h",
+      "baseline log text as app logic",
+      "GEEK LCD geometry to other boards"
+    ]
+  },
+  "sources": {
+    "caps": "boards/geek/bsp_caps.h",
+    "pins": "boards/geek/bsp_pins.h",
+    "hardware_config": "boards/geek/docs/hardware_config.md",
+    "changelog": "boards/geek/CHANGELOG.md",
+    "board_matrix": "docs/BOARD_MATRIX.md"
+  }
+}

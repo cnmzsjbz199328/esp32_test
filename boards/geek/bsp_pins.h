@@ -4,7 +4,7 @@
  * 这是本板唯一的引脚真值来源。新写任何代码都从这里取值，不要再抄文档。
  *
  * 【状态标记】
- *   [OK]     实机烧录验证通过，可直接信任 —— 本板一个都没有，没有实物
+ *   [OK]     实机烧录验证通过，可直接信任
  *   [REF]    来自官方原理图 或 官方示例代码（两者均为一手设计资料）
  *   [DOC]    仅来自 wiki 正文 / 外壳丝印图，未与原理图交叉核对
  *
@@ -19,23 +19,23 @@
 #include <driver/spi_master.h>
 
 // ============================================================================
-// LCD — ST7789(P3) 135x240 IPS，4 线 SPI，只写不读
+// LCD — ST7789(P3) SPI，4 线 SPI，只写不读
 // 原理图 U2↔LCD1 网络表逐行给出 6 条网络对应的 GPIO；官方示例 DEV_Config
 // 独立给出 RST/DC/CS/BL 四个，与原理图完全一致。
 // CLK/MOSI 示例中未显式声明 —— 它调 SPI.begin() 走 ESP32-S3 Arduino 的
 // FSPI 默认脚(SCK=12/MOSI=11)，恰好等于原理图的 LCD_CLK/LCD_MOSI。
 // ============================================================================
-#define BSP_PIN_LCD_SCLK    12   // [REF] 原理图 LCD_CLK
-#define BSP_PIN_LCD_MOSI    11   // [REF] 原理图 LCD_MOSI
-#define BSP_PIN_LCD_MISO    -1   // [REF] 原理图 LCD1 无 MISO 引脚，只写屏
-#define BSP_PIN_LCD_DC      8    // [REF] 原理图 LCD_DC + 示例 DEV_DC_PIN
-#define BSP_PIN_LCD_RST     9    // [REF] 原理图 LCD_RST + 示例 DEV_RST_PIN
-#define BSP_PIN_LCD_CS      10   // [REF] 原理图 LCD_CS + 示例 DEV_CS_PIN
-#define BSP_PIN_LCD_BL      7    // [REF] 原理图 LCD_BL + 示例 DEV_BL_PIN
+#define BSP_PIN_LCD_SCLK    12   // [OK] 原理图 LCD_CLK
+#define BSP_PIN_LCD_MOSI    11   // [OK] 原理图 LCD_MOSI
+#define BSP_PIN_LCD_MISO    -1   // [OK] 原理图 LCD1 无 MISO 引脚，只写屏
+#define BSP_PIN_LCD_DC      8    // [OK] 原理图 LCD_DC + 示例 DEV_DC_PIN
+#define BSP_PIN_LCD_RST     9    // [OK] 原理图 LCD_RST + 示例 DEV_RST_PIN
+#define BSP_PIN_LCD_CS      10   // [OK] 原理图 LCD_CS + 示例 DEV_CS_PIN
+#define BSP_PIN_LCD_BL      7    // [OK] 原理图 LCD_BL + 示例 DEV_BL_PIN
 
 // 背光经 R2(1K)/R3(10K) 驱动 SS8050 三极管拉 LEDK，高电平点亮；
 // 示例用 analogWrite(DEV_BL_PIN, 0..255) 调光，初值 140。
-#define BSP_LCD_BL_PWM      1    // [REF] 原理图 T1 SS8050 + 示例 analogWrite
+#define BSP_LCD_BL_PWM      1    // [OK] 原理图 T1 SS8050 + 示例 analogWrite
 
 // LCD 走 Arduino 默认 SPI 对象（S3 上是 FSPI = SPI2_HOST）；
 // SD 卡在示例里显式用 SPIClass(HSPI) = SPI3_HOST，两条总线分开。
@@ -57,11 +57,11 @@
 // 原理图 TF1 同时引出 SPI 名与 SDIO 名；官方示例 07_SD_Test 的头部注释
 // 与 #define 又各给一遍，三处吻合。
 // ============================================================================
-#define BSP_PIN_SD_CLK      36   // [REF] 原理图 SD_SCK + 示例 SPI1_SCK
-#define BSP_PIN_SD_MOSI     35   // [REF] 原理图 SD_MOSI + 示例 SPI1_MOSI
-#define BSP_PIN_SD_MISO     37   // [REF] 原理图 SD_MISO + 示例 SPI1_MISO
-#define BSP_PIN_SD_CS       34   // [REF] 原理图 SD_CS + 示例 SPI1_SS
-#define BSP_SD_SPI_HOST     SPI3_HOST // [REF] 示例 SPIClass(HSPI)
+#define BSP_PIN_SD_CLK      36   // [OK] 原理图 SD_SCK + 示例 SPI1_SCK
+#define BSP_PIN_SD_MOSI     35   // [OK] 原理图 SD_MOSI + 示例 SPI1_MOSI
+#define BSP_PIN_SD_MISO     37   // [OK] 原理图 SD_MISO + 示例 SPI1_MISO
+#define BSP_PIN_SD_CS       34   // [OK] 原理图 SD_CS + 示例 SPI1_SS
+#define BSP_SD_SPI_HOST     SPI3_HOST // [OK] 示例 SPIClass(HSPI)
 
 // 同一物理卡座的 4-bit SDIO 别名，本仓库未使用，登记以防将来误配：
 // SDIO_SCK=36 CMD=35 D0=37 D1=33 D2=38 D3=34
@@ -79,9 +79,9 @@
 #define BSP_PIN_UART_TX     43   // [DOC] 外壳丝印 TX 43，原理图 H2 接 U0TXD
 #define BSP_PIN_UART_RX     44   // [DOC] 外壳丝印 RX 44，原理图 H2 接 U0RXD
 
-#define BSP_PIN_HDR_GPIO0   13   // [REF] 原理图 H3 pin1 = GPIO13
-#define BSP_PIN_HDR_GPIO1   14   // [REF] 原理图 H3 pin2 = GPIO14
-#define BSP_PIN_HDR_GPIO2   6    // [REF] 原理图 H3 pin3 = GPIO6
+#define BSP_PIN_HDR_GPIO0   13   // [OK] 原理图 H3 pin1 = GPIO13
+#define BSP_PIN_HDR_GPIO1   14   // [OK] 原理图 H3 pin2 = GPIO14
+#define BSP_PIN_HDR_GPIO2   6    // [OK] 原理图 H3 pin3 = GPIO6
 
 // ⚠️ GPIO13 冲突：它既是 H3 排针第 1 脚，又是 ESP32-S3 Arduino FSPI 的默认
 //    MISO。SPI.begin() 无参调用会把 GPIO13 占为 MISO —— 官方示例正是这么写的。
@@ -91,4 +91,4 @@
 // 按键 —— 全板只有一个
 // 原理图 Key1 接 GPIO0；板载资源清单第 8 项也只列出 "BOOT button"。
 // ============================================================================
-#define BSP_PIN_BTN_BOOT    0    // [REF] 原理图 Key1 接 GPIO0
+#define BSP_PIN_BTN_BOOT    0    // [OK] 原理图 Key1 接 GPIO0
