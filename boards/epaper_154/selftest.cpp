@@ -19,12 +19,21 @@ static void test_epd_control(void)
                         "EPD", "pwr%d rst%d cs%d busy%d no-refresh", pwr, rst, cs, busy);
 }
 
-static void test_i2c(void)
+static void reset_touch_official_timing(void)
 {
-    digitalWrite(BSP_PIN_TOUCH_RST, LOW);
-    delay(20);
     digitalWrite(BSP_PIN_TOUCH_RST, HIGH);
     delay(100);
+    digitalWrite(BSP_PIN_TOUCH_RST, LOW);
+    delay(100);
+    digitalWrite(BSP_PIN_TOUCH_RST, HIGH);
+    delay(100);
+}
+
+static uint8_t probe_i2c_expected(uint32_t freq, bool vbat_on, char* list, size_t list_len)
+{
+    digitalWrite(BSP_PIN_BAT_CTRL, vbat_on ? HIGH : LOW);
+    delay(50);
+    reset_touch_official_timing();
 
     const i2c_port_t port = I2C_NUM_0;
     i2c_config_t conf = {};
@@ -33,12 +42,12 @@ static void test_i2c(void)
     conf.scl_io_num = (gpio_num_t)BSP_PIN_I2C_SCL;
     conf.sda_pullup_en = GPIO_PULLUP_ENABLE;
     conf.scl_pullup_en = GPIO_PULLUP_ENABLE;
-    conf.master.clk_speed = BSP_I2C_FREQ;
+    conf.master.clk_speed = freq;
 
     if (i2c_param_config(port, &conf) != ESP_OK ||
         i2c_driver_install(port, conf.mode, 0, 0, 0) != ESP_OK) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "I2C", "driver init failed");
-        return;
+        snprintf(list, list_len, "drvfail");
+        return 0;
     }
 
     const uint8_t expected[] = {
@@ -62,29 +71,50 @@ static void test_i2c(void)
     }
     i2c_driver_delete(port);
 
-    char list[80] = {0};
-    char miss[24] = {0};
     size_t used = 0;
-    size_t mused = 0;
-    int stable = 0;
-
-    for (uint8_t addr = 0x08; addr < 0x78; addr++) {
-        if (hits[addr] != 3) continue;
-        stable++;
-        if (used < sizeof(list) - 5) {
-            used += snprintf(list + used, sizeof(list) - used, "%02X ", addr);
-        }
-    }
-
     for (size_t i = 0; i < sizeof(expected); i++) {
-        if (hits[expected[i]] == 3) continue;
-        if (mused < sizeof(miss) - 5) {
-            mused += snprintf(miss + mused, sizeof(miss) - mused, "%02X ", expected[i]);
+        const uint8_t addr = expected[i];
+        if (hits[addr] != 3) continue;
+        if (used < list_len - 5) {
+            used += snprintf(list + used, list_len - used, "%s%02X", used ? " " : "", addr);
         }
     }
+    if (used == 0) snprintf(list, list_len, "-");
 
-    bsp_selftest_report(stable == 0 ? BSP_SELFTEST_FAIL : (mused ? BSP_SELFTEST_WARN : BSP_SELFTEST_PASS),
-                        "I2C", "%s| miss:%s", used ? list : "-", mused ? miss : "-");
+    return (uint8_t)((hits[BSP_TOUCH_I2C_ADDR] == 3 ? 1 : 0) |
+                     (hits[BSP_RTC_I2C_ADDR] == 3 ? 2 : 0) |
+                     (hits[BSP_SHTC3_I2C_ADDR] == 3 ? 4 : 0));
+}
+
+static void append_miss(char* miss, size_t miss_len, uint8_t mask)
+{
+    size_t mused = 0;
+    if (!(mask & 1) && mused < miss_len - 5) mused += snprintf(miss + mused, miss_len - mused, "%s%02X", mused ? " " : "", BSP_TOUCH_I2C_ADDR);
+    if (!(mask & 2) && mused < miss_len - 5) mused += snprintf(miss + mused, miss_len - mused, "%s%02X", mused ? " " : "", BSP_RTC_I2C_ADDR);
+    if (!(mask & 4) && mused < miss_len - 5) mused += snprintf(miss + mused, miss_len - mused, "%s%02X", mused ? " " : "", BSP_SHTC3_I2C_ADDR);
+    if (mused == 0) snprintf(miss, miss_len, "-");
+}
+
+static void test_i2c(void)
+{
+    char off100[24] = {0};
+    char on100[24] = {0};
+    char on400[24] = {0};
+
+    const uint8_t m_off100 = probe_i2c_expected(100000, false, off100, sizeof(off100));
+    const uint8_t m_on100 = probe_i2c_expected(100000, true, on100, sizeof(on100));
+    const uint8_t m_on400 = probe_i2c_expected(BSP_I2C_FREQ, true, on400, sizeof(on400));
+
+    Serial.printf("[probe] I2C vbat0 100k: %s\n", off100);
+    Serial.printf("[probe] I2C vbat1 100k: %s\n", on100);
+    Serial.printf("[probe] I2C vbat1 400k: %s\n", on400);
+
+    const uint8_t best = (m_on400 == 7 || m_on400 >= m_on100) ? m_on400 : m_on100;
+    char miss[24] = {0};
+    append_miss(miss, sizeof(miss), best);
+
+    bsp_selftest_report(best == 0 ? BSP_SELFTEST_FAIL : (best == 7 ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN),
+                        "I2C", "%s| miss:%s", best == m_on400 ? on400 : on100, miss);
 }
 
 static void test_buttons_idle(void)

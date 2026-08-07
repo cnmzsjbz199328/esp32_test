@@ -1,0 +1,9 @@
+epaper_154 v0.4.0 (draft) / api 1.0 / built Aug  7 2026
+epaper_154 v0.4.0 (draft) / api 1.0 / built Aug  7 2026
+[PASS] PSRAM  8386295 B (8.0MB) rw1023KB OK
+[PASS] Flash  8.0MB
+[WARN] EPD    pwr1 rst1 cs1 busy0 no-refresh
+[FAIL] I2C    -| miss:38 51 70
+[PASS] WiFi   2 APs, RSSI -51
+[PASS] Btn    idle BOOT1 PWR1
+4 PASS / 1 WARN / 1 FAIL

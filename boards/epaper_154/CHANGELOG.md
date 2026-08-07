@@ -1,3 +1,29 @@
+# [0.5.0] - 2026-08-07
+
+I2C 首轮失败后的窄范围探针版本。只改电源/复位/频率采证，不接入触摸、RTC、温湿度驱动，也不改变能力宏。
+
+### 变更
+
+- `bsp_board_init()` 拉高 `BSP_PIN_BAT_CTRL`，对齐官方流程里的 `BoardPower_VBAT_ON()`：官方 wiki 在 I2C 设备初始化前依次执行 `BoardPower_EPD_ON()`、`BoardPower_Audio_ON()`、`BoardPower_VBAT_ON()`。
+- FT6336 复位时序改为官方 demo 的 `HIGH 100ms -> LOW 100ms -> HIGH 100ms`。
+- I2C 探针增加三组串口输出：`VBAT off + 100kHz`、`VBAT on + 100kHz`、`VBAT on + 400kHz`。自检汇总取 VBAT on 下更好的结果。
+
+### 判读边界
+
+- 这仍然只是 ACK 探针：地址出现只能说明 I2C 总线与器件响应存在，不能证明触摸坐标、RTC 走时、SHTC3 读数正确。
+- 实测三组探针仍全 miss：`VBAT off + 100kHz`、`VBAT on + 100kHz`、`VBAT on + 400kHz` 均未扫到 `0x38` / `0x51` / `0x70`。
+- 下一步应回到资料/原理图/原厂固件层复核 I2C 引脚、电源域和板载器件是否被版本差异改变，而不是继续盲目扩展软件探针。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-07 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc` |
+| 自检结果 | 4 PASS / 1 WARN / 1 FAIL |
+| I2C 探针 | `vbat0 100k: -`，`vbat1 100k: -`，`vbat1 400k: -` |
+| 证据 | `baseline/selftest_epaper_154.log` |
+
 # [0.4.0] - 2026-08-07
 
 首轮实机前预备固件。目标不是证明墨水屏已可显示，而是让换板后的第一份基础硬件证据可观测、可留档。

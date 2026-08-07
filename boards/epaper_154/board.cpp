@@ -20,6 +20,8 @@ void bsp_board_init(void)
     pinMode(BSP_PIN_TOUCH_INT, INPUT_PULLUP);
 
     pinMode(BSP_PIN_RTC_INT, INPUT_PULLUP);
+    pinMode(BSP_PIN_BAT_CTRL, OUTPUT);
+    digitalWrite(BSP_PIN_BAT_CTRL, HIGH);
     pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
     pinMode(BSP_PIN_BAT_KEY, INPUT_PULLUP);
 }
