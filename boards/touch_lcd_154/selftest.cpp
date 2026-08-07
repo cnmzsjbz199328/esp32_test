@@ -4,6 +4,7 @@
 #include "audio.h"
 #include "mic.h"
 #include "sdcard.h"
+#include "touch.h"
 
 #include <Wire.h>
 #include <string.h>
@@ -39,6 +40,10 @@ static const uint8_t k_expected[] = {
 };
 
 #define I2C_SCAN_PASSES 3
+
+/* test_i2c() 扫到的 0x15 命中次数，交给 test_touch() 用。
+ * 让触摸项自己再扫一遍总线是浪费，且两次扫描结果不一致时更难判读。 */
+static uint8_t s_tp_hits = 0;
 
 static void test_i2c(void)
 {
@@ -98,13 +103,89 @@ static void test_i2c(void)
                         "I2C", "%s| miss:%s flaky:%s",
                         list, mused ? miss : "-", fused ? flaky : "-");
 
-    /* 触摸单独一项：芯片在不在是一回事，驱动写没写是另一回事。
-     * 驱动未实现，所以这一项最好也只能是 WARN。 */
-    const uint8_t tp = hits[BSP_CST816_ADDR];
-    bsp_selftest_report(tp ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
-                        "Touch", tp ? "0x15 %d/%d 次应答, 驱动未实现"
-                                    : "0x15 无应答(复位已释放)",
-                        tp, I2C_SCAN_PASSES);
+    /* 触摸芯片在不在，是 test_touch() / test_touch_int() 两项的前提。
+     * 这里只把扫描结果留给它们用 —— 判定不在这里做。
+     * v0.14.0 之前这一行直接报了个 "驱动未实现" 的 WARN；驱动写完之后
+     * 它就成了纯噪声，且会与 test_touch() 的结论重复计数。 */
+    s_tp_hits = hits[BSP_CST816_ADDR];
+}
+
+/* ── 触摸 ──────────────────────────────────────────────────
+ * 必须排在 test_i2c() 之后：那里为了让 0x15 应答会自己拉一次 TP_RST，
+ * 而复位会把 bsp_touch_init() 写下的 DisAutoSleep 清回默认值。
+ * 顺序反过来的话，自检看着全绿，loop() 里的触摸却会在 2 秒后集体失灵。 */
+static void test_touch(void)
+{
+    if (s_tp_hits == 0) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "0x%02X 无应答(复位已释放)",
+                            BSP_CST816_ADDR);
+        return;
+    }
+
+    if (!bsp_touch_init()) {
+        /* 地址应答但寄存器读不出来 —— 这两件事分开报是有意义的：
+         * 前者只证明总线上有个东西会 ACK，后者才说明它按 CST816S 的协议在讲话。 */
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "0x%02X 应答但寄存器读写失败",
+                            BSP_CST816_ADDR);
+        return;
+    }
+
+    uint8_t chip = 0, proj = 0, fw = 0;
+    bsp_touch_chip_ids(&chip, &proj, &fw);
+
+    /* **只打印，不判定。** ChipID@0xA7 在寄存器声明书里没有印出期望值 ——
+     * 这与 ES8311 的 0xFD/0xFE 不同，那两个手册直接给了 0x83/0x11，所以那边
+     * 能从「读出来了」升到「认出来了」，这边不能。拿一个记忆里的期望值来判
+     * PASS/FAIL，就是 v0.9.0 那个错误的 [OK] 换个形式再犯一次。
+     *
+     * 本项因此恒为 WARN，且这不是「还没做」的意思：驱动能读寄存器，证明的是
+     * I2C 那两根线和协议对；**证不到坐标映射对**。x/y 接反、镜像、偏移，
+     * 在这一项里全是绿的。判据是 hardware_config.md §9 那条 ——
+     * 手指划过时屏幕上的笔迹跟着手指走。机器判不了，得靠眼睛。 */
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Touch",
+                        "CST816 id%02X proj%02X fw%02X, 需手指确认", chip, proj, fw);
+}
+
+/* ── 触摸中断脚 ────────────────────────────────────────────
+ * 与 Touch 分开一项，理由和 v0.3.0 拆 I2C/Touch 是同一条：
+ * 「芯片读得到但 IO48 接错」和「芯片根本读不到」是两种故障，
+ * 混在一起报会分不出来。
+ *
+ * 这一项是本板少见的、**不需要人**就能判定的引脚验证：IrqCtl@0xFA 的 EnTest
+ * 位一置，芯片自己就会周期性地在 IRQ 脚上打低脉冲，与有没有手指无关。
+ *
+ * 判据是**关掉时安静、打开时密集**这个差值，不是打开时的绝对计数：
+ * 悬空脚拾噪声一样能数出几十个下降沿。带对照的理由见 touch.cpp。 */
+static void test_touch_int(void)
+{
+    if (!bsp_touch_ready()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "TpInt", "触摸未就绪，跳过");
+        return;
+    }
+
+    int quiet = -1;
+    const int active = bsp_touch_int_pulse_test(600, &quiet);
+
+    if (active < 0) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "TpInt", "IrqCtl@0xFA 读写失败");
+        return;
+    }
+
+    /* 门槛取 10 倍且至少 10 次。定成倍数而不是「active>0 && quiet==0」，
+     * 是因为对照窗口偶尔蹭到一两个沿并不说明线是错的，而十倍的差距
+     * 没有哪种噪声解释得了。 */
+    if (active >= 10 && active > quiet * 10) {
+        bsp_selftest_report(BSP_SELFTEST_PASS, "TpInt", "IO%d 静%d/测%d 沿",
+                            BSP_PIN_TP_INT, quiet, active);
+    } else {
+        /* 分不开有三个成因，这一层区分不了，所以是 WARN 不是 FAIL：
+         *   ① IO48 根本不是这颗芯片的 IRQ 脚（引脚表错了）
+         *   ② 这批固件没实现 EnTest 位
+         *   ③ 这根脚在拾噪声，对照窗口也是满的
+         * 报 FAIL 会把②③说成硬件故障 —— 那是把「测不出」冒充成「测出是坏的」。 */
+        bsp_selftest_report(BSP_SELFTEST_WARN, "TpInt", "IO%d 静%d/测%d 分不开",
+                            BSP_PIN_TP_INT, quiet, active);
+    }
 }
 
 static void test_buttons_idle(void)
@@ -218,25 +299,91 @@ static void test_sd(void)
     bsp_sd_deinit();
 }
 
-/* 自检项 = 11：PSRAM / Flash / LCD / I2C / Touch / WiFi / Btn / Bat / Audio / Mic / SD
+/* 自检项 = 12：PSRAM / Flash / LCD / I2C / Touch / TpInt / WiFi / Btn / Bat /
+ *              Audio / Mic / SD
  * v0.2.0 是 6 项，v0.3.0 把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
- * v0.9.0 补上音频/录音/SD 三项，与 0.85 的 11 项持平（那边多 LED、少 Touch）。
+ * v0.9.0 补上音频/录音/SD 三项。v0.14.0 触摸驱动写出来后再拆出 TpInt，
+ * 同一条理由的第三次应用：「芯片读不到」与「中断脚接错」是两种故障。
+ *
+ * 12 项 + 版本行 + 汇总行 = 14 行，240x240 屏 1 倍字号有 30 行，还够；
+ * 但 main.cpp 的 bsp_ui_status(14) 就贴在汇总行下一行了 ——
+ * **再加自检项之前先把那个行号一起挪**，否则汇总行会被电池行盖掉，
+ * 而汇总行是 EVALUATION.md B2 的判读锚点。
  *
  * 音频必须排在电池之后、SD 之前：test_audio() 里那声 1kHz 会阻塞 300ms，
- * 排在前面会让人以为板子卡住了。 */
+ * 排在前面会让人以为板子卡住了。触摸两项紧跟 I2C，见 test_touch() 的注释。 */
 void bsp_selftest_board_specific(void)
 {
     test_psram();
     test_flash();
     test_display();
     test_i2c();
+    test_touch();
+    test_touch_int();
     test_wifi();
     test_buttons_idle();
     test_power();
     test_audio();
     test_mic();
     test_sd();
+}
+
+/* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
+ * 触摸没初始化成功时直接返回，屏幕上就画不出笔迹。
+ *
+ * **这个函数就是触摸的判据本身。** 自检那两项证不到坐标映射对不对；
+ * 手指划过屏幕留下一道笔迹，笔迹跟着手指走 —— x/y 接反、上下镜像、
+ * 左右镜像、整体偏移，四种错在这里都是一眼可见的，而任何数值打印都做不到。
+ * 所以这里**故意不清屏**：留下的痕迹就是证据。 */
+void bsp_touch_monitor(void)
+{
+    static uint32_t last = 0;
+    static bool     was_down = false;
+
+    if (!bsp_touch_ready()) return;
+    if (millis() - last < 20) return;
+    last = millis();
+
+    bsp_touch_point_t p;
+    const bool down = bsp_touch_read(&p);
+
+#ifdef TOUCH_DEBUG
+    /* 临时诊断（-DTOUCH_DEBUG 才编进来）。每秒一行，**不管有没有手指都打**。
+     * 排障要分开的是三件事，正常那条 [tp] 日志一件都分不开：
+     *   loop 没在跑        → 这行心跳压根不出现
+     *   I2C 断了           → raw=ERR
+     *   芯片说没手指        → raw 读得到但第 2 个字节(FingerNum)恒 00 */
+    static uint32_t dbg_last = 0;
+    if (millis() - dbg_last >= 1000) {
+        dbg_last = millis();
+        uint8_t r[6];
+        if (bsp_touch_raw(r)) {
+            Serial.printf("[dbg] t=%lus raw=%02X %02X %02X %02X %02X %02X int=%d\n",
+                          millis() / 1000, r[0], r[1], r[2], r[3], r[4], r[5],
+                          digitalRead(BSP_PIN_TP_INT));
+        } else {
+            Serial.printf("[dbg] t=%lus raw=ERR (I2C 读失败) int=%d\n",
+                          millis() / 1000, digitalRead(BSP_PIN_TP_INT));
+        }
+    }
+#endif
+
+    if (down) {
+        /* 半径 5 而不是 3：v0.14.0 首轮实机时半径 3 的青点画在自检那 14 行白字
+         * 上面，硬件持有者划了屏也没看见，第一反应是「触摸没反应」——
+         * 而串口数据证明点一直在画。**判据看不清楚，就不成其为判据。** */
+        lcd.fillCircle(p.x, p.y, 5, TFT_CYAN);
+        bsp_ui_status(15, "TP %3u,%3u g%02X", p.x, p.y, p.gesture);
+    }
+
+    /* 抬起/按下只在跳变时打串口 —— 每 20ms 打一行会把自检日志淹掉，
+     * 而自检日志正是要留档比对的那份。 */
+    if (down != was_down) {
+        was_down = down;
+        Serial.printf("[tp] %-4s x=%3u y=%3u g=%s\n", down ? "DOWN" : "UP",
+                      p.x, p.y, bsp_touch_gesture_name(p.gesture));
+    }
 }
 
 /* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
