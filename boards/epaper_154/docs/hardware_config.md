@@ -4,10 +4,10 @@
 
 ## 外设验证总表
 
-最近一次实机验证：**从未有过。本板无实物。**
+最近一次实机验证：**2026-08-07，首轮基础串口自检，4 PASS / 1 WARN / 1 FAIL。**
 
-下表所有 ✅ 的含义都只是「原理图/数据手册官方一手来源已核对」，**不等于实机跑通过**。
-本板一个 `[OK]` 都没有，`maturity` 维持 `draft`。
+下表的 `[REF]` 项仍只表示「原理图/数据手册官方一手来源已核对」，**不等于实机跑通过**。
+Flash/PSRAM 已有首轮实机证据；引脚表仍一个 `[OK]` 都没有，`maturity` 维持 `draft`。
 
 | 外设 | 器件 | 标记 | 状态 |
 |---|---|---|---|
@@ -20,8 +20,8 @@
 | 音频 | ES8311 I2S Codec + PA | `[REF]` | ✅ 原理图确认 MCLK14/SCLK15/ASDOUT16/LRCK38/DSDIN45, PA_EN42/PA_CTRL46 |
 | 按键 | 仅 BOOT，GPIO0 | `[REF]` | ✅ 原理图确认 BOOT0 (IO0) |
 | 电源/电池 | 锂电池充电 + ADC 检测 | `[REF]` | ⚠️ 原理图确认 BAT_ADC4/BAT_Control17/BAT_KEY18，阻值未标定 |
-| Flash | ESP32-S3-WROOM-1 | — | ✅ 模组片内 Flash |
-| PSRAM | ESP32-S3-WROOM-1 | — | ✅ 模组片内 PSRAM |
+| Flash | ESP32-S3-PICO-1-N8R8 | — | ✅ `esptool flash_id` 确认 Embedded Flash 8MB；自检读出 8.0MB |
+| PSRAM | ESP32-S3-PICO-1-N8R8 | — | ✅ `esptool flash_id` 确认 Embedded PSRAM 8MB；自检读写 1023KB 通过 |
 
 ⚠️ 上表的 `[REF]` 说的是**引脚已取证**，与能力宏是两回事。`bsp_caps.h` 里
 `BSP_HAS_DISPLAY=1`，而 `BSP_HAS_TOUCH` / `BSP_HAS_AUDIO_OUT` / `BSP_HAS_SDCARD` /

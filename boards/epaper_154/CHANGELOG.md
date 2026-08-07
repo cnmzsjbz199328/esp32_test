@@ -1,3 +1,48 @@
+# [0.4.0] - 2026-08-07
+
+首轮实机前预备固件。目标不是证明墨水屏已可显示，而是让换板后的第一份基础硬件证据可观测、可留档。
+
+**级别判定：本应 MAJOR ②（已发布板级身份/构建参数修正），因 draft 降为 MINOR，
+见 VERSIONING.md §3.1.1。**
+
+### 撤回
+
+| 参数 | 旧值 | 新值 | 撤回理由 |
+|---|---|---|---|
+| `BSP_BOARD_MODULE` | `ESP32-S3-WROOM-1` | `ESP32-S3-PICO-1-N8R8` | 2026-08-07 `esptool flash_id` 实测为 ESP32-S3-PICO-1，Embedded Flash 8MB + Embedded PSRAM 8MB |
+
+### 新增
+
+- `ui.cpp` 的 `bsp_ui_printf()` 增加串口镜像，且串口使用 128 字节本地缓冲，不跟随 32 字节屏幕行缓冲截断。此前自检结果只进内存缓冲，`bsp_ui_flush()` 又尚未接真实墨水屏驱动，导致烧录后串口只能看到版本行，看不到任何自检结论。
+- 新增 `selftest.cpp`，首轮只跑 6 项：PSRAM / Flash / EPD 控制脚 / I2C / WiFi / Btn。
+- I2C 只探预期三地址（FT6336/PCF85063/SHTC3），使用 ESP-IDF `i2c_master_cmd_begin(..., 20ms timeout)`，避免首轮未知总线状态上做全地址扫描导致自检卡死。
+- `bsp_board_init()` 初始化 EPD 供电与控制脚、触摸复位/中断脚、RTC 中断脚、BOOT/PWR 输入。
+- `BSP_I2C_FREQ=400000`，作为首轮 I2C 扫描频率，待实机确认后再转 `[OK]`。
+- `platformio.ini` 的 `epaper_154` 环境补齐 8MB Flash / OPI PSRAM 构建参数。此前编译输出显示 `No PSRAM`，与实机 `ESP32-S3-PICO-1-N8R8` 不符。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-07 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc` |
+| 识别工具 | esptool.py v4.11.0 via PlatformIO `tool-esptoolpy` |
+| 芯片识别 | ESP32-S3-PICO-1 rev v0.2，Embedded Flash 8MB (GD)，Embedded PSRAM 8MB |
+| 原厂备份 | `backup_epaper154_factory_20260807.bin`，8388608 bytes，SHA256 `E2BC675517B9C0F498BABB8B59E5ABC45994140088A059F0EEC515E2DD02BEDB` |
+| 首轮自检 | 4 PASS / 1 WARN / 1 FAIL |
+| 证据 | `baseline/selftest_epaper_154.log` |
+
+### 判读边界
+
+- EPD 项目前报 `WARN ... no-refresh` 是刻意的：它只确认 PWR/RST/CS 这几个 MCU 侧控制脚处在可测试状态，**不等于 SSD1681 初始化成功，也不等于屏幕可见刷新成功**。
+- 本版不改 `BSP_HAS_TOUCH` / `BSP_HAS_SDCARD` / `BSP_HAS_AUDIO_*` / `BSP_HAS_BATTERY`。这些外设虽然已有引脚资料，但还没有对应 `bsp_*` 实现，仍不进入能力宏。
+
+### 未验证 / 遗留
+
+- 尚未有任何 `[OK]` 标记变更：首轮只证明固件可烧录、串口可观测、PSRAM/Flash/WiFi/按钮空闲读数可用。
+- I2C 首轮未通过：预期 `0x38` / `0x51` / `0x70` 均无 ACK。后续需确认是否还有未拉高的外设电源/复位脚、I2C 引脚来源是否需复核、或是否需要降低频率到 100kHz。
+- ePaper 显示刷新、BUSY 刷新中极性、触摸坐标、SD_MMC、RTC、SHTC3、电池 ADC、音频均未验证。
+
 # [0.3.0] - 2026-08-06
 
 取到官方 Demo 仓库 `github.com/waveshareteam/ESP32-S3-ePaper-1.54`（可信度阶梯第 3 层），

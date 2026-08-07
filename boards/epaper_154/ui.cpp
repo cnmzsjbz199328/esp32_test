@@ -1,4 +1,6 @@
 #include <Arduino.h>
+#include <stdarg.h>
+#include <string.h>
 #include "bsp.h"
 #include "bsp_pins.h"
 
@@ -27,11 +29,16 @@ void bsp_ui_clear(void)
 
 void bsp_ui_printf(const char* fmt, ...)
 {
+    char buf[128];
     if (s_row_count >= 16) return;
+
     va_list args;
     va_start(args, fmt);
-    vsnprintf(s_frame_buf[s_row_count], sizeof(s_frame_buf[0]), fmt, args);
+    vsnprintf(buf, sizeof(buf), fmt, args);
     va_end(args);
+
+    Serial.print(buf);
+    snprintf(s_frame_buf[s_row_count], sizeof(s_frame_buf[0]), "%s", buf);
     s_row_count++;
 }
 

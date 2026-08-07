@@ -49,6 +49,7 @@
 // ============================================================================
 #define BSP_PIN_I2C_SDA     47   // [REF] 原理图 IO47 (SDA)
 #define BSP_PIN_I2C_SCL     48   // [REF] 原理图 IO48 (SCL)
+#define BSP_I2C_FREQ        400000 // [REF] 首轮实机测试用标准 Fast-mode；待实测后转 [OK]
 
 // --- 触摸屏 (EPD TP) —— 控制器为 FT6336 ---
 #define BSP_PIN_TOUCH_RST   7    // [REF] 原理图 IO7 (EPD_TP_RST)

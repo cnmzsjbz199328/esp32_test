@@ -2,14 +2,47 @@
 #include "bsp.h"
 #include "bsp_pins.h"
 
-void bsp_board_init(void) {}
+void bsp_board_init(void)
+{
+    pinMode(BSP_PIN_EPD_PWR_EN, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_PWR_EN, HIGH);
+
+    pinMode(BSP_PIN_EPD_RST, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_RST, HIGH);
+    pinMode(BSP_PIN_EPD_DC, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_DC, LOW);
+    pinMode(BSP_PIN_EPD_CS, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_CS, HIGH);
+    pinMode(BSP_PIN_EPD_BUSY, INPUT);
+
+    pinMode(BSP_PIN_TOUCH_RST, OUTPUT);
+    digitalWrite(BSP_PIN_TOUCH_RST, HIGH);
+    pinMode(BSP_PIN_TOUCH_INT, INPUT_PULLUP);
+
+    pinMode(BSP_PIN_RTC_INT, INPUT_PULLUP);
+    pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
+    pinMode(BSP_PIN_BAT_KEY, INPUT_PULLUP);
+}
 void bsp_power_off(void) {}
-bool bsp_button_pressed(bsp_btn_t b) { return false; }
-const char* bsp_button_name(bsp_btn_t b) { return NULL; }
+bool bsp_button_pressed(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return digitalRead(BSP_PIN_BTN_BOOT) == LOW;
+        case BSP_BTN_PWR:  return digitalRead(BSP_PIN_BAT_KEY) == LOW;
+        default:           return false;
+    }
+}
+const char* bsp_button_name(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return "BOOT";
+        case BSP_BTN_PWR:  return "PWR";
+        default:           return NULL;
+    }
+}
 
 /* bsp_ui_* 由本板的 ui.cpp 实现（墨水屏走缓冲 + flush 模型），此处不得再放空桩 */
 
-void bsp_selftest_board_specific(void) {}
 void bsp_display_calibration_pattern(void) {}
 bool bsp_audio_ready(void) { return false; }
 void bsp_audio_beep_startup(void) {}
