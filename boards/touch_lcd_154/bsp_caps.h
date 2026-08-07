@@ -16,10 +16,12 @@
 //   v0.18.0 加重力小球判读工具（BSP_DEMO_GRAVITY），自检项数不变，仍是 13 项。
 // ⚠️ 自检结果自 v0.17.0 起**未经实机回归**，见 CHANGELOG [0.17.0]/[0.18.0]
 //    与 BOARD_MATRIX 验证列。
-#define BSP_BOARD_VER_MINOR     18
-// v0.18.1：BOOT 键去抖（真 bug，见 CHANGELOG）+ 三处排障输出。无能力变化。
-// v0.18.2：重力方向符号修正（实测三轴一致反于「比力」假设）。**修正本身待复验。**
-#define BSP_BOARD_VER_PATCH     2
+// v0.19.0：新增 ImuInt 自检项（13→14 项），IMU_INT(IO6) 首次被驱动，
+//    结论是否定的（五轮零沿），已实机回归，基线为 10 PASS / 4 WARN / 0 FAIL。
+// v0.20.0：新增阶段 2 判读台（BSP_DEMO_BENCH）。**自检项数不变，仍是 14 项**，
+//    判读台不参与自检、不影响基线日志，因此 BSP_UI_STATUS_LINE 不动。
+#define BSP_BOARD_VER_MINOR     20
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -72,8 +74,21 @@
 //    把工具开关塞进能力命名空间，本表就会多出一列没有外设对应的 ✅。
 #define BSP_DEMO_GRAVITY        1
 
-// 电池刷新行的屏幕行号 = 版本行(1) + 自检项(13) + 汇总行(1) = line 0..14 之后。
+// 阶段 2 判读台（bench.cpp）：把「必须靠人」的五项验证做成串口命令。
+// 与 BSP_DEMO_GRAVITY 同类 —— **不是能力宏**，不上 BOARD_MATRIX，不被 R6 管。
+// 这里没有新外设，只是一组判读工具的开关。
+//
+// ⚠️ **它现在挂在板级的 bsp_button_monitor() 里，而不是 main.cpp 的 loop()。**
+//    正常位置应该是 main.cpp（和 BSP_DEMO_GRAVITY 一样），挪不过去的原因是
+//    main.cpp 五块板共用，而 geek 板正在被并行调试，动共用文件会撞。
+//    **这是临时安排，geek 那条线收工后应当挪回 main.cpp。**
+//    副作用：重力小球开着时判读台收不到命令（那时 bsp_button_monitor() 不被调用）。
+#define BSP_DEMO_BENCH          1
+
+// 电池刷新行的屏幕行号 = 版本行(1) + 自检项(14) + 汇总行(1) = line 0..15 之后。
 // v0.17.0 由 main.cpp 里写死的 14 挪到这里并改成 15：合并成 13 项后，
 // 14 正好压在汇总行上，而汇总行是 EVALUATION.md B2/B3 的判读锚点。
-// **改自检项数就要改这个数**，两者之间没有编译期检查。
-#define BSP_UI_STATUS_LINE      15
+// v0.19.0 加 ImuInt 项后 13→14 项，这个数随之 15→16。
+// **改自检项数就要改这个数**，两者之间没有编译期检查 ——
+// 漏改的表现是屏幕上汇总行被每 500ms 刷新一次的电池行盖掉，不会有编译错误。
+#define BSP_UI_STATUS_LINE      16

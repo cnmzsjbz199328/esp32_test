@@ -6,6 +6,9 @@
 #include "sdcard.h"
 #include "touch.h"
 #include "imu.h"
+#if BSP_DEMO_BENCH
+#include "bench.h"
+#endif
 
 #include <Wire.h>
 #include <string.h>
@@ -358,8 +361,97 @@ static void test_imu(void)
                         ok ? " 重力自洽" : " 偏离1g(板子在动?)");
 }
 
-/* 自检项 = 13：PSRAM / Flash / LCD / I2C / Touch / TpInt / WiFi / Btn / Bat /
- *              Audio / Mic / SD / IMU
+/* ── IMU 中断脚 ────────────────────────────────────────────
+ * 与 IMU 分开一项，理由与 v0.3.0 拆 I2C/Touch、v0.14.0 拆 Touch/TpInt 完全一致：
+ * 「姿态读得到」与「IO6 是那根中断脚」是两件事，混在一起报会分不出来。
+ * 事实上 IMU 项 PASS 了四个版本，而 IO6 在 v0.19.0 之前**一次都没被驱动过**。
+ *
+ * 判据比 TpInt 强一档 —— 不是「静默 vs 密集」，而是**脉冲率正比于我配的 ODR**。
+ * 悬空脚拾噪声能凑出前者（TpInt 因此必须靠十倍差距去排除它），
+ * 凑不出后者：噪声不知道我往 CTRL2 里写了 62.5Hz 还是 250Hz。
+ * 完整推理见 imu.h。 */
+static void test_imu_int(void)
+{
+    if (!bsp_imu_ready()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "ImuInt", "IMU 未就绪，跳过");
+        return;
+    }
+
+    bsp_imu_int_test_t t;
+    if (!bsp_imu_int_pulse_test(&t)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "ImuInt", "CTRL2/CTRL7 读写失败");
+        return;
+    }
+
+    /* ±40% 的窗口：留给 ODR 的实际偏差、ISR 抖动与窗口计时误差，
+     * 同时窄到足以排除「差一档 ODR」（相邻档是 2 倍或 4 倍，不是 40%）。 */
+    const bool slow_ok = t.slow >= t.slow_exp * 3 / 5 && t.slow <= t.slow_exp * 7 / 5;
+    const bool fast_ok = t.fast >= t.fast_exp * 3 / 5 && t.fast <= t.fast_exp * 7 / 5;
+    const bool ratio_ok = t.slow > 0 && t.fast >= t.slow * 5 / 2;
+
+    /* 手册标 Reserved 的那两位真的是使能位 —— 这比「引脚接对了」更值得单独说，
+     * 因为它是**对手册的一处证伪**，下一个人照手册写会得到一根死中断脚。 */
+    const bool inten_ok = t.fast_inten >= t.fast_exp * 3 / 5 &&
+                          t.fast_inten <= t.fast_exp * 7 / 5;
+    if (t.quiet <= 2 && !fast_ok && inten_ok) {
+        bsp_selftest_report(BSP_SELFTEST_PASS, "ImuInt",
+                            "IO%d=INT2 需CTRL1 bit4 静%u 关%u 开%u/%u",
+                            BSP_PIN_IMU_INT, (unsigned)t.quiet,
+                            (unsigned)t.fast, (unsigned)t.fast_inten,
+                            (unsigned)t.fast_exp);
+        return;
+    }
+
+    if (t.quiet <= 2 && slow_ok && fast_ok && ratio_ok) {
+        bsp_selftest_report(BSP_SELFTEST_PASS, "ImuInt",
+                            "IO%d=INT2 静%u 慢%u/%u 快%u/%u",
+                            BSP_PIN_IMU_INT, (unsigned)t.quiet,
+                            (unsigned)t.slow, (unsigned)t.slow_exp,
+                            (unsigned)t.fast, (unsigned)t.fast_exp);
+        return;
+    }
+
+    /* 引脚静默但芯片确实在出数据 —— 这是**一个有内容的否定结论**，不是「测不出」。
+     * data_* 那一路走的是 I2C 轮询 STATUS0，完全不经过 IO6，所以它非 0
+     * 就排除了「芯片没工作」。剩下的解释只有：IO6 不是 INT2。 */
+    if (t.fast == 0 && t.data_fast > 0) {
+        if (t.int1_edges > 0) {
+            /* CTRL9 握手抬 INT1 时 IO6 上有沿 —— 疑似 INT1。**只报 WARN**：
+             * 这是单次事件，而单次事件与一个噪声脉冲长得一模一样。
+             * 要坐实得让它重复计数，那是下一版的事。 */
+            bsp_selftest_report(BSP_SELFTEST_WARN, "ImuInt",
+                                "IO%d 疑似INT1(NOP %u沿) 非INT2, 需重复确认",
+                                BSP_PIN_IMU_INT, (unsigned)t.int1_edges);
+        } else if (t.cmd_done) {
+            /* 三条路都走过且都有各自的见证：
+             *   DRDY 出了 %u 帧（芯片在工作）、使能位置起也没沿（排除手册漏印）、
+             *   CTRL9 握手 CmdDone=1（命令确实执行，INT1 应当被抬过）。
+             * 这已经不是「没测出来」，是**有证据的否定**：IO6 上没有 IMU 中断。 */
+            bsp_selftest_report(BSP_SELFTEST_WARN, "ImuInt",
+                                "IO%d 零沿: DRDY%u帧 使能位%u INT1握手done",
+                                BSP_PIN_IMU_INT, (unsigned)t.data_fast,
+                                (unsigned)t.fast_inten);
+        } else {
+            bsp_selftest_report(BSP_SELFTEST_WARN, "ImuInt",
+                                "IO%d 零沿 DRDY%u帧, CTRL9握手%u次未done",
+                                BSP_PIN_IMU_INT, (unsigned)t.data_fast,
+                                (unsigned)t.cmd_tries);
+        }
+        return;
+    }
+
+    /* 剩下的全归 WARN：脉冲对不上 ODR、或对照窗口本身就不干净（拾噪声）。
+     * 报 FAIL 会把「测不出」冒充成「测出是坏的」—— 与 TpInt 同一条理由。 */
+    bsp_selftest_report(BSP_SELFTEST_WARN, "ImuInt",
+                        "静%u 慢%u/%u 快%u/%u 帧%u/%u 分不开",
+                        (unsigned)t.quiet,
+                        (unsigned)t.slow, (unsigned)t.slow_exp,
+                        (unsigned)t.fast, (unsigned)t.fast_exp,
+                        (unsigned)t.data_slow, (unsigned)t.data_fast);
+}
+
+/* 自检项 = 14：PSRAM / Flash / LCD / I2C / Touch / TpInt / WiFi / Btn / Bat /
+ *              Audio / Mic / SD / IMU / ImuInt
  * v0.2.0 是 6 项，v0.3.0 把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
  * v0.9.0 补上音频/录音/SD 三项，与 0.85 的 11 项持平（那边多 LED、少 Touch）。
@@ -371,16 +463,24 @@ static void test_imu(void)
  * 音频必须排在电池之后、SD 之前：test_audio() 里那声 1kHz 会阻塞 300ms，
  * 排在前面会让人以为板子卡住了。触摸两项紧跟 I2C，见 test_touch() 的注释。
  *
- * IMU 排在最后：bsp_imu_accel_mg() 要采 16 次、每次间隔 5ms，约阻塞 100ms，
- * 而且它是全场唯一要求**板子别动**的一项 —— 放在末尾，人看完前 12 项
+ * IMU 两项排在最后：bsp_imu_accel_mg() 要采 16 次、每次间隔 5ms，约阻塞 100ms，
+ * 而且 IMU 是全场唯一要求**板子别动**的一项 —— 放在末尾，人看完前 12 项
  * 再撒手也来得及。
  *
- * ⚠️ **行数账（v0.14.0 那条警告在 v0.17.0 兑现了）：**
- * 13 项 + 版本行 + 汇总行 = 15 行，占屏幕 line 0~14。v0.14.0 时是 14 行，
- * main.cpp 的 bsp_ui_status(14) 恰好贴在汇总行下一行；加上 IMU 之后
- * 那一行就压在汇总行上了 —— 而汇总行是 EVALUATION.md B2/B3 的判读锚点。
- * 电池行已随本版挪到 line 15、触摸坐标行挪到 16。
- * **再加自检项之前先把这两个行号一起挪。** */
+ * ⚠️ **ImuInt 必须排在 IMU 之后**，两条理由：
+ *   ① 它靠 bsp_imu_ready() 作前提，IMU 没跑过就只能报「未就绪」；
+ *   ② 它会把 CTRL2/CTRL7 临时改成「只开加速度计 + 低 ODR」，虽然返回前恢复，
+ *      但顺序反过来的话 IMU 项就要在一次刚恢复的配置上读重力，
+ *      多出一个本可以不存在的耦合。
+ * 它自身约阻塞 1.5s（三个 400ms 窗口 + 建立时间），是全场最慢的一项。
+ *
+ * ⚠️ **行数账（v0.14.0 那条警告在 v0.17.0 兑现过一次）：**
+ * **v0.19.0 起是 14 项** + 版本行 + 汇总行 = 16 行，占屏幕 line 0~15。
+ * 于是 BSP_UI_STATUS_LINE 由 15 改成 16，触摸坐标行取它 +1 自动跟随。
+ * v0.17.0 那次是 13 项/15 行/line 0~14，电池行 15 正好贴在汇总行下面 ——
+ * 本版加了一项，15 就压在汇总行上了，而汇总行是 EVALUATION.md B2/B3 的判读锚点。
+ * **这个错没有编译报错，表现是屏幕上汇总行不见了。**
+ * **再加自检项之前，先改 bsp_caps.h 的 BSP_UI_STATUS_LINE。** */
 void bsp_selftest_board_specific(void)
 {
     test_psram();
@@ -396,6 +496,7 @@ void bsp_selftest_board_specific(void)
     test_mic();
     test_sd();
     test_imu();
+    test_imu_int();
 }
 
 /* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
@@ -492,6 +593,21 @@ static btn_view_t s_btns[] = {
 
 void bsp_button_monitor(void)
 {
+#if BSP_DEMO_BENCH
+    /* ⚠️ **判读台挂在这里是临时安排。** 正常位置是 main.cpp 的 loop()，
+     * 和 BSP_DEMO_GRAVITY 一样；挪不过去是因为 main.cpp 五块板共用，
+     * 而 geek 板正在被并行调试。geek 那条线收工后应当挪回去。
+     *
+     * 挂在按键监视里而不是别处，是因为它是 loop() 每轮都会调到的板级函数中
+     * **唯一与按键/串口这类「人机输入」同类的**一个 —— 放在 bsp_mic_meter()
+     * 或 bsp_touch_monitor() 里会更难找。
+     *
+     * ⚠️ 它跑在 20ms 节流**之前**：判读台的命令处理一旦开始就是阻塞的
+     * （录音 3 秒、手势 30 秒），节流对它没有意义，而放在节流之后
+     * 会让命令响应平白多等 20ms。 */
+    bsp_bench_poll();
+#endif
+
     static uint32_t last = 0;
     if (millis() - last < 20) return;
     last = millis();
