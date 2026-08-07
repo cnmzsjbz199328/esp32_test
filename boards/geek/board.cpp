@@ -162,6 +162,53 @@ static void lcd_pixel_native(uint16_t x, uint16_t y, uint16_t color)
     digitalWrite(BSP_PIN_LCD_CS, HIGH);
 }
 
+/* ── 可视宽度探针（v0.6.0，R2 复测）─────────────────────────
+ * 要回答的问题：RAW swapped 窗口声称可视 320x240，但本板屏幕资料是
+ * 1.14 吋 135x240 —— 物理上有没有 320 个像素列？
+ *
+ * ⚠️ **原来的判据「满屏无黑带」分不开两种情况**：
+ *   (A) 窗口正确，真是 320 宽；
+ *   (B) 窗口设大了，超出 135 的部分被物理裁掉 —— 屏幕照样填满、照样没黑带。
+ * 两种情况下「满屏无黑带」都成立，所以它不是判据。
+ *
+ * 本探针在 RAW 320 宽窗口里画四条**不同颜色**的竖线，位置是挑过的：
+ *   x=20  白  —— 左端参考，两种情况都该看得见（看不见说明别的地方就错了）
+ *   x=134 黄  —— **135 宽面板的最后一列**
+ *   x=200 青  —— 只有真 320 宽才画得到
+ *   x=319 红  —— **320 宽面板的最后一列**
+ *
+ * 判读（不需要字库，也不需要数像素）：
+ *   看见 白黄青红 四条，红在最右边缘 → 真 320 宽，原结论成立
+ *   只看见 白黄 两条，黄在最右边缘   → 实际可视 135，窗口设大了被裁
+ *
+ * 用颜色而不是编号刻度，是因为**数字要字库、而颜色只要能说出名字**；
+ * 且「最右边那条是什么颜色」这个问题比「最右边是第几条线」更不容易数错。 */
+void geek_lcd_width_probe(void)
+{
+    static const struct { uint16_t x; uint16_t color; const char* name; } marks[] = {
+        {  20, 0xFFFF, "白(左端参考)" },
+        { 134, 0xFFE0, "黄(135 宽面板的最后一列)" },
+        { 200, 0x07FF, "青(只有真 320 宽才画得到)" },
+        { 319, 0xF800, "红(320 宽面板的最后一列)" },
+    };
+
+    lcd_cmd(0x36);
+    lcd_data(BSP_LCD_MADCTL);
+    lcd_window_raw(0, 0, 319, 239);
+    lcd_fill_raw(320, 240, 0x0000);
+
+    for (size_t i = 0; i < sizeof(marks) / sizeof(marks[0]); i++) {
+        /* 3 px 宽，够看清又不至于把相邻标记糊在一起。
+         * x=319 那条要往左退 2 px 才画得下，否则窗口越界。 */
+        const uint16_t x0 = marks[i].x >= 2 ? (uint16_t)(marks[i].x - 2) : 0;
+        lcd_window_raw(x0, 0, marks[i].x, 239);
+        lcd_fill_raw((uint16_t)(marks[i].x - x0 + 1), 240, marks[i].color);
+        Serial.printf("[probe] raw x=%3u %s\n", marks[i].x, marks[i].name);
+    }
+
+    Serial.println("[probe] 看见四条(红在最右) = 真 320 宽；只看见白黄(黄在最右) = 实际 135，窗口被裁");
+}
+
 static void lcd_pixel(uint16_t x, uint16_t y, uint16_t color)
 {
     const lcd_geom_t& g = lcd_geom();

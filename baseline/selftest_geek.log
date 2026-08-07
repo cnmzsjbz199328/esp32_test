@@ -1,30 +1,41 @@
-ESP-ROM:esp32s3-20210327
-Build:Mar 27 2021
-rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
-mode:DIO, clock div:1
-geek v0.4.0 (draft) / api 1.0 / built Aug  7 2026
+geek v0.6.0 (draft) / api 1.0 / built Aug  7 2026
 [lcd] geom 0 visible 320x240
-[ui] clear
-geek v0.4.0 (draft) / api 1.0 / built Aug  7 2026
-[PASS] Chip   flash 16.0MB psram 2.0MB
+[ui] clear
+geek v0.6.0 (draft) / api 1.0 / built Aug  7 2026
+[PASS] Chip   flash 16.0MB psram present=1
 [PASS] Flash  16.0MB
+[PASS] PSRAM  2095103 B (2.0MB) rw255KB OK
 [PASS] USB    CDC/JTAG serial alive
 [WARN] LCD    ST7789 visible native 135x240 off52,40; judge corners by eye
 [PASS] SD     SDHC 29827MB rwOK
 [PASS] BOOT   GPIO0 idle=1, press test in loop
 [PASS] Pins   7/7 readback
-[WARN] ADC    GPIO6 raw=3593 2763mV, apply 0..3.3V to verify
+[WARN] ADC    GPIO6 raw=3815 2970mV, apply 0..3.3V to verify
 [WARN] I2C    empty; attach a known I2C target
 [WARN] UART   TX43 RX44 loopback bytes=0
-[PASS] WiFi   7 APs, RSSI -58
-7 PASS / 4 WARN / 0 FAIL
+[PASS] WiFi   9 APs, RSSI -41
+8 PASS / 4 WARN / 0 FAIL
 
-[btn] BOOT DOWN
-[lcd] geom 0 visible 320x240
-[retest] external interfaces
-[retest] UART TX43->RX44 bytes=0 short TX/RX to test
-[retest] UART continuity TX->RX=OPEN RX->TX=OPEN
-[retest] I2C SDA16 SCL17 found=0 attach known I2C target
-[retest] ADC GPIO6 raw=28 mv=25
-[retest] GPIO readback I2C_SDA=OK I2C_SCL=OK UART_TX=OK UART_RX=OK HDR_13=OK HDR_14=OK HDR_6=OK
-[btn] BOOT UP
+--- 采集条件 ---
+日期     : 2026-08-07
+版本     : geek v0.6.0 (draft) / api 1.0
+端口     : COM11（ESP32-S3-GEEK，MAC 8c:fd:49:93:77:f0）
+自检项数 : 12（v0.5.0 是 11 项，本版新增共享层的 PSRAM 读写比对）
+
+--- 与 v0.5.0 那轮的差异 ---
+  +1 PASS  PSRAM  2095103 B (2.0MB) rw255KB OK   ← 新增项，共享层升级
+   改文案  Chip   psram 2.0MB → psram present=1  ← 容量数字挪到 PSRAM 项，避免两处各记一遍
+
+7 PASS / 4 WARN → 8 PASS / 4 WARN。WARN 四项未变（LCD 需人判、ADC/I2C/UART 待外接）。
+
+--- ⚠️ 两项已知未决，不要当结论用 ---
+1. `LCD` 项恒 WARN 且**可视几何仍存疑**：日志里 `[lcd] geom 0 visible 320x240`
+   与 `[WARN] LCD ... visible native 135x240 off52,40` 互相矛盾。
+   「满屏无黑带」分不开「窗口正确」与「窗口过大被物理裁切」。
+   按 BOOT 键会画一张四色竖线探针图（白20/黄134/青200/红319），判读见
+   boards/geek/board.cpp 的 geek_lcd_width_probe() 注释。**本轮尚未判读。**
+2. `Pins 7/7 readback` **不构成排针连通的证据** —— 驱动与读回是同一根脚。
+   HDR_13/14/6 已于 v0.5.1 退回 [REF]。同日志里 UART 的 continuity 才是跨脚测法。
+
+--- 属环境量、不参与 diff 的 ---
+WiFi RSSI 与 AP 数、ADC GPIO6 的读数（悬空脚，raw 在 28~3673 之间跳过）。

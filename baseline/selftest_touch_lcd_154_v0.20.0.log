@@ -1,0 +1,60 @@
+touch_lcd_154 v0.19.0 (draft) / api 1.0 / built Aug  7 2026
+touch_lcd_154 v0.19.0 (draft) / api 1.0 / built Aug  7 2026
+[audio] ready: 16000 Hz, vol=75
+[mic] ES7210 ready: MIC1+MIC2, gain=24dB
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[PASS] PSRAM  8386183 B (8.0MB)
+[PASS] Flash  16.0MB
+[PASS] LCD    240x240 off0,0
+[PASS] I2C    15 18 40 6B | miss:- flaky:-
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[WARN] Touch  CST816 idB6 proj27 fw01, 需手指确认
+[PASS] TpInt  IO48 静0/测54 沿
+[PASS] WiFi   9 APs, RSSI -44
+[PASS] Btn    idle B1 K1 P1
+[PASS] Bat    raw1374 x3=4125mV 100% chg1
+[WARN] Audio  ES8311 id 8311 确认, 已发声, 需耳朵确认
+[WARN] Mic    ES7210 peak10, 需对麦确认
+[PASS] SD     SDHC 29820MB rwOK
+[PASS] IMU    QMI8658C 确认(rev7C) |a|=989mg 重力自洽
+[WARN] ImuInt IO6 零沿 DRDY99帧, CTRL9握手2次未done
+10 PASS / 4 WARN / 0 FAIL
+[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）
+
+--- 采集条件 ---
+日期     : 2026-08-07
+版本     : touch_lcd_154 v0.19.0 (draft) / api 1.0
+端口     : COM10（ESP32-S3，MAC 28:84:85:56:ec:38）
+工具链   : espressif32@7.0.1 / LovyanGFX 1.2.26
+自检项数 : 14（v0.18.2 是 13 项，本版新增 ImuInt）
+SD 卡    : **已插卡** —— 与 v0.18.2/v0.18.0/v0.16.0/v0.14.0 各轮都不同，
+           那四轮是空槽报 WARN。SD 由 WARN 变 PASS 是**卡回来了**，不是修好了什么。
+板子状态 : 平放桌面、静止（IMU 项的判读前提）
+
+--- 与 v0.18.2 那轮的差异（做 B3 逐行 diff 的人看这里）---
+计数 9 PASS/4 WARN → 10 PASS/4 WARN，两处变化互相独立，别读成一件事：
+
+  +1 PASS  SD    挂载失败(未插卡?) → SDHC 29820MB rwOK   ← 硬件持有者把卡插回去了
+  +1 WARN  ImuInt 本版新增的第 14 项，恒 WARN，含义见下
+
+--- ImuInt 恒为 WARN 的含义 ---
+**不是「还没做」，也不是「机器判不了」，而是「做了，结论是否定的」。**
+IO6 上在四种条件下都数到 0 个上升沿，而同一窗口内芯片确实按 ODR 出了 99 帧数据
+（那一路走 I2C 读 STATUS0.aDA，完全不经过这根引脚）。详见 SOURCES.md §4.13。
+这一项要变绿，得先搞清楚 IO6 到底接没接到 QMI8658 的中断脚 —— 不是改判据能解决的。
+
+--- 属环境量、不参与 diff 的 ---
+WiFi RSSI（本轮 9 APs / -44）、Mic peak（本轮 10）、电池毫伏级抖动、
+IMU 模长的个位数噪声（989mg，与 v0.18.2 的 990 同一静止姿态）。
+ImuInt 的 DRDY 帧数（本轮 99，期望 100）也属此类 —— 它是 ODR 的观测值，
+±几帧是窗口计时误差，不是变化。
+
+--- 一次未能复现的异常 ---
+六轮采集中有**一轮**（第 5 次）开机时报：
+
+  [audio] ES8311 @0x18 无应答
+  [audio] 初始化失败，本次开机不会有声音
+
+而同一次启动里，自检跑到 Audio 项时重新 init 又成功了。随后三轮均正常。
+**记为一次观察，不作结论** —— 1/6 的偶发，既没有复现条件也没有解释。
+下次再见到它，这条记录就是第二个数据点。

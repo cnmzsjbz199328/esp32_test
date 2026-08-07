@@ -20,7 +20,10 @@
 //    结论是否定的（五轮零沿），已实机回归，基线为 10 PASS / 4 WARN / 0 FAIL。
 // v0.20.0：新增阶段 2 判读台（BSP_DEMO_BENCH）。**自检项数不变，仍是 14 项**，
 //    判读台不参与自检、不影响基线日志，因此 BSP_UI_STATUS_LINE 不动。
-#define BSP_BOARD_VER_MINOR     20
+// v0.21.0：共享层 test_psram() 由「报容量」升级为「读写比对」，
+//    本板自检文案随之变化（PSRAM 行多出 rw<N>KB OK），项数不变仍是 14 项。
+//    改的是 lib/bsp_core，五块板共用 —— 但只有本板与 lcd_085、geek 调用它。
+#define BSP_BOARD_VER_MINOR     21
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1

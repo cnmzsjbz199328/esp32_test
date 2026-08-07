@@ -8,6 +8,7 @@
 #include "bsp_pins.h"
 
 void test_flash(void);
+void test_psram(void);
 void test_wifi(void);
 
 static SPIClass s_sd_spi(HSPI);
@@ -102,14 +103,19 @@ static bool sd_rw_check(void)
     return s.indexOf("geek-selftest") >= 0;
 }
 
+/* v0.6.0：PSRAM 的容量数字从本项**移走**了。
+ * 共享层的 PSRAM 项已经报容量并且**还做读写比对**，两处各记一遍同一个数
+ * 迟早会漂（hardware_config.md 的「音频/SD 未知」那一行就是这么多活了两个版本）。
+ * 本项只留下「这颗模组是不是 16MB Flash + 有 PSRAM」这个身份判断，
+ * 容量与可用性的结论去看 PSRAM 那一项。 */
 static void test_chip_identity(void)
 {
     const uint32_t flash = ESP.getFlashChipSize();
     const uint32_t psram = ESP.getPsramSize();
     bsp_selftest_report((flash >= 16u * 1024 * 1024 && psram >= 1900u * 1024)
                         ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
-                        "Chip", "flash %.1fMB psram %.1fMB",
-                        flash / 1048576.0, psram / 1048576.0);
+                        "Chip", "flash %.1fMB psram present=%d",
+                        flash / 1048576.0, psram > 0 ? 1 : 0);
 }
 
 static void test_boot_button(void)
@@ -210,6 +216,9 @@ void bsp_selftest_board_specific(void)
 {
     test_chip_identity();
     test_flash();
+    /* 共享层的读写比对版（lib/bsp_core/selftest.cpp）。v0.6.0 接入 ——
+     * 本板此前只有 Chip 项报的那个容量数字，而容量对证不到能用。 */
+    test_psram();
     test_usb_serial();
     test_lcd_bus();
     test_sd_card();
@@ -221,9 +230,15 @@ void bsp_selftest_board_specific(void)
     test_wifi();
 }
 
+void geek_lcd_width_probe(void);
+
 void geek_external_retest(void)
 {
     Serial.println("[retest] external interfaces");
+
+    /* R2 复测：可视宽度到底是 320 还是 135。判读方法见 board.cpp 里的注释。
+     * 放在 retest 开头 —— 后面那些串口输出会滚很多行，图先画上人才来得及看。 */
+    geek_lcd_width_probe();
 
     const int uart_bytes = uart_loopback_bytes();
     const bool tx_to_rx = gpio_continuity(BSP_PIN_UART_TX, BSP_PIN_UART_RX);
