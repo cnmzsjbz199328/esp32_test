@@ -89,7 +89,7 @@
 | BSP_PIN_SD_CLK | 16 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_SD_D0 | 17 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_SD_D1 | 18 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
-| BSP_PIN_TP_INT | 48 | Wiki | 官方表 IO48 TP_INT，中断未被使用或验证 |
+| BSP_PIN_TP_INT | 48 | 实机 | IrqCtl@0xFA EnTest 对照实测：关中断 0 个下降沿 / 开 EnTest 54 个 |
 | BSP_PIN_TP_RST | 47 | 实机 | 拉高后 0x15 才应答，复位脚身份确认 |
 | BSP_CST816_ADDR | 0x15 | 实机+Datasheet | 释放复位后三遍稳定应答 + CST816S Datasheet: 7-bit device address 0x15 |
 | BSP_PIN_BTN_BOOT | 0 | 实机+wiki | 实测：物理 BOOT 键 = GPIO0，官方名 KEY_MINUS |

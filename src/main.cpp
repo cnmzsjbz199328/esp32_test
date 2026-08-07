@@ -14,6 +14,8 @@ void bsp_led_rainbow_step(void);
 void bsp_led_clear(void);
 void bsp_button_monitor(void);
 void bsp_mic_meter(void);
+bool bsp_touch_init(void);
+void bsp_touch_monitor(void);
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
@@ -67,6 +69,14 @@ void setup()
     bsp_led_selftest_sweep();
 #endif
 
+    /* 触摸。与音频同理，初始化外设是应用的决定，不放进 bsp_board_init()。
+     * 这里失败不影响后续：自检的 Touch 项会自己再 init 一次并给出结论。 */
+#if BSP_HAS_TOUCH
+    if (!bsp_touch_init()) {
+        Serial.println("[touch] 初始化失败，本次开机无触摸");
+    }
+#endif
+
     bsp_selftest_begin();
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
@@ -79,6 +89,10 @@ void loop()
 #if BSP_UI_REALTIME
     bsp_button_monitor();
     bsp_mic_meter();
+
+#if BSP_HAS_TOUCH
+    bsp_touch_monitor();
+#endif
 
 #if BSP_HAS_RGB_LED
     static uint32_t led_last = 0;

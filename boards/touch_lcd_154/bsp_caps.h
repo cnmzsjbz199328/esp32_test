@@ -7,7 +7,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8 (16MB Flash / 8MB PSRAM)"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     13
+#define BSP_BOARD_VER_MINOR     14
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -16,10 +16,12 @@
 #define BSP_HAS_DISPLAY         1
 #define BSP_HAS_BACKLIGHT       1
 #define BSP_UI_REALTIME         1
-// 维持 0。v0.4.0 已确认 0x15 上有触摸芯片，但能力宏置 1 的含义是
-// 「有此外设**且 bsp_* 接口已实现**」（VERSIONING.md §2.1），而 bsp.h 里
-// 至今没有任何触摸接口。写完驱动再改回 1，那是 MINOR ①。见 SOURCES.md §4.5。
-#define BSP_HAS_TOUCH           0
+// v0.14.0 由 0 置 1：touch.cpp 实现了 bsp_touch_init/ready/read/chip_ids/
+// int_pulse_test 五个接口，「有此外设**且 bsp_* 接口已实现**」两个条件都满足
+// （VERSIONING.md §2.1）。这正是 v0.4.0 起 SOURCES.md §4.5 预告的那次 MINOR ①。
+// ⚠️ 置 1 只声称「能用」，不声称「验过」。ChipID@0xA7 仍**没有期望值可判**
+//    （寄存器声明书没印），所以自检 Touch 项恒为 WARN —— 与 ES7210/QMI8658 同类。
+#define BSP_HAS_TOUCH           1
 // v0.9.0 由 0 置 1：audio.cpp / mic.cpp / sdcard.cpp 三套接口已实现。
 // 与 BSP_HAS_BATTERY 同一个判据 —— draft 阶段只要求「有外设 + 接口已实现」。
 // v0.13.0 实机验证全部通过：**能出声**（听见 1kHz）、**能录音**（电平条随说话起伏）、
