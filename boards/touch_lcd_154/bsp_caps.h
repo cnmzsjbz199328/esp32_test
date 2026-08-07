@@ -18,7 +18,8 @@
 //    与 BOARD_MATRIX 验证列。
 #define BSP_BOARD_VER_MINOR     18
 // v0.18.1：BOOT 键去抖（真 bug，见 CHANGELOG）+ 三处排障输出。无能力变化。
-#define BSP_BOARD_VER_PATCH     1
+// v0.18.2：重力方向符号修正（实测三轴一致反于「比力」假设）。**修正本身待复验。**
+#define BSP_BOARD_VER_PATCH     2
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
