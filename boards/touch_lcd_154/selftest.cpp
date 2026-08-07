@@ -6,6 +6,9 @@
 #include "sdcard.h"
 #include "touch.h"
 #include "imu.h"
+#if BSP_DEMO_BENCH
+#include "bench.h"
+#endif
 
 #include <Wire.h>
 #include <string.h>
@@ -590,6 +593,21 @@ static btn_view_t s_btns[] = {
 
 void bsp_button_monitor(void)
 {
+#if BSP_DEMO_BENCH
+    /* ⚠️ **判读台挂在这里是临时安排。** 正常位置是 main.cpp 的 loop()，
+     * 和 BSP_DEMO_GRAVITY 一样；挪不过去是因为 main.cpp 五块板共用，
+     * 而 geek 板正在被并行调试。geek 那条线收工后应当挪回去。
+     *
+     * 挂在按键监视里而不是别处，是因为它是 loop() 每轮都会调到的板级函数中
+     * **唯一与按键/串口这类「人机输入」同类的**一个 —— 放在 bsp_mic_meter()
+     * 或 bsp_touch_monitor() 里会更难找。
+     *
+     * ⚠️ 它跑在 20ms 节流**之前**：判读台的命令处理一旦开始就是阻塞的
+     * （录音 3 秒、手势 30 秒），节流对它没有意义，而放在节流之后
+     * 会让命令响应平白多等 20ms。 */
+    bsp_bench_poll();
+#endif
+
     static uint32_t last = 0;
     if (millis() - last < 20) return;
     last = millis();
