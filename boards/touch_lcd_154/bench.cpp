@@ -10,6 +10,7 @@
 
 #include <SD_MMC.h>
 #include <math.h>
+#include <string.h>
 
 /* ── 录音回放 ──────────────────────────────────────────────
  * 判据分两层，管的是两件不同的事：
@@ -27,6 +28,75 @@
 #define BENCH_REC_MS        3000
 #define BENCH_AMBIENT_MS    600
 #define BENCH_CHUNK         512     /* 每次 I2S 读写的采样数 */
+
+typedef struct {
+    char        cmd;
+    const char* label;
+    int16_t     x, y, w, h;
+} bench_button_t;
+
+static const bench_button_t k_buttons[] = {
+    { 'g', "GEST",  10,  54, 220, 42 },
+    { 'y', "GYRO",  10, 108, 220, 42 },
+    { 'o', "ROT",   10, 162, 220, 42 },
+};
+
+static void bench_screen(const char* l0, const char* l1 = "", const char* l2 = "")
+{
+    bsp_ui_clear();
+    bsp_ui_status(0, "[bench]");
+    bsp_ui_status(2, "%s", l0);
+    bsp_ui_status(4, "%s", l1);
+    bsp_ui_status(6, "%s", l2);
+}
+
+void bsp_bench_menu(void)
+{
+    lcd.setRotation(0);
+    lcd.fillScreen(TFT_BLACK);
+    lcd.setTextSize(1);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    lcd.setCursor(8, 8);
+    lcd.print("BENCH ONLY - remaining");
+    lcd.setCursor(8, 24);
+    lcd.print("REC + BL done");
+
+    for (size_t i = 0; i < sizeof(k_buttons) / sizeof(k_buttons[0]); i++) {
+        const bench_button_t& b = k_buttons[i];
+        lcd.fillRoundRect(b.x, b.y, b.w, b.h, 4, TFT_DARKGREY);
+        lcd.drawRoundRect(b.x, b.y, b.w, b.h, 4, TFT_WHITE);
+        lcd.setTextSize(2);
+        lcd.setTextColor(TFT_WHITE, TFT_DARKGREY);
+        const int tx = b.x + (b.w - (int)strlen(b.label) * 12) / 2;
+        lcd.setCursor(tx, b.y + 13);
+        lcd.print(b.label);
+    }
+
+    lcd.setTextSize(1);
+    lcd.setTextColor(TFT_WHITE, TFT_BLACK);
+    lcd.setCursor(8, 224);
+    lcd.print("PWR hold 2s = power off");
+}
+
+static char bench_button_at(uint16_t x, uint16_t y)
+{
+    if (x < 5 || x > 235 || y < 44 || y > 222) return 0;
+    if (y < 102) return 'g';
+    if (y < 156) return 'y';
+    return 'o';
+}
+
+static bool bench_button_rect(char cmd, bench_button_t* out)
+{
+    for (size_t i = 0; i < sizeof(k_buttons) / sizeof(k_buttons[0]); i++) {
+        const bench_button_t& b = k_buttons[i];
+        if (b.cmd == cmd) {
+            if (out) *out = b;
+            return true;
+        }
+    }
+    return false;
+}
 
 /* 采一段，返回 RMS。sink 非空时同时落盘。 */
 static uint32_t capture_rms(uint32_t ms, File* sink, size_t* bytes_out)
@@ -65,6 +135,7 @@ static void bench_record_playback(void)
      * 与回声，本底会被抬高，比值随之变小 —— 判据会朝「更容易失败」的方向偏，
      * 那种偏差比朝「更容易通过」偏更隐蔽，因为它不会产生假阳性，只会让人
      * 反复重试并以为是硬件不稳。 */
+    bench_screen("REC TEST", "QUIET 0.6s", "");
     Serial.println("[bench] 正在量本底，请保持安静 0.6 秒...");
     const uint32_t ambient = capture_rms(BENCH_AMBIENT_MS, NULL, NULL);
 
@@ -79,10 +150,12 @@ static void bench_record_playback(void)
         return;
     }
 
+    bench_screen("REC TEST", "SPEAK NOW", "3 seconds");
     Serial.println("[bench] >>> 现在请正常音量说一句话（3 秒）<<<");
     size_t bytes = 0;
     const uint32_t speech = capture_rms(BENCH_REC_MS, &f, &bytes);
     f.close();
+    bench_screen("REC DONE", "writing SD", "");
 
     Serial.printf("[bench] 录完：本底RMS=%u 语音RMS=%u 倍数=%.1f 落盘=%u字节\n",
                   (unsigned)ambient, (unsigned)speech,
@@ -103,23 +176,31 @@ static void bench_record_playback(void)
         Serial.println("[bench] 回读失败 —— 写进去了但读不回来，这是 SD 的问题");
         return;
     }
+    bench_screen("PLAYBACK", "listen now", "");
     Serial.printf("[bench] >>> 回放中（%u 字节）请听 <<<\n", (unsigned)r.size());
 
     static int16_t pb[BENCH_CHUNK];
     size_t played = 0;
+    bsp_audio_amp(true);
     while (r.available()) {
         const size_t got = r.read((uint8_t*)pb, sizeof(pb));
         if (got < sizeof(int16_t)) break;
         bsp_audio_write_mono(pb, got / sizeof(int16_t));
         played += got;
     }
+    memset(pb, 0, sizeof(pb));
+    bsp_audio_write_mono(pb, BENCH_CHUNK);
+    bsp_audio_amp(false);
     r.close();
 
     Serial.printf("[bench] 回放完毕，读出 %u 字节（写入 %u）\n",
                   (unsigned)played, (unsigned)bytes);
+    bench_screen("PLAYBACK DONE", "same sentence?", "tell Codex");
     Serial.println("[bench] ❓ 人判据：放出来的是你刚说的那句话吗？");
     Serial.println("[bench]    是 → DIN/SD/DOUT 三条链路一次串通");
     Serial.println("[bench]    只有沙沙声 → 机器判据可能被噪声蒙过，DIN 存疑");
+    delay(1200);
+    bsp_bench_menu();
 }
 
 /* ── 手势捕获 ──────────────────────────────────────────────
@@ -134,20 +215,50 @@ static void bench_gestures(void)
         return;
     }
 
-    Serial.println("[bench] >>> 30 秒手势捕获：上滑/下滑/左滑/右滑/双击/长按各做一次 <<<");
+    bench_screen("GESTURES 45s", "need: 01 02 03 04", "05 0B 0C");
+    bsp_ui_status(8, "01up 02dn 03lf 04rt");
+    bsp_ui_status(9, "05clk 0Bdbl 0Clong");
+    Serial.println("[bench] >>> 45 秒手势捕获：上滑/下滑/左滑/右滑/单击/双击/长按各做一次 <<<");
 
     uint16_t tally[256] = { 0 };
     uint8_t  last_g   = 0xFF;
     bool     was_down = false;
+    int      shown    = 0;
+    uint32_t last_sec = 999;
+    bool seen_up = false, seen_down = false, seen_left = false, seen_right = false;
+    bool seen_click = false, seen_dclick = false, seen_long = false;
 
     const uint32_t t0 = millis();
-    while (millis() - t0 < 30000) {
+    while (millis() - t0 < 45000) {
+        const uint32_t elapsed = millis() - t0;
+        const uint32_t sec_left = 45 - elapsed / 1000;
+        if (sec_left != last_sec) {
+            last_sec = sec_left;
+            bsp_ui_status(7, "left %2lus", (unsigned long)sec_left);
+        }
+
         bsp_touch_point_t p;
         const bool down = bsp_touch_read(&p);
 
         if (down && p.gesture != 0 && p.gesture != last_g) {
             last_g = p.gesture;
             tally[p.gesture]++;
+            if (p.gesture == 0x01) seen_up = true;
+            if (p.gesture == 0x02) seen_down = true;
+            if (p.gesture == 0x03) seen_left = true;
+            if (p.gesture == 0x04) seen_right = true;
+            if (p.gesture == 0x05) seen_click = true;
+            if (p.gesture == 0x0B) seen_dclick = true;
+            if (p.gesture == 0x0C) seen_long = true;
+            bsp_ui_status(11 + (shown % 5), "%02X %-6s x%3u y%3u",
+                          p.gesture, bsp_touch_gesture_name(p.gesture), p.x, p.y);
+            bsp_ui_status(8, "%c01up %c02dn %c03lf %c04rt",
+                          seen_up ? '*' : '.', seen_down ? '*' : '.',
+                          seen_left ? '*' : '.', seen_right ? '*' : '.');
+            bsp_ui_status(9, "%c05clk %c0Bdbl %c0Clong",
+                          seen_click ? '*' : '.', seen_dclick ? '*' : '.',
+                          seen_long ? '*' : '.');
+            shown++;
             Serial.printf("[bench] 手势 0x%02X = %-6s  (x=%3u y=%3u)\n",
                           p.gesture, bsp_touch_gesture_name(p.gesture), p.x, p.y);
         }
@@ -156,6 +267,8 @@ static void bench_gestures(void)
         delay(15);
     }
 
+    bench_screen("GESTURES DONE", seen_dclick ? "0B double seen" : "0B double MISSING",
+                 "tell Codex");
     Serial.println("[bench] 30 秒结束，汇总：");
     int kinds = 0;
     for (int g = 1; g < 256; g++) {
@@ -167,6 +280,11 @@ static void bench_gestures(void)
     Serial.printf("[bench] 共 %d 种手势码。**码值与动作的对应要你自己核**：\n", kinds);
     Serial.println("[bench] 上面每一行印出来的名字是「按手册映射翻译的」，");
     Serial.println("[bench] 你做的动作和翻译对不上，说明那张映射表错了 —— 那正是本项要查的。");
+    if (!seen_dclick) {
+        Serial.println("[bench] ⚠️ 本轮未见 0x0B(dclick)。若你确实双击了，双击映射不能标 OK。");
+    }
+    delay(1200);
+    bsp_bench_menu();
 }
 
 /* ── 背光 PWM ──────────────────────────────────────────────
@@ -180,6 +298,7 @@ static void bench_gestures(void)
 
 static void bench_backlight(void)
 {
+    bench_screen("BACKLIGHT", "watch 6s", "smooth?");
     Serial.println("[bench] >>> 背光扫描：暗 → 亮 → 暗，约 6 秒，请盯着屏幕 <<<");
 
     ledcSetup(BENCH_BL_CH, BENCH_BL_FREQ, BENCH_BL_BITS);
@@ -195,10 +314,13 @@ static void bench_backlight(void)
     pinMode(BSP_PIN_LCD_BL, OUTPUT);
     digitalWrite(BSP_PIN_LCD_BL, HIGH);
 
+    bench_screen("BACKLIGHT DONE", "smooth?", "tell Codex");
     Serial.println("[bench] 扫描结束，背光已恢复常亮");
     Serial.println("[bench] ❓ 人判据：亮度是**连续**变化的吗？");
     Serial.println("[bench]    连续渐变 → LEDC 调光成立，原理图那条推断得到实机背书");
     Serial.println("[bench]    只有全亮/全灭两档 → 该脚不是这么驱动的，回去看原理图");
+    delay(1200);
+    bsp_bench_menu();
 }
 
 /* ── 陀螺积分自洽 ──────────────────────────────────────────
@@ -221,16 +343,27 @@ static void bench_gyro(void)
         return;
     }
 
+    bench_screen("GYRO 8s", "turn 90 deg", "then return");
     Serial.println("[bench] >>> 8 秒：把板子绕**一根轴**慢慢转 90°，再转回原位 <<<");
     Serial.println("[bench]     （慢一点，2 秒转过去、停一下、2 秒转回来）");
 
     double cum[3] = { 0, 0, 0 };
     double peak[3] = { 0, 0, 0 };
     int    maxw[3] = { 0, 0, 0 };
+    uint32_t last_sec = 999;
+    uint32_t last_lcd = 0;
 
     uint32_t last = micros();
     const uint32_t t0 = millis();
     while (millis() - t0 < 8000) {
+        const uint32_t elapsed = millis() - t0;
+        const uint32_t sec_left = 8 - elapsed / 1000;
+        if (sec_left != last_sec) {
+            last_sec = sec_left;
+            bsp_ui_status(8, "left %lus", (unsigned long)sec_left);
+            bsp_ui_status(10, "turn, stop, return");
+        }
+
         bsp_imu_raw_t r;
         if (!bsp_imu_read(&r)) { delay(5); continue; }
 
@@ -247,6 +380,11 @@ static void bench_gyro(void)
             cum[a] += dps * dt;
             if (fabs(cum[a]) > fabs(peak[a])) peak[a] = cum[a];
         }
+        if (millis() - last_lcd > 120) {
+            last_lcd = millis();
+            bsp_ui_status(12, "X%+5.0f Y%+5.0f", cum[0], cum[1]);
+            bsp_ui_status(14, "Z%+5.0f deg", cum[2]);
+        }
         delay(5);
     }
 
@@ -259,16 +397,23 @@ static void bench_gyro(void)
                       axis[a], peak[a], cum[a], maxw[a], a == dom ? "  <- 主轴" : "");
     }
 
+    bsp_ui_status(12, "main g%c peak %.0f", axis[dom], peak[dom]);
+    bsp_ui_status(14, "final %.0f deg", cum[dom]);
+
     const double pk = fabs(peak[dom]), fin = fabs(cum[dom]);
     if (pk >= 60.0 && pk <= 130.0 && fin <= 30.0) {
+        bench_screen("GYRO PASS", "scale roughly OK", "still REF");
         Serial.println("[bench] 机器判据 PASS：主轴峰值落在 90°±，且转回后归零");
         Serial.println("[bench] ⚠️ 这只把 GYR_LSB_PER_DPS 从「没碰过」变成「量级对得上」，");
         Serial.println("[bench]    它仍然是 [REF] —— 排除得掉差一档，排除不掉 ±10%。");
     } else {
+        bench_screen("GYRO NOT PASS", "can retry y", "");
         Serial.println("[bench] 机器判据 未过。峰值远大于 90° → 比例偏小（量程档位存疑）；");
         Serial.println("[bench]    峰值远小于 90° → 比例偏大，或转得太慢被死区吃掉了；");
         Serial.println("[bench]    终值不归零 → 没转回原位，或零偏太大。可重跑。");
     }
+    delay(1200);
+    bsp_bench_menu();
 }
 
 /* ── LCD rotation ─────────────────────────────────────────
@@ -296,6 +441,8 @@ static void bench_rotation(void)
     Serial.println("[bench] ❓ 人判据：三档里有没有哪一档出现平移、切边或花屏？");
     Serial.println("[bench]    都正常 → BSP_LCD_MEM_W/H 的 240x320 得到实机背书");
     Serial.println("[bench]    某档被切掉一条 → GRAM 几何或 offset 在该档下不对");
+    delay(1200);
+    bsp_bench_menu();
 }
 
 static void bench_help(void)
@@ -326,8 +473,25 @@ void bsp_bench_poll(void)
         bsp_bench_banner();
     }
 
-    if (!Serial.available()) return;
-    const int c = Serial.read();
+    int c = -1;
+    if (Serial.available()) {
+        c = Serial.read();
+    } else {
+        static bool was_down = false;
+        bsp_touch_point_t p;
+        const bool down = bsp_touch_read(&p);
+        if (down && !was_down) {
+            c = bench_button_at(p.x, p.y);
+            bench_button_t b;
+            if (c && bench_button_rect((char)c, &b)) {
+                lcd.drawRoundRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4, 5, TFT_GREEN);
+            }
+            Serial.printf("[bench] touch x=%u y=%u -> %c\n",
+                          p.x, p.y, c ? (char)c : '-');
+        }
+        was_down = down;
+        if (c <= 0) return;
+    }
 
     switch (c) {
         case 'r': bench_record_playback(); break;

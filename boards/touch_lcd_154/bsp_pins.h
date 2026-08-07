@@ -26,7 +26,7 @@
 #define BSP_PIN_LCD_DC      45   // [OK] 标定图正常，显示链路整体验证
 #define BSP_PIN_LCD_RST     40   // [OK] 标定图正常，显示链路整体验证
 #define BSP_PIN_LCD_CS      21   // [OK] 标定图正常，显示链路整体验证
-#define BSP_PIN_LCD_BL      46   // [OK] 高电平点亮，实机屏幕亮起
+#define BSP_PIN_LCD_BL      46   // [OK] 高电平点亮；v0.22.0 实机 PWM 扫描为连续渐变
 #define BSP_LCD_SPI_HOST    SPI2_HOST // [OK] 随显示链路整体验证
 #define BSP_LCD_SPI_FREQ    40000000 // [OK] 该频率下实机无花屏，未上探极限
 
@@ -34,8 +34,8 @@
 // 官方 wiki：控制器 GRAM 为 240x320，屏本身 240(H)x240(V)，「内部 RAM 未被用满」
 #define BSP_LCD_W           240  // [OK] 自检 LCD 项报 240x240
 #define BSP_LCD_H           240  // [OK] 自检 LCD 项报 240x240
-#define BSP_LCD_MEM_W       240  // [DOC] wiki 称 GRAM 240x320，rotation 0 下未被检验
-#define BSP_LCD_MEM_H       320  // [DOC] wiki 称 GRAM 240x320，rotation 0 下未被检验
+#define BSP_LCD_MEM_W       240  // [OK] rotation 1/2/3 标定图无平移、切边、花屏
+#define BSP_LCD_MEM_H       320  // [OK] rotation 1/2/3 标定图无平移、切边、花屏
 #define BSP_LCD_OFFSET_X    0    // [OK] 标定图四色边框贴满四边，无平移
 #define BSP_LCD_OFFSET_Y    0    // [OK] 标定图四色边框贴满四边，无平移
 #define BSP_LCD_INVERT      true // [OK] 标定图未反色，改 false 会整体反色
@@ -121,7 +121,7 @@
 // DIN 是**输入**方向，「听见 1kHz」一点都证不到它 —— 放音走 DOUT。
 // 自检 Mic 项 peak 非 0 也不够：底噪与串扰同样非 0。
 // 判据只有 hardware_config.md §7 那一条，v0.13.0 实机执行通过。
-#define BSP_PIN_I2S_DIN     11   // [OK] 对麦说话时屏幕底部电平条随之起伏
+#define BSP_PIN_I2S_DIN     11   // [OK] 说话 RMS≥本底×4 且录音写卡回放为原句；电平条也随说话起伏
 #define BSP_PIN_I2S_DOUT    12   // [OK] 听见 1kHz，放音链路整体验证
 
 // ============================================================================
@@ -159,7 +159,7 @@
 // 陀螺仪换算比例。CTRL3=0x53 的 gFS<2:0>=101，手册 CTRL3 表为 ±512 dps ⇒ 32768/512 = 64。
 // [REF] 而非 [OK]：加速度那条「静止必为 1g」的判据在陀螺仪上**没有对应物** ——
 // 静止时角速度就是 0，而 0 证不出比例。要转 [OK] 得靠转台或已知角速度。
-#define BSP_QMI8658_GYR_LSB_PER_DPS 64 // [REF] QMI8658C Datasheet CTRL3 表：gFS=101 为 ±512 dps，32768/512
+#define BSP_QMI8658_GYR_LSB_PER_DPS 64 // [REF] QMI8658C Datasheet CTRL3 表；v0.22.0 实机积分只证量级对得上，排除不掉 ±10%
 
 // 温度换算。[REF] 同理：实机读数 31.9°C 落在合理区间，但「室温大概是这个数」
 // 不是判据 —— 没有第二支温度计，就没有独立结论。

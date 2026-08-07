@@ -28,3 +28,4 @@
 
 void bsp_bench_poll(void);   /* 每轮 loop() 调一次，非阻塞地收命令 */
 void bsp_bench_banner(void); /* 开机提示，放在自检汇总行之后 */
+void bsp_bench_menu(void);   /* 在 LCD 上画 5 个触摸按钮 */

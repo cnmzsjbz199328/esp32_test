@@ -8,7 +8,7 @@
 | 板级 ID | 板级名称 | 当前版本 | 成熟度 | 显示 | 触摸 | 背光 | 音频 | SD | 姿态 | 验证状态 |
 |---|---|---|---|:--:|:--:|:--:|:--:|:--:|:--:|---|
 | `lcd_085` | ESP32-S3-LCD-0.85 | v0.11.0 | draft | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | 参数经六次实机验证；⚠️ **基线待回归** —— 共享层 PSRAM 自检已升级为读写比对，本板当时未接开发机，接上跑一次即可关闭 |
-| `touch_lcd_154` | ESP32-S3-Touch-LCD-1.54 | v0.21.0 | draft | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 14 项已回归，10 PASS / 4 WARN / 0 FAIL；触摸坐标与 IMU 轴向均实机判读通过；⚠️ IMU_INT(IO6) 实机零沿、已停止追查；⚠️ 电池两个数已永久搁置，因此本板不会进 verified |
+| `touch_lcd_154` | ESP32-S3-Touch-LCD-1.54 | v0.22.0 | draft | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 14 项已回归，10 PASS / 4 WARN / 0 FAIL；阶段 2 中 REC/BL/GYRO/ROT/PWR 实机通过，GEST 双击 0x0B 未检出；⚠️ IMU_INT(IO6) 实机零沿、已停止追查；⚠️ 电池两个数已永久搁置，因此本板不会进 verified |
 | `epaper_154` | ESP32-S3-ePaper-1.54 | v0.3.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**、Datasheet 与官方 Demo 三方互证；无实物，无一 `[OK]` |
 | `amoled_206` | ESP32-S3-Touch-AMOLED-2.06 | v0.4.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**与 Demo 源码重建；无实物，无一 `[OK]` |
 | `geek` | ESP32-S3-GEEK | v0.6.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 实物已接入，12 项 8 PASS / 4 WARN / 0 FAIL；LCD 链路、TF 卡 rwOK、BOOT 已实机验证；⚠️ 排针三根退回 `[REF]`（pad readback 证不到排针连通）；⚠️ 可视几何 320x240 与资料 135x240 冲突，**待刻度图复测**；UART/I2C/ADC 暂缓 |

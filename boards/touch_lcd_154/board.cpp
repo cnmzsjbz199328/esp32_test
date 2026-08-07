@@ -32,7 +32,7 @@ void bsp_board_init(void)
 
 void bsp_power_off(void)
 {
-    /* 未实测。USB 供电时锁存断开通常无效果，main.cpp 长按 PWR 后已有相应提示。 */
+    /* v0.22.0 实机验证：拔 USB 后长按 PWR 2 秒，板子断电。 */
     digitalWrite(BSP_PIN_BAT_EN, LOW);
 }
 

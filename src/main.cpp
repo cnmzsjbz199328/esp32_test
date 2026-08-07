@@ -16,9 +16,15 @@ void bsp_button_monitor(void);
 void bsp_mic_meter(void);
 bool bsp_touch_init(void);
 void bsp_touch_monitor(void);
+bool bsp_imu_init(void);
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
+#if BSP_DEMO_BENCH
+void bsp_bench_poll(void);
+void bsp_bench_banner(void);
+void bsp_bench_menu(void);
+#endif
 
 /* 重力小球判读工具（板级可选）。BOOT 键进出，默认关闭。
  * 开着的时候它独占屏幕 —— 电平条与电池行会画在小球上面，
@@ -99,6 +105,21 @@ void setup()
     }
 #endif
 
+#if BSP_HAS_IMU
+    bsp_imu_init();
+#endif
+
+#if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
+    bsp_ui_clear();
+    bsp_ui_printf("%s\n", bsp_version_string());
+    bsp_ui_printf("BENCH ONLY\n");
+#if BSP_DEMO_BENCH
+    bsp_bench_banner();
+    bsp_bench_menu();
+#endif
+    return;
+#endif
+
     bsp_selftest_begin();
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
@@ -115,6 +136,32 @@ void setup()
 void loop()
 {
 #if BSP_UI_REALTIME
+#if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
+{
+#if BSP_DEMO_BENCH
+    bsp_bench_poll();
+#endif
+    static uint32_t pwr_down_at = 0;
+    if (bsp_button_pressed(BSP_BTN_PWR)) {
+        if (pwr_down_at == 0) pwr_down_at = millis();
+        else if (millis() - pwr_down_at > 2000) {
+            bsp_ui_clear();
+            bsp_ui_printf("BYE\n");
+            delay(400);
+            bsp_power_off();
+            delay(2000);
+            pwr_down_at = 0;
+            bsp_ui_clear();
+            bsp_ui_printf("USB powered:\nlatch off has\nno effect\n");
+            delay(1500);
+        }
+    } else {
+        pwr_down_at = 0;
+    }
+    return;
+}
+#endif
+
 #if BSP_DEMO_GRAVITY
     /* BOOT 边沿进出 demo。KEY 已经占给了 1kHz 试音、PWR 长按是关机，
      * BOOT 是三颗里唯一没有别的用途的。

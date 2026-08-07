@@ -65,8 +65,8 @@ v0.5.0 起本板有实物，`[OK]` 表示本仓库固件已在实物上跑通过
 | BSP_LCD_H | 240 | 示例 | 示例 LCD_HEIGHT |
 | BSP_LCD_MEM_W | 240 | Datasheet | ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit |
 | BSP_LCD_MEM_H | 320 | Datasheet | ST7789P3 Datasheet: Frame Memory Size 240 x 320 x 18-bit |
-| BSP_LCD_OFFSET_X | 52 | 示例 | 示例 LCD_SetWindow Xstart+52 |
-| BSP_LCD_OFFSET_Y | 40 | 示例 | 示例 LCD_SetWindow Ystart+40 |
+| BSP_LCD_OFFSET_X | 53 | 实机 | 实测 raw-y 可视区 [53,187]，两批盲测一致 |
+| BSP_LCD_OFFSET_Y | 40 | 实机 | 实测 raw-x 可视区 [40,279]，两批盲测一致 |
 | BSP_LCD_INVERT | true | 示例 | 示例 LCD_Init 发 0x21 INVON |
 | BSP_LCD_MADCTL | 0x70 | 示例 | 示例 LCD_Init 发 0x36 = 0x70 |
 | BSP_PIN_SD_CLK | 36 | 实机+原理图+示例 | 实物 SDHC 29827MB rwOK，小文件写入读回比对通过 |

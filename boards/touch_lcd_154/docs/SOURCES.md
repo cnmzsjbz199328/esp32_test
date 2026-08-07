@@ -64,13 +64,13 @@
 | BSP_PIN_LCD_DC | 45 | 实机 | 标定图正常，显示链路整体验证 |
 | BSP_PIN_LCD_RST | 40 | 实机 | 标定图正常，显示链路整体验证 |
 | BSP_PIN_LCD_CS | 21 | 实机 | 标定图正常，显示链路整体验证 |
-| BSP_PIN_LCD_BL | 46 | 实机 | 高电平点亮，实机屏幕亮起 |
+| BSP_PIN_LCD_BL | 46 | 实机 | 高电平点亮；v0.22.0 实机 PWM 扫描为连续渐变 |
 | BSP_LCD_SPI_HOST | SPI2_HOST | 实机 | 随显示链路整体验证 |
 | BSP_LCD_SPI_FREQ | 40000000 | 实机 | 该频率下实机无花屏，未上探极限 |
 | BSP_LCD_W | 240 | 实机 | 自检 LCD 项报 240x240 |
 | BSP_LCD_H | 240 | 实机 | 自检 LCD 项报 240x240 |
-| BSP_LCD_MEM_W | 240 | Wiki | wiki 称 GRAM 240x320，rotation 0 下未被检验 |
-| BSP_LCD_MEM_H | 320 | Wiki | wiki 称 GRAM 240x320，rotation 0 下未被检验 |
+| BSP_LCD_MEM_W | 240 | 实机 | rotation 1/2/3 标定图无平移、切边、花屏 |
+| BSP_LCD_MEM_H | 320 | 实机 | rotation 1/2/3 标定图无平移、切边、花屏 |
 | BSP_LCD_OFFSET_X | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
 | BSP_LCD_OFFSET_Y | 0 | 实机 | 标定图四色边框贴满四边，无平移 |
 | BSP_LCD_INVERT | true | 实机 | 标定图未反色，改 false 会整体反色 |
@@ -85,7 +85,7 @@
 | BSP_QMI8658_ADDR | 0x6B | 实机+wiki | 三遍稳定在线，wiki 载明为 QMI8658 |
 | BSP_QMI8658_ACC_LSB_PER_G | 4096 | 实机+Datasheet | 实机静止模长 4042/3987 LSB 均为 1g，与 QMI8658C Datasheet Table 7 (±8g → 4,096 LSB/g) 一致 |
 | BSP_QMI8658_CHIP_ID | 0x05 | 实机+Datasheet | 实机读 0x00 = 0x05，与 QMI8658C Datasheet Table 23 (WHO_AM_I 0x05) 一致 |
-| BSP_QMI8658_GYR_LSB_PER_DPS | 64 | Datasheet | QMI8658C Datasheet CTRL3 表：gFS=101 为 ±512 dps，32768/512 |
+| BSP_QMI8658_GYR_LSB_PER_DPS | 64 | Datasheet | QMI8658C Datasheet CTRL3 表；v0.22.0 实机积分只证量级对得上，排除不掉 ±10% |
 | BSP_QMI8658_TEMP_LSB_PER_C | 256 | Datasheet | QMI8658C Datasheet §5.2：(1/256)°C per LSB |
 | BSP_PIN_BAT_ADC | 1 | 实机 | 接锂电池后 10 次开机稳定读出 raw≈1370mV，悬空脚不会给出这个值 |
 | BSP_BAT_ADC_RATIO | 3.0f | 原理图 | 原理图上臂 R27(200K) + 下臂 R32(100K)，(200K+100K)/100K = 3.0 |
@@ -96,7 +96,7 @@
 | BSP_PIN_I2S_MCLK | 8 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_I2S_BCLK | 9 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_I2S_LRCK | 10 | 实机 | 听见 1kHz，放音链路整体验证 |
-| BSP_PIN_I2S_DIN | 11 | 实机 | 对麦说话时屏幕底部电平条随之起伏 |
+| BSP_PIN_I2S_DIN | 11 | 实机 | 说话 RMS≥本底×4 且录音写卡回放为原句；电平条也随说话起伏 |
 | BSP_PIN_I2S_DOUT | 12 | 实机 | 听见 1kHz，放音链路整体验证 |
 | BSP_PIN_SD_D2 | 13 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
 | BSP_PIN_SD_D3 | 14 | 实机 | 6 次冷启动 SD_MMC 4-bit 挂载 + rw 校验通过 |
@@ -123,9 +123,10 @@
   - ❌ `REVISION_ID`(0x01) **不可用作判据** —— 手册自己就有两个值，实机是第三个（§4.12）。
 
 - **音频与 SD 的十二根线全部实测通过**（IO7~IO18）。放音五根由「听见 1kHz」坐实，
-  录音的 `I2S_DIN`(IO11) 由「电平条随说话起伏」单独坐实 —— 那五根一点都证不到它，
+  录音的 `I2S_DIN`(IO11) 由「电平条随说话起伏」和 v0.22.0「说话 RMS≥本底×4、写卡回读字节相等、回放为原句」单独坐实 —— 那五根一点都证不到它，
   两组线不同，判据也必须不同。SD 六根由 6 次冷启动 `rwOK` 坐实。
 - **`BSP_PIN_BAT_EN`(IO2) 锁存已证实**：拔掉 USB 后板子继续运行。
+- **`bsp_power_off()` 已证实**：v0.22.0 拔掉 USB 后长按 PWR 2 秒，板子断电。
 - **ES8311 身份已证实** —— 实机读 0xFD/0xFE = 0x83/0x11，与手册期望值一致。
   剩下三颗（ES7210 @0x40、QMI8658 @0x6B、CST816 @0x15）仍只有「地址在线 + wiki 载明」，
   一个 chip-id 都没读。ES7210 拿到的 11 页是产品简介、CST816S 手册没印 ChipID 期望值，
@@ -136,7 +137,8 @@
   没有独立测量就没有独立结论。**这是 verified 的最后一道硬门槛之一。**
 - **`BSP_PIN_CHARGE_STAT`(IO3) 仍是 `[DOC]`**：满电时自检恒报 `chg1`，
   **无法证伪** —— 要放电到 4.0V 以下再插 USB 才测得出（0.85 板挂着同一条遗留）。
-- rotation≠0 时的 GRAM 行为。
+- **rotation≠0 时的 GRAM 行为已证实**：v0.22.0 的 rotation 1/2/3 标定图无平移、切边、花屏，
+  `BSP_LCD_MEM_W/H = 240x320` 由 `[DOC]` 转 `[OK]`。
 - **`BSP_PIN_IMU_INT`(IO6)：已由硬件持有者决定「停在这里，不再追」**（2026-08-07）。
   标记维持 `[DOC]`，性质在 v0.19.0 变了 —— 从「没测过」变成
   「测了，五轮零沿，结论是否定的」。引脚表两个来源都说 IO6，行为对不上，
@@ -317,7 +319,7 @@ v0.15.0 明确列为「实测证不了」的那两件事，也各有了下落：
 2. **背光 PWM 可调性 (BSP_PIN_LCD_BL)**：
    - 原理图确认：`LCD_BL` (GPIO46) 通过 10K 电阻 R8 连接 N-MOSFET Q1 (DMG1012T-7) 的栅极 (Gate)，控制 LCD 背光 LED_K 引脚接地。
    - 硬件机制：MOSFET 电子开关支持高频 switching，GPIO46 可直接配置 ESP32-S3 的 LEDC (PWM) 模块进行占空比调光。高电平为 100% 亮度。
-   - 结论：**背光硬件上完全支持 PWM 调光 (`[REF]`)。**
+   - 结论：**背光硬件上完全支持 PWM 调光；v0.22.0 实机扫描确认为连续渐变。**
 
 3. **与 [OK] 实机验证值的冲突检查**：
    - 逐项核对原理图网络：`LCD_CS(IO21)`, `LCD_CLK(IO38)`, `LCD_DIN(IO39)`, `LCD_RST(IO40)`, `LCD_DC(IO45)`, `LCD_BL(IO46)`, `TP_SDA(IO42)`, `TP_SCL(IO41)`, `TP_RST(IO47)`, `KEY_MINUS(IO0)`, `KEY_PLUS(IO4)`, `KEY_PWR(IO5)` 均与原理图网络标号完全一致，**无任何冲突**。
