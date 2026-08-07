@@ -20,6 +20,17 @@ uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
 
+/* 电池状态刷新行的屏幕行号。**必须由板级给出**，因为它取决于该板自检有几项：
+ * 版本行 + N 项 + 汇总行占满 line 0..N+1，状态行只能从 N+2 起。
+ * 压到汇总行上去，EVALUATION.md B2/B3 的判读锚点就没了。
+ *
+ * v0.17.0 之前这里写死 14。touch_lcd_154 从 11 项一路加到 13 项，
+ * 14 恰好正中汇总行 —— 而这个错在屏幕上表现为「汇总行不见了」，
+ * 不是编译错误。板级不定义就退回 14，与改动前行为一致。 */
+#ifndef BSP_UI_STATUS_LINE
+#define BSP_UI_STATUS_LINE 14
+#endif
+
 void setup()
 {
     bsp_board_init();      // 必须第一句：拉高电源锁存
@@ -138,7 +149,7 @@ void loop()
     static uint32_t last = 0;
     if (millis() - last > 500) {
         last = millis();
-        bsp_ui_status(14, "%lus %umV %d%% c%d",
+        bsp_ui_status(BSP_UI_STATUS_LINE, "%lus %umV %d%% c%d",
                       millis() / 1000,
                       (unsigned)bsp_battery_mv(),
                       bsp_battery_level(),

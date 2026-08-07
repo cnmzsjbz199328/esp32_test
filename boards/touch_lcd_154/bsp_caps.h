@@ -7,7 +7,14 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8 (16MB Flash / 8MB PSRAM)"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     14
+// 版本号在这里跳过 0.14.0 又落到 0.17.0，两处都是有意的：
+//   v0.14.0 触摸（BSP_HAS_TOUCH 0→1）与 v0.15.0/v0.16.0 姿态是**两条并行开发线**，
+//   先落地的先用小号以避免同号异物；姿态线因此从 0.13.0 直接跳到 0.15.0。
+//   v0.17.0 是两条线合并本身 —— 合并产生了一个**双方都没跑过的固件**：
+//   触摸那轮跑的是 12 项（无 IMU），姿态那轮跑的也是 12 项（无 Touch/TpInt），
+//   合并后是 13 项。三份固件互不相同，前两份的日志都不是这一份的证据。
+// ⚠️ v0.17.0 的自检结果**未经实机回归**，见 CHANGELOG [0.17.0] 与 BOARD_MATRIX 验证列。
+#define BSP_BOARD_VER_MINOR     17
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -40,4 +47,20 @@
 //    这是本板距离 v1.0.0/verified 的**唯一**缺口，见 hardware_config.md 表下那段。
 #define BSP_HAS_BATTERY         1
 #define BSP_HAS_PWR_LATCH       1
+// v0.15.0 由无到有：imu.cpp 实现了 bsp_imu_init/ready/read/chip_ids/accel_mg，
+// 「有此外设**且 bsp_* 接口已实现**」两条都满足（VERSIONING.md §2.1）。
+// ⚠️ 与其它能力宏不同，这一颗**连能力宏本身都是新增的** —— 此前 bsp_caps.h
+//    根本没有 IMU 这一行，五块板的能力表里也没有。tools/check_status_sync.py
+//    的 CAP_IMPL 已同步加入 'BSP_HAS_IMU': 'bsp_imu_'，否则 R6 管不到它。
+// v0.15.0 时验过的只有重力自洽（静止模长 1g），器件身份无判据。
+// v0.16.0 手册入档后**身份也验了**：WHO_AM_I@0x00 = 0x05 与 Datasheet Table 23 一致。
+// 本能力宏涉及的参数因此全为 [OK]，不构成 verified 的新缺口
+// （但 IMU_INT(IO6) 仍是 [DOC] —— 驱动走轮询，那根脚不在本能力的必需集内）。
+#define BSP_HAS_IMU             1
 #define BSP_HAS_WIFI            1
+
+// 电池刷新行的屏幕行号 = 版本行(1) + 自检项(13) + 汇总行(1) = line 0..14 之后。
+// v0.17.0 由 main.cpp 里写死的 14 挪到这里并改成 15：合并成 13 项后，
+// 14 正好压在汇总行上，而汇总行是 EVALUATION.md B2/B3 的判读锚点。
+// **改自检项数就要改这个数**，两者之间没有编译期检查。
+#define BSP_UI_STATUS_LINE      15

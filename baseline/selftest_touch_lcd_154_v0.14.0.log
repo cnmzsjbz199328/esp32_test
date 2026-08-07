@@ -1,0 +1,23 @@
+touch_lcd_154 v0.14.0 (draft) / api 1.0 / built Aug  7 2026
+touch_lcd_154 v0.14.0 (draft) / api 1.0 / built Aug  7 2026
+[audio] ready: 16000 Hz, vol=75
+[mic] ES7210 ready: MIC1+MIC2, gain=24dB
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[PASS] PSRAM  8386183 B (8.0MB)
+[PASS] Flash  16.0MB
+[PASS] LCD    240x240 off0,0
+[PASS] I2C    15 18 40 6B | miss:- flaky:-
+[touch] CST816 ready: id=B6 proj=27 fw=01
+[WARN] Touch  CST816 idB6 proj27 fw01, 需手指确认
+[PASS] TpInt  IO48 静0/测54 沿
+[PASS] WiFi   9 APs, RSSI -52
+[PASS] Btn    idle B1 K1 P1
+[PASS] Bat    raw1371 x3=4116mV 100% chg1
+[WARN] Audio  ES8311 id 8311 确认, 已发声, 需耳朵确认
+[WARN] Mic    ES7210 peak61, 需对麦确认
+E (8549) sdmmc_common: sdmmc_init_ocr: send_op_cond (1) returned 0x107
+E (8549) vfs_fat_sdmmc: sdmmc_card_init failed (0x107).
+[  8734][E][SD_MMC.cpp:148] begin(): Failed to initialize the card (0x107). Make sure SD card lines have pull-up resistors in place.
+[sd] begin 失败（未插卡 / 非 FAT / 引脚错 / 接触不良）
+[WARN] SD     挂载失败(未插卡?)
+8 PASS / 4 WARN / 0 FAIL

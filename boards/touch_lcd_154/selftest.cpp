@@ -5,6 +5,7 @@
 #include "mic.h"
 #include "sdcard.h"
 #include "touch.h"
+#include "imu.h"
 
 #include <Wire.h>
 #include <string.h>
@@ -299,20 +300,87 @@ static void test_sd(void)
     bsp_sd_deinit();
 }
 
-/* 自检项 = 12：PSRAM / Flash / LCD / I2C / Touch / TpInt / WiFi / Btn / Bat /
- *              Audio / Mic / SD
+/* ── IMU ───────────────────────────────────────────────────
+ * **本项是全板唯一同时具备两条独立判据的外设项**，而且两条都不需要人判读。
+ *
+ *   ① 身份 —— WHO_AM_I 必须是 0x05（QMI8658C Datasheet Table 23，v0.16.0 入档）。
+ *   ② 链路 —— 静止时三轴模长必须是 1g（物理常量，不在任何手册里）。
+ *
+ * **手册来了也不撤掉 ②。** 两条判据管的是不同的失效模式：
+ *   身份对、模长错 → 芯片没换，是配置或读取错了；
+ *   身份错、模长对 → 0x6B 上换成了别的加速度计，它也会测重力。
+ * 把 ② 当成「① 的临时替代品」而在 ① 到位后删掉，是这一版最容易犯的错。
+ *
+ * ② 的强度在于不可能蒙对：寄存器映射错、量程换算错、器件没在工作、读到噪声，
+ * 四种错法没有一种能让模长落在 1g，换个姿态更不会还是 1g。
+ * v0.15.0 实机两个姿态分别读到 0.99g / 0.97g，正是如此。
+ *
+ * ⚠️ **只判 0x00，不判 0x01。** REVISION_ID 的手册自相矛盾 —— Table 20 作 0x68、
+ * Table 23 作 0x79，实机是 0x7C。三个数，拿它判会让正常板子报 FAIL。
+ * 它仍然打印出来供排障，但不参与判定。见 SOURCES.md §4.12。
+ *
+ * ⚠️ 判读前提是**板子静止**。手持晃动时模长会偏离，本项会如实报 WARN ——
+ * 那不是故障，是这一项在正确地说「这次读数不可信」。
+ */
+static void test_imu(void)
+{
+    if (!bsp_imu_init()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "0x%02X 初始化失败",
+                            BSP_QMI8658_ADDR);
+        return;
+    }
+
+    uint8_t id0 = 0, id1 = 0;
+    bsp_imu_chip_ids(&id0, &id1);
+
+    /* 身份对不上说明 0x6B 上应答的不是 QMI8658C。那是身份问题，比「模长不对」
+     * 严重 —— 后者可能只是板子在动，前者说明硬件根本不是我们以为的东西。
+     * 所以单独报 FAIL 并提前返回，与 test_audio() 对 ES8311 的处理一致。 */
+    if (id0 != BSP_QMI8658_CHIP_ID) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU",
+                            "WHO_AM_I %02X != 期望 %02X (非 QMI8658C?)",
+                            id0, BSP_QMI8658_CHIP_ID);
+        return;
+    }
+
+    const uint32_t mg = bsp_imu_accel_mg(16);
+    if (mg == 0) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "身份已确认但读不到数据");
+        return;
+    }
+
+    /* ±15% 的窗口：留给零偏、温漂与桌面轻微振动，同时窄到足以排除
+     * 「量程差一档」（差一档是 2 倍，不是 15%）与「读到的根本不是加速度」。 */
+    const bool ok = (mg >= 850 && mg <= 1150);
+    bsp_selftest_report(ok ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "IMU", "QMI8658C 确认(rev%02X) |a|=%umg%s",
+                        id1, (unsigned)mg,
+                        ok ? " 重力自洽" : " 偏离1g(板子在动?)");
+}
+
+/* 自检项 = 13：PSRAM / Flash / LCD / I2C / Touch / TpInt / WiFi / Btn / Bat /
+ *              Audio / Mic / SD / IMU
  * v0.2.0 是 6 项，v0.3.0 把 I2C 总线与触摸拆成两项 —— 混在一起时
  * 「总线好但触摸不在」和「总线坏」会报出同一个 WARN，分不出来。
- * v0.9.0 补上音频/录音/SD 三项。v0.14.0 触摸驱动写出来后再拆出 TpInt，
- * 同一条理由的第三次应用：「芯片读不到」与「中断脚接错」是两种故障。
- *
- * 12 项 + 版本行 + 汇总行 = 14 行，240x240 屏 1 倍字号有 30 行，还够；
- * 但 main.cpp 的 bsp_ui_status(14) 就贴在汇总行下一行了 ——
- * **再加自检项之前先把那个行号一起挪**，否则汇总行会被电池行盖掉，
- * 而汇总行是 EVALUATION.md B2 的判读锚点。
+ * v0.9.0 补上音频/录音/SD 三项，与 0.85 的 11 项持平（那边多 LED、少 Touch）。
+ * v0.14.0 触摸驱动写出来后再拆出 TpInt，是 v0.3.0 那条理由的第三次应用：
+ * 「芯片读不到」与「中断脚接错」是两种故障。v0.15.0 补上 IMU。
+ * **v0.17.0 两条线合并后是 13 项** —— 触摸线与姿态线各自跑的都是 12 项，
+ * 谁的日志都不是这一份固件的证据，见 CHANGELOG [0.17.0]。
  *
  * 音频必须排在电池之后、SD 之前：test_audio() 里那声 1kHz 会阻塞 300ms，
- * 排在前面会让人以为板子卡住了。触摸两项紧跟 I2C，见 test_touch() 的注释。 */
+ * 排在前面会让人以为板子卡住了。触摸两项紧跟 I2C，见 test_touch() 的注释。
+ *
+ * IMU 排在最后：bsp_imu_accel_mg() 要采 16 次、每次间隔 5ms，约阻塞 100ms，
+ * 而且它是全场唯一要求**板子别动**的一项 —— 放在末尾，人看完前 12 项
+ * 再撒手也来得及。
+ *
+ * ⚠️ **行数账（v0.14.0 那条警告在 v0.17.0 兑现了）：**
+ * 13 项 + 版本行 + 汇总行 = 15 行，占屏幕 line 0~14。v0.14.0 时是 14 行，
+ * main.cpp 的 bsp_ui_status(14) 恰好贴在汇总行下一行；加上 IMU 之后
+ * 那一行就压在汇总行上了 —— 而汇总行是 EVALUATION.md B2/B3 的判读锚点。
+ * 电池行已随本版挪到 line 15、触摸坐标行挪到 16。
+ * **再加自检项之前先把这两个行号一起挪。** */
 void bsp_selftest_board_specific(void)
 {
     test_psram();
@@ -327,6 +395,7 @@ void bsp_selftest_board_specific(void)
     test_audio();
     test_mic();
     test_sd();
+    test_imu();
 }
 
 /* main.cpp 的 loop() 无条件调用（BSP_UI_REALTIME 内）。
@@ -370,11 +439,14 @@ void bsp_touch_monitor(void)
 #endif
 
     if (down) {
-        /* 半径 5 而不是 3：v0.14.0 首轮实机时半径 3 的青点画在自检那 14 行白字
+        /* 半径 5 而不是 3：v0.14.0 首轮实机时半径 3 的青点画在自检那 15 行白字
          * 上面，硬件持有者划了屏也没看见，第一反应是「触摸没反应」——
          * 而串口数据证明点一直在画。**判据看不清楚，就不成其为判据。** */
         lcd.fillCircle(p.x, p.y, 5, TFT_CYAN);
-        bsp_ui_status(15, "TP %3u,%3u g%02X", p.x, p.y, p.gesture);
+        /* line 16 = 电池行(BSP_UI_STATUS_LINE=15) 的下一行。v0.17.0 由 15 挪来：
+         * 自检从 12 项变 13 项，两行一起下移，否则坐标行与电池行互相盖。 */
+        bsp_ui_status(BSP_UI_STATUS_LINE + 1, "TP %3u,%3u g%02X",
+                      p.x, p.y, p.gesture);
     }
 
     /* 抬起/按下只在跳变时打串口 —— 每 20ms 打一行会把自检日志淹掉，
