@@ -38,6 +38,9 @@
 #define BSP_EPD_PARTIAL_8PIXEL_ALIGN 1 // [REF] Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3)
 
 #define BSP_EPD_SPI_FREQ    40000000 // [REF] 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6）
+// ⚠️ 当前 ui.cpp 的探针固件跑的不是上面这个值 —— v0.6.1 起降频至 4MHz 排除高速边沿余量。
+//    降频值是固件调参、不是硬件事实，故不在本表定义，见 ui.cpp EPD_SPI_FREQ_PROBE。
+//    在 EPD 可见刷新确认之前，不要把 BSP_EPD_SPI_FREQ 当成「本板实际工作频率」。
 
 // --- EPD 面板与 GRAM 几何 ---
 #define BSP_EPD_W           200  // [REF] Datasheet 1.54" 200(H)x200(V)
