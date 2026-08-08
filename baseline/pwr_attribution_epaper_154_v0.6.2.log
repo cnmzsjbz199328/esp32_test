@@ -1,0 +1,55 @@
+﻿ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x42078712
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x4bc
+load:0x403c9700,len:0xbd8
+load:0x403cc700,len:0x2a0c
+entry 0x403c98d0
+epaper_154 v0.6.2 (draft) / api 1.0 / built Aug  8 2026
+[probe] PWR EPD1 VBAT1 AUD1 -> i2c-rail UP
+[probe] PWR EPD1 VBAT1 AUD0 -> i2c-rail UP
+[probe] PWR EPD1 VBAT0 AUD1 -> i2c-rail UP
+[probe] PWR EPD1 VBAT0 AUD0 -> i2c-rail UP
+[probe] PWR EPD0 VBAT1 AUD1 -> i2c-rail UP
+[probe] PWR EPD0 VBAT1 AUD0 -> i2c-rail UP
+[probe] PWR EPD0 VBAT0 AUD1 -> i2c-rail UP
+[probe] PWR EPD0 VBAT0 AUD0 -> i2c-rail UP
+[probe] PWR isolate AUD1 (EPD1 VBAT1) -> i2c-rail UP
+[probe] PWR isolate AUD0 (EPD1 VBAT1) -> i2c-rail UP
+[probe] PWR isolate AUD1 (EPD1 VBAT1) -> i2c-rail UP
+[probe] PWR isolate AUD0 (EPD1 VBAT1) -> i2c-rail UP
+[probe] PWR winner EPD1 VBAT1 AUD1
+[probe] EPD refresh begin black-white-checker spi4000000 pwr111
+[probe] EPD stage black done busy1755ms
+[probe] EPD stage white done busy1755ms
+[probe] EPD stage checker done busy1755ms
+[probe] EPD refresh done bw-checker-sent busy5265ms
+epaper_154 v0.6.2 (draft) / api 1.0 / built Aug  8 2026
+[PASS] PSRAM  8386231 B (8.0MB) rw1023KB OK
+[PASS] Flash  8.0MB
+[WARN] EPD    pwr1 rst1 cs1 busy0 bw-checker-sent 5265ms vis?
+[probe] I2C lines boot             raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines epd_pwr_on       raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_off         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_on          raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines touch_reset      raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C vbat0 100k: 38 51 70
+[probe] I2C vbat1 100k: 38 51 70
+[probe] I2C vbat1 400k: 38 51 70
+[probe] I2C lines pre 100k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 100k     18 38 51 70
+[probe] I2C lines pre 400k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 400k     18 38 51 70
+[probe] I2C unwedge done SDA1 SCL1
+[probe] I2C lines post_unwedge     raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines post 100k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 100k    18 38 51 70
+[probe] I2C lines post 400k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 400k    18 38 51 70
+[PASS] I2C    38 51 70| miss:-
+[PASS] WiFi   5 APs, RSSI -52
+[PASS] Btn    idle BOOT1 PWR1
+5 PASS / 1 WARN / 0 FAIL
