@@ -1,3 +1,149 @@
+# [0.6.2] - 2026-08-08
+
+回刷原厂固件做交叉验证后的版本。**I2C 从全灭转为四器件应答**，自检首次出现 0 FAIL；EPD 仍未可见刷新。
+
+### 起因：跳出「改一版、烧一版、还是不亮」的循环
+
+v0.5.0 → v0.6.1 共四轮烧录，一直在症状层加仪表（电源/复位/频率探针、线电平诊断、bus-unwedge、
+三段全刷），但从未验证过**参考实现**。本版先回刷 `backup_epaper154_factory_20260807.bin`
+（8MB 全片，hash 校验通过），由用户目视确认**原厂固件点亮了屏幕**，一次性排除了「板子或面板损坏」
+这一整个分支，并拿到原厂启动日志作为逐条可比对的硬证据。
+
+### 变更
+
+- `board.cpp` 增加 IO42 输出驱动，与原厂 GPIO 配置对齐（原厂在跑任何外设前把 IO6/IO17/IO42
+  三根全部配成输出）。IO42 原理图叫 PA_EN，官方 `user_config.h` 归在 DEV POWER 段叫 Audio_PWR_PIN。
+- `ui.cpp` 增加电源域探针：以 I2C 双线内部上拉回读作仪表，扫描 IO6/IO17/IO42 的 8 组电平组合，
+  每组停留 1500ms，另做 IO42 单变量隔离复核两轮。**全部机器可判读，不需要人眼参与。**
+- `ui.cpp` 增加 RTC 掉电判据（`RTC_NOINIT_ATTR` 魔数）：跨软复位保留、真掉电才丢失，
+  输出 `BOOT COLD-power-was-lost` / `WARM-power-never-lost`。复位原因寄存器会被主机打开串口的
+  动作顶掉，不可靠，故不用它。
+- 修复 `epd_set_last()` 的 `snprintf` 源目标重叠 UB（init 失败路径会把 `s_epd_last_detail` 传回自身）。
+- 修复 EPD init 失败时误报 detail：`s_epd_last_detail` 初值 `"not-run"` 使 `?:` 恒真，
+  `"initfail"` 是死代码，失败时会把「没跑过」当成失败原因打印。
+- `epd_init_panel()` 不再无条件拉高 IO6，改为沿用电源域探针选定的电平。
+- SPI 降频值从 `bsp_pins.h` 挪到 `ui.cpp` 的 `EPD_SPI_FREQ_PROBE`：它是固件调参不是硬件事实，
+  贴 `[OK]/[REF]/[DOC]` 任一标记都是造假值（status sync 检查拦下了这次越界，检查器判得对）。
+
+### 实测结果
+
+| 项 | v0.6.1 | v0.6.2 |
+|---|---|---|
+| 自检 | 4 PASS / 1 WARN / 1 FAIL | **5 PASS / 1 WARN / 0 FAIL** |
+| I2C 线电平 | `raw SDA0 SCL0 \| pu SDA0 SCL0` | `raw SDA1 SCL1 \| pu SDA1 SCL1` |
+| I2C 器件 | 全 miss，扫描 `skip bus-low` | `38 51 70`，全扫描另见 `18` |
+
+应答器件：`0x38` FT6336 触摸、`0x51` PCF85063 RTC、`0x70` SHTC3、`0x18` ES8311 codec（预期外收获）。
+100kHz 与 400kHz 均稳定。原厂日志的 `shtc3: ID:0887` 与 SD 卡 `29818MB SDHC` 独立佐证总线与卡座完好。
+
+### 判读边界（重要）
+
+- **I2C 的 PASS 未归因，不得升 `[OK]`。** 电源域探针显示 8 组电平组合下 I2C rail 全部为 UP，
+  **包括 IO6/IO17/IO42 三根使能全低**，故这三根都没有门控 I2C 上拉域。v0.6.1 的 bus-low 到本版
+  四器件应答，其间唯一发生过的事是跑了一遍原厂固件，因此**无法排除当前 PASS 依赖原厂固件残留状态**。
+- 冷启动归因测试**未完成**：长按 PWR 键未能切断电池供电；固件侧反复拉低 IO17 亦未能切断
+  （据此确认 **IO17 (BAT_Control) 不是电池锁存切断脚**，`bsp_power_off()` 空桩暂不填）。
+  唯一剩余手段是拔电池插头，经权衡暂缓 —— RTC 掉电判据已常驻固件，将来任何一次真实掉电
+  都会自动打印 `COLD`，归因届时自动完成。
+- **EPD 仍未通过。** v0.6.2 中 I2C 电源域完全健康、四器件应答的同一轮里，EPD 三段全刷命令链照常完成、
+  BUSY 照常 1755ms 返回，但用户确认屏上仍是原厂画面。**故 EPD 故障与电源域无关，是驱动路径自身问题。**
+  EPD 自检维持 `WARN ... vis?`，引脚表仍无一 `[OK]`。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-08 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc`，ESP32-S3-PICO-1 rev v0.2 |
+| 自检结果 | 5 PASS / 1 WARN / 0 FAIL |
+| 证据 | `baseline/selftest_epaper_154_v0.6.2.log`、`baseline/pwr_attribution_epaper_154_v0.6.2.log`、`baseline/coldboot_epaper_154_v0.6.2.log`、`baseline/factory_epaper_154_boot.log` |
+
+# [0.6.1] - 2026-08-08
+
+EPD 最小全刷未见可见变化后的纯软件诊断版本。按用户要求，继续跳过万用表、示波器、逻辑分析仪等外部测量路径。
+
+### 变更
+
+- EPD SPI 刷新频率从 `BSP_EPD_SPI_FREQ` 的 40MHz 降到 4MHz，用于排除高速 SPI 边沿/布线余量导致的不可见刷新。
+- 开机显示测试从单次棋盘/边框改为三段强对比全刷：全黑、全白、棋盘/边框；每段之间留 1200ms，便于肉眼观察闪烁或画面变化。
+- 串口分别打印 `black` / `white` / `checker` 三段 BUSY 等待结果，并汇总为 `bw-checker-sent`。
+
+### 判读边界
+
+- 实测日志显示三段命令链均完成：`black done busy1754ms`、`white done busy1754ms`、`checker done busy1754ms`，总 BUSY 等待 `5262ms`。
+- 用户随后两次目视确认：屏幕没有任何变化。因此本版不能认为 EPD 可见刷新成功；`checker-sent` / `bw-checker-sent` 只表示 MCU 侧发送与 BUSY 等待完成。
+- EPD 自检仍保持 `WARN ... vis?`，不升级为 PASS，也不把任何 EPD 引脚改为 `[OK]`。
+- I2C 仍为 bus-low：SDA/SCL 均为 0，全地址扫描继续 `skip bus-low`。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-08 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc` |
+| 自检结果 | 4 PASS / 1 WARN / 1 FAIL |
+| EPD 串口 | `black done busy1754ms`；`white done busy1754ms`；`checker done busy1754ms`；`bw-checker-sent busy5262ms` |
+| EPD 目视 | 用户确认屏幕无任何变化 |
+| I2C | `vbat0 100k: -`，`vbat1 100k: -`，`vbat1 400k: -`；全地址扫描 `skip bus-low` |
+| 证据 | `baseline/selftest_epaper_154_v0.6.1.log` + 用户目视确认 |
+
+# [0.6.0] - 2026-08-08
+
+新增 EPD 最小可见全刷测试。由于这是从 `no-refresh` 骨架进入真实 SSD1681/SPI 初始化与刷新路径，按 draft 规则记为 MINOR。
+
+### 变更
+
+- `ui.cpp` 接入最小 EPD 驱动路径：SPI2、RST/DC/CS/BUSY 控制、官方 full-refresh LUT、200x200 framebuffer、棋盘/边框测试图。
+- `bsp_display_calibration_pattern()` 现在会在开机自检前尝试一次全刷，并通过串口输出刷新开始、完成/失败、BUSY 等待耗时。
+- EPD 自检项改为读取这次刷新尝试的结果：若命令链完成且 BUSY 返回，仍报 `WARN ... visual-check`，等待人工目视确认后才能升级判据；若 SPI/init/BUSY 超时失败，则报 FAIL。
+- `board.cpp` 删除旧的 `bsp_display_calibration_pattern()` 空桩，由 `ui.cpp` 提供真实实现。
+
+### 判读边界
+
+- 实测日志显示 `EPD refresh done checker-sent busy1755ms`，说明 MCU 侧 SPI 命令链完成，BUSY 在 1755ms 后回到 idle。
+- 这仍不等于屏幕可见刷新已经确认：墨水屏内容是否真的变成棋盘/边框图，需要肉眼确认。因此本版 EPD 仍保持 WARN，不升级任何 `[OK]`。
+- I2C 诊断结论没有改善：SDA/SCL 在本次日志中均为 0，bus-unwedge 后仍 `SDA0 SCL0`，全地址扫描继续 `skip bus-low`。
+- 已按用户要求跳过万用表、示波器、逻辑分析仪等外部测量路径；后续只做软件可执行或肉眼可确认的测试。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-08 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc` |
+| 自检结果 | 4 PASS / 1 WARN / 1 FAIL |
+| EPD | `refresh done checker-sent busy1755ms`；自检 `WARN ... visual-check` |
+| I2C | `vbat0 100k: -`，`vbat1 100k: -`，`vbat1 400k: -`；全地址扫描 `skip bus-low` |
+| 证据 | `baseline/selftest_epaper_154_v0.6.0.log` |
+
+# [0.5.1] - 2026-08-08
+
+I2C 失败后的电平与 bus-unwedge 诊断版本。只改自检诊断输出，不改引脚值、能力宏或外设承诺。
+
+### 变更
+
+- `selftest.cpp` 增加 I2C SDA/SCL 阶段电平诊断：`boot`、`epd_pwr_on`、`vbat_off`、`vbat_on`、`touch_reset`、`post_unwedge`。每阶段同时打印 raw 输入读数与内部上拉后读数。
+- 增加 100kHz / 400kHz 全地址扫描；若 SDA/SCL 在内部上拉后仍未全部为高，则明确输出 `skip bus-low`，避免在已知 bus-low 状态下长时间等待每个地址超时。
+- 增加 bus-unwedge：释放 I2C driver，将 SDA/SCL 配为开漏 + 内部上拉，手动给 SCL 16 个脉冲后发 STOP 形态，然后再测线状态与扫描。
+
+### 判读边界
+
+- 实测仍为 4 PASS / 1 WARN / 1 FAIL，与 v0.5.0 一致。
+- SDA 在所有阶段都为 `0`；SCL 在部分阶段能被内部上拉读到 `1`，但 `touch_reset` / `post_unwedge` 等阶段仍可回到 `0`。bus-unwedge 输出 `SDA0 SCL1`，说明 SDA 未被释放。
+- 全地址扫描因 `bus-low` 被跳过，本版没有新的 ACK 证据；不将任何 I2C 引脚或外设升级为 `[OK]`。
+- 现在的主要结论不再是「地址未应答」，而是「至少 SDA 线处于低电平/不可释放状态」。下一步应以万用表/示波器/逻辑分析仪检查 GPIO47/48 和 I2C 上拉/电源域。
+
+### 验证快照
+
+| 项 | 值 |
+|---|---|
+| 验证日期 | 2026-08-08 |
+| 硬件 | ESP32-S3-Touch-ePaper-1.54，MAC `ac:27:6e:d1:e8:bc` |
+| 自检结果 | 4 PASS / 1 WARN / 1 FAIL |
+| I2C 线状态 | `boot raw SDA0 SCL0 | pu SDA0 SCL1`；`touch_reset raw SDA0 SCL0 | pu SDA0 SCL0`；`unwedge done SDA0 SCL1` |
+| I2C 探针 | `vbat0 100k: -`，`vbat1 100k: -`，`vbat1 400k: -`；全地址扫描 `skip bus-low` |
+| 证据 | `baseline/selftest_epaper_154_v0.5.1.log` |
+
 # [0.5.0] - 2026-08-07
 
 I2C 首轮失败后的窄范围探针版本。只改电源/复位/频率采证，不接入触摸、RTC、温湿度驱动，也不改变能力宏。
