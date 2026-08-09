@@ -32,7 +32,7 @@
 {"v":1,"rid":1,"ok":true,"code":"OK","body":{"message":"pong"}}
 ```
 
-一期只有 `sys.ping`（回 `pong`）和 `sys.info`（在 `body` 返回 device-info 对象）。`device_info` 必含 `v`、`id`、`type`、`name`、`firmware`、`capabilities`。Client 在 3 秒内未收到同一 `rid` 的回包即判定超时，且不自动重试。
+一期只有 `sys.ping`（回 `pong`）和 `sys.info`（在 `body` 返回 device-info 对象）。`device_info` 必含 `v`、`id`、`type`、`name`、`firmware`、`capabilities`。Client 在 3 秒内未收到同一 `rid` 的回包即判定超时，且不自动重试；收到意外 `rid` 的 Notify 必须忽略。Cardputer 在连接断开后回到扫描状态，等待操作员再次选择连接。
 
 ## 验收
 

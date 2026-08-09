@@ -146,6 +146,10 @@ ServerCallbacks s_server_callbacks;
 
 void ecp_ble_begin(void)
 {
+#if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
+    Serial.println("[ecp] BLE disabled by build flag");
+    return;
+#else
     const String name = device_name();
     NimBLEDevice::init(name.c_str());
     NimBLEDevice::setMTU(ecp::MAX_MESSAGE_BYTES + 3);
@@ -165,4 +169,5 @@ void ecp_ble_begin(void)
     advertising->enableScanResponse(true);
     advertising->start();
     Serial.printf("[ecp] advertising name=%s service=%s\n", name.c_str(), ecp::SERVICE_UUID);
+#endif
 }
