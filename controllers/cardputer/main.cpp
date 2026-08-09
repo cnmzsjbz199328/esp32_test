@@ -60,7 +60,9 @@ void connect_and_ping()
     Serial.printf("[ecp] info %s\n", device_info.c_str());
     response->subscribe(true, response_notify);
     const String ping = String("{\"v\":1,\"rid\":1,\"op\":\"") + ecp::OP_PING + "\"}";
-    command->writeValue(ping.c_str(), true);
+    // NimBLE's C-string overload needs an explicit length; use std::string to
+    // preserve the JSON payload instead of writing an empty characteristic.
+    command->writeValue(std::string(ping.c_str()), true);
     screen("Ping sent", "Waiting for notify");
 }
 
