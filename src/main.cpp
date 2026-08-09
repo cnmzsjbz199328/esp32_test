@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include "bsp.h"
+#include "ecosystem_ble.h"
 
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
 // 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
@@ -118,6 +119,9 @@ void setup()
 #endif
 
 #if defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP
+    /* ePaper 的交互测试应用会占据 setup()，所以在进入它之前启动公共
+     * BLE 服务；其无线任务继续由 NimBLE/FreeRTOS 调度。 */
+    ecp_ble_begin();
     bsp_epaper_154_interactive_test_app();
     return;
 #endif
@@ -137,6 +141,7 @@ void setup()
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
     bsp_ui_flush();
+    ecp_ble_begin();
 
     /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
      * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */
