@@ -1,10 +1,12 @@
 #include <Arduino.h>
-#include <SD_MMC.h>
+#include <Wire.h>
 #include <driver/i2c.h>
 #include <driver/gpio.h>
 
 #include "bsp.h"
 #include "bsp_pins.h"
+#include "audio_id.h"
+#include "sdcard.h"
 
 void test_flash(void);
 void test_psram(void);
@@ -16,9 +18,10 @@ const char* bsp_epd_last_detail(void);
 
 static bool s_i2c_driver_installed = false;
 
-#define BSP_ES8311_ADDR      0x18
 #define BSP_ES8311_CHIP_ID1  0x83
 #define BSP_ES8311_CHIP_ID2  0x11
+
+uint32_t bsp_battery_adc_mv(void);
 
 static void manual_page(const char* title, const char* line1, const char* line2)
 {
@@ -91,6 +94,7 @@ static bool print_i2c_line_state(const char* phase)
 static esp_err_t install_i2c(uint32_t freq)
 {
     const i2c_port_t port = I2C_NUM_0;
+    Wire.end();
     delete_i2c_driver_if_needed();
 
     i2c_config_t conf = {};
@@ -466,7 +470,7 @@ static void test_touch_quadrants(void)
     }
     delete_i2c_driver_if_needed();
 
-    bsp_selftest_report(mask == 0x0F ? BSP_SELFTEST_PASS : (mask ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL),
+    bsp_selftest_report(mask == 0x0F ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
                         "Touch4", "mask%X last n%u x%u y%u",
                         mask, last_n, last_x, last_y);
 }
@@ -596,22 +600,9 @@ static void test_shtc3_sensor(void)
 
 static void test_es8311_id(void)
 {
-    if (install_i2c(BSP_I2C_FREQ) != ESP_OK) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "ES8311", "drvfail");
-        return;
-    }
-
     uint8_t id1 = 0, id2 = 0, ver = 0;
-    uint8_t reg = 0xFD;
-    esp_err_t err = i2c_write_read(BSP_ES8311_ADDR, &reg, 1, &id1, 1, pdMS_TO_TICKS(50));
-    reg = 0xFE;
-    if (err == ESP_OK) err = i2c_write_read(BSP_ES8311_ADDR, &reg, 1, &id2, 1, pdMS_TO_TICKS(50));
-    reg = 0xFF;
-    if (err == ESP_OK) err = i2c_write_read(BSP_ES8311_ADDR, &reg, 1, &ver, 1, pdMS_TO_TICKS(50));
-    delete_i2c_driver_if_needed();
-
-    if (err != ESP_OK) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "ES8311", "id-read:%s", esp_err_to_name(err));
+    if (!bsp_audio_chip_id_read(&id1, &id2, &ver)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "ES8311", "id-read");
         return;
     }
     Serial.printf("[probe] ES8311 id %02X %02X ver%02X\n", id1, id2, ver);
@@ -641,19 +632,16 @@ static uint32_t adc_avg_mv(int pin, int samples)
 
 static void test_battery_adc(void)
 {
-    analogReadResolution(12);
-    analogSetPinAttenuation(BSP_PIN_BAT_ADC, ADC_11db);
-
     pinMode(BSP_PIN_BAT_CTRL, OUTPUT);
     digitalWrite(BSP_PIN_BAT_CTRL, LOW);
     delay(120);
     const uint32_t off_raw = adc_avg_raw(BSP_PIN_BAT_ADC, 12);
-    const uint32_t off_mv = adc_avg_mv(BSP_PIN_BAT_ADC, 12);
+    const uint32_t off_mv = bsp_battery_adc_mv();
 
     digitalWrite(BSP_PIN_BAT_CTRL, HIGH);
     delay(120);
     const uint32_t on_raw = adc_avg_raw(BSP_PIN_BAT_ADC, 12);
-    const uint32_t on_mv = adc_avg_mv(BSP_PIN_BAT_ADC, 12);
+    const uint32_t on_mv = bsp_battery_adc_mv();
 
     Serial.printf("[probe] BAT adc off raw%lu mv%lu on raw%lu mv%lu\n",
                   (unsigned long)off_raw, (unsigned long)off_mv,
@@ -666,49 +654,18 @@ static void test_battery_adc(void)
 
 static void test_sd_mmc_rw(void)
 {
-    if (!SD_MMC.setPins(BSP_PIN_SD_CLK, BSP_PIN_SD_CMD, BSP_PIN_SD_D0)) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "SD", "setPins");
-        return;
-    }
-    if (!SD_MMC.begin("/sdcard", true, false)) {
+    if (!bsp_sd_init()) {
         bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "mount-fail");
         return;
     }
-    if (SD_MMC.cardType() == CARD_NONE) {
-        SD_MMC.end();
-        bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "no-card");
-        return;
-    }
-
-    const char* path = "/epaper154_selftest.txt";
-    const char* text = "epaper_154 sd rw\n";
-    File f = SD_MMC.open(path, FILE_WRITE);
-    if (!f) {
-        SD_MMC.end();
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "SD", "open-write");
-        return;
-    }
-    f.print(text);
-    f.close();
-
-    char buf[32] = {0};
-    f = SD_MMC.open(path, FILE_READ);
-    if (!f) {
-        SD_MMC.end();
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "SD", "open-read");
-        return;
-    }
-    const size_t n = f.readBytes(buf, sizeof(buf) - 1);
-    f.close();
-    SD_MMC.remove(path);
-    const uint64_t mb = SD_MMC.cardSize() / 1048576ULL;
-    SD_MMC.end();
-
-    const bool ok = n == strlen(text) && strncmp(buf, text, strlen(text)) == 0;
-    Serial.printf("[probe] SD rw %s size%lluMB read%u '%s'\n",
-                  ok ? "ok" : "bad", (unsigned long long)mb, (unsigned)n, buf);
+    const uint64_t mb = bsp_sd_size_mb();
+    const char* type = bsp_sd_type();
+    const bool ok = bsp_sd_rw_check();
+    Serial.printf("[probe] SD rw %s type%s size%lluMB\n",
+                  ok ? "ok" : "bad", type, (unsigned long long)mb);
+    bsp_sd_deinit();
     bsp_selftest_report(ok ? BSP_SELFTEST_PASS : BSP_SELFTEST_FAIL,
-                        "SD", "%lluMB rw%s", (unsigned long long)mb, ok ? "OK" : "BAD");
+                        "SD", "%s %lluMB rw%s", type, (unsigned long long)mb, ok ? "OK" : "BAD");
 }
 
 static void test_buttons_dynamic(void)

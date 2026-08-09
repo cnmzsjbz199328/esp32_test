@@ -1,3 +1,32 @@
+# [0.7.7] - 2026-08-09
+
+把已经实测通过的外设路径收敛为正式板级接口。
+
+### 变更
+
+- 新增 `touch.h/.cpp`：提供 `bsp_touch_init()`、`bsp_touch_read()`、`bsp_touch_raw()` 与 `bsp_touch_monitor()`，使用 FT6336 官方复位时序和已验证的 `0x00..0x06` 坐标读取路径。
+- 新增 `sdcard.h/.cpp`：提供 `bsp_sd_*` API，固定走 SD_MMC 1-bit，包含小文件写入/读回/删除校验。
+- 新增 `audio_id.h/.cpp`：只提供 ES8311 I2C 身份寄存器读取，不打开音频输出能力宏。
+- `bsp_battery_adc_mv()` / `bsp_battery_mv()` / `bsp_battery_level()` 不再是空桩；因分压比未标定，`bsp_battery_mv()` 返回 ADC pin mV，不伪造 VBAT。
+- `BSP_HAS_TOUCH`、`BSP_HAS_SDCARD`、`BSP_HAS_BATTERY` 置 1；`BSP_HAS_AUDIO_OUT` 仍为 0。
+- 自检中的 `ES8311`、`BatADC`、`SD` 项改走新的板级接口。
+- `Touch4` 在无人操作时降级为 WARN：四角全中才 PASS，未触摸不再让无人值守自检变成 FAIL。
+
+### 实测结果
+
+- 烧录目标：ESP32-S3-PICO-1，8MB Flash + 8MB PSRAM，MAC `ac:27:6e:d1:e8:bc`。
+- 开机 smoke test：右半屏触摸命中 `x199 y128`，显示从 `1` 刷新到 `2`。
+- `bsp_touch_init()` 成功，后续 I2C 自检仍稳定扫描到 `18 38 51 70`，说明 `Wire` 与自检 I2C driver 切换没有破坏总线。
+- `TouchP`：`n1 g00 x191 y117`；`Touch4`：`maskF`。
+- `ES8311`：`id8311 ver01`；`BatADC`：`off2412/2014mV on2411/2013mV`；`SD`：`SDHC 29818MB rwOK`。
+- 全局自检：`13 PASS / 2 WARN / 0 FAIL`。
+
+### 边界
+
+- 触摸坐标方向沿用实测 raw 坐标，未做旋转/手势事件队列。
+- 电池电压百分比只是 ADC mV 的粗略映射，不代表真实电池电压百分比。
+- ES8311 只证明 I2C 身份，不证明 I2S、PA 或喇叭链路已出声。
+
 # [0.7.6] - 2026-08-09
 
 完成一次手动外设 sweep，覆盖触摸四角、按钮动态、电池 ADC、ES8311 身份和 SD_MMC 读写。

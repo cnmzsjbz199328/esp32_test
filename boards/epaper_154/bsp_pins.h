@@ -58,8 +58,8 @@
 #define BSP_PIN_TOUCH_RST   7    // [REF] 原理图 IO7 (EPD_TP_RST)
 #define BSP_PIN_TOUCH_INT   21   // [REF] 原理图 IO21 (EPD_TP_INT)
 #define BSP_TOUCH_I2C_ADDR  0x38 // [REF] 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_FT6336_DEV_Address
-// ⚠️ 型号与地址已取证，但 bsp_caps.h 的 BSP_HAS_TOUCH 仍为 0：
-//    本板没有任何 bsp_touch_* 实现。取证到型号不等于有支持（SOURCE_HARVESTING §4.7）。
+// v0.7.7 起 BSP_HAS_TOUCH=1：touch.cpp 提供 FT6336 轮询坐标 API。
+// 当前 API 沿用 raw 坐标，尚未提供旋转/事件队列。
 
 // --- RTC (PCF85063) ---
 #define BSP_PIN_RTC_INT     5    // [REF] 原理图 IO5 (RTC_INT)

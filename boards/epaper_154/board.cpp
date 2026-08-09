@@ -64,8 +64,33 @@ void bsp_led_rainbow_step(void) {}
 void bsp_led_clear(void) {}
 void bsp_button_monitor(void) {}
 void bsp_mic_meter(void) {}
-uint32_t bsp_battery_mv(void) { return 0; }
-int bsp_battery_level(void) { return 0; }
+
+uint32_t bsp_battery_adc_mv(void)
+{
+    analogReadResolution(12);
+    analogSetPinAttenuation(BSP_PIN_BAT_ADC, ADC_11db);
+    uint32_t sum = 0;
+    for (int i = 0; i < 16; i++) {
+        sum += analogReadMilliVolts(BSP_PIN_BAT_ADC);
+        delay(2);
+    }
+    return sum / 16;
+}
+
+uint32_t bsp_battery_mv(void)
+{
+    /* The divider ratio is not present in the schematic. Return the calibrated ADC pin mV,
+     * not an invented VBAT estimate. */
+    return bsp_battery_adc_mv();
+}
+
+int bsp_battery_level(void)
+{
+    const uint32_t mv = bsp_battery_mv();
+    if (mv < 1000) return 0;
+    if (mv > 2400) return 100;
+    return (int)((mv - 1000) * 100 / 1400);
+}
 bool bsp_charge_raw(void) { return false; }
 
 const char* bsp_version_string(void)
