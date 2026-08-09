@@ -41,8 +41,18 @@ async def run(args: argparse.Namespace) -> None:
     for device, advertisement in devices.values():
         if SERVICE_UUID.lower() in {uuid.lower() for uuid in advertisement.service_uuids}:
             candidates.append(device)
-    if args.name:
-        candidates = [device for device in candidates if device.name and args.name.lower() in device.name.lower()]
+    if args.address:
+        address = args.address.upper()
+        candidates = [device for device in candidates if device.address.upper() == address]
+    elif args.name:
+        named = [device for device in candidates if device.name and args.name.lower() in device.name.lower()]
+        # Windows may omit the GAP local name even when an active scan sees the
+        # advertised service UUID.  A unique ECO service candidate is still a
+        # safe target; its identity is verified from device_info after connect.
+        if named:
+            candidates = named
+        elif candidates:
+            print("Warning: no advertised local name; selecting by service UUID")
     require(len(candidates) == 1, f"expected exactly one target, found {[device.name for device in candidates]}")
     device = candidates[0]
     print(f"Target: {device.name} ({device.address})")
@@ -60,6 +70,7 @@ async def run(args: argparse.Namespace) -> None:
 
     async with BleakClient(device) as client:
         require(client.is_connected, "GATT connection failed")
+        print(f"Negotiated MTU: {client.mtu_size}")
         info = json.loads(bytes(await client.read_gatt_char(INFO_UUID)).decode("utf-8"))
         print("INFO", info)
         require(info.get("v") == 1, "device_info v must be 1")
@@ -121,6 +132,7 @@ async def run(args: argparse.Namespace) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", help="case-insensitive substring of the advertised ECO name")
+    parser.add_argument("--address", help="BLE address of the target; use when multiple ECO nodes advertise")
     parser.add_argument("--scan-seconds", type=float, default=8.0)
     args = parser.parse_args()
     try:

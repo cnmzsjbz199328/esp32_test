@@ -129,13 +129,28 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
 };
 
 CommandCallbacks s_command_callbacks;
+
+class ServerCallbacks final : public NimBLEServerCallbacks {
+    void onDisconnect(NimBLEServer*, NimBLEConnInfo&, int reason) override
+    {
+        // A central may leave at any time (including after a timeout).  NimBLE
+        // does not resume advertising for us, so without this the node becomes
+        // undiscoverable until the next reboot.
+        NimBLEDevice::getAdvertising()->start();
+        Serial.printf("[ecp] disconnected reason=%d; advertising restarted\n", reason);
+    }
+};
+
+ServerCallbacks s_server_callbacks;
 }  // namespace
 
 void ecp_ble_begin(void)
 {
     const String name = device_name();
     NimBLEDevice::init(name.c_str());
+    NimBLEDevice::setMTU(ecp::MAX_MESSAGE_BYTES + 3);
     NimBLEServer* server = NimBLEDevice::createServer();
+    server->setCallbacks(&s_server_callbacks);
     NimBLEService* service = server->createService(ecp::SERVICE_UUID);
     NimBLECharacteristic* info = service->createCharacteristic(ecp::INFO_UUID, NIMBLE_PROPERTY::READ);
     NimBLECharacteristic* command = service->createCharacteristic(ecp::COMMAND_UUID, NIMBLE_PROPERTY::WRITE);

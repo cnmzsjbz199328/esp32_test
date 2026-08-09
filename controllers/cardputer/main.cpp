@@ -77,6 +77,7 @@ void setup()
     M5Cardputer.Display.setTextSize(1);
     screen("Ecosystem BLE v0.1", "Scanning for nodes...");
     NimBLEDevice::init("ECO-Cardputer");
+    NimBLEDevice::setMTU(ecp::MAX_MESSAGE_BYTES + 3);
     NimBLEScan* scan = NimBLEDevice::getScan();
     scan->setScanCallbacks(&s_scan_callbacks, false);
     scan->setActiveScan(true);

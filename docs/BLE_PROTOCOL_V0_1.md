@@ -22,7 +22,7 @@
 
 ## 消息与命令
 
-使用 UTF-8 JSON，单条应用消息不超过 384 B；GATT 可按协商 MTU 分段传输特征值。请求必须包含版本 `v:1`、非零请求 ID `rid` 和命令 `op`；未知字段忽略，未知命令返回 `UNKNOWN_COMMAND`。
+使用 UTF-8 JSON，单条应用消息不超过 384 B。节点和 Cardputer 会请求 ATT MTU 387（384 B payload 加 3 B ATT 开销）；需要完整 Notify 响应的 Client 也必须协商到该值。请求必须包含版本 `v:1`、非零请求 ID `rid` 和命令 `op`；未知字段忽略，未知命令返回 `UNKNOWN_COMMAND`。
 
 ```json
 {"v":1,"rid":1,"op":"sys.ping"}
@@ -49,4 +49,4 @@ py -3 -m pip install -r tools/requirements-ble.txt
 py -3 tools/ble_protocol_regression.py --name ECO-lcd_085
 ```
 
-脚本通过 Service UUID 发现和连接节点，读取并校验 `device_info`，然后校验 `sys.ping`、`sys.info`、未知命令、版本不匹配、零 `rid`、缺少 `op`、非法 JSON 与超过 384 B 的消息。每块新接入板至少运行一次，并将完整输出归档到 `baseline/`。
+脚本通过 Service UUID 发现和连接节点，读取并校验 `device_info`，然后校验 `sys.ping`、`sys.info`、未知命令、版本不匹配、零 `rid`、缺少 `op`、非法 JSON 与超过 384 B 的消息。Windows 可能不回传 GAP 本地名称；在只有一个节点广播时，脚本会安全地按 Service UUID 选择它，并在连接后校验 `device_info`。有多个节点时，改用 `--address <BLE-address>`。每块新接入板至少运行一次，并将完整输出归档到 `baseline/`。
