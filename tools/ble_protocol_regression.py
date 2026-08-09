@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Hardware regression runner for the Ecosystem BLE protocol v0.1.
+
+Requires Python 3.10+ and ``pip install -r tools/requirements-ble.txt``.
+Run with one powered ECO node advertising nearby, for example:
+    py -3 tools/ble_protocol_regression.py --name ECO-lcd_085
+"""
+
+import argparse
+import asyncio
+import json
+import sys
+from collections.abc import Callable
+
+from bleak import BleakClient, BleakScanner
+from bleak.exc import BleakError
+
+SERVICE_UUID = "7e0d0001-7b83-4b74-9d5c-6b5851120001"
+INFO_UUID = "7e0d0002-7b83-4b74-9d5c-6b5851120001"
+COMMAND_UUID = "7e0d0003-7b83-4b74-9d5c-6b5851120001"
+RESPONSE_UUID = "7e0d0004-7b83-4b74-9d5c-6b5851120001"
+MAX_MESSAGE_BYTES = 384
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise AssertionError(message)
+
+
+async def wait_for(queue: asyncio.Queue[dict], predicate: Callable[[dict], bool], timeout: float = 3.0) -> dict:
+    while True:
+        response = await asyncio.wait_for(queue.get(), timeout)
+        if predicate(response):
+            return response
+
+
+async def run(args: argparse.Namespace) -> None:
+    print(f"Scanning up to {args.scan_seconds}s for {SERVICE_UUID}...")
+    devices = await BleakScanner.discover(timeout=args.scan_seconds, return_adv=True)
+    candidates = []
+    for device, advertisement in devices.values():
+        if SERVICE_UUID.lower() in {uuid.lower() for uuid in advertisement.service_uuids}:
+            candidates.append(device)
+    if args.name:
+        candidates = [device for device in candidates if device.name and args.name.lower() in device.name.lower()]
+    require(len(candidates) == 1, f"expected exactly one target, found {[device.name for device in candidates]}")
+    device = candidates[0]
+    print(f"Target: {device.name} ({device.address})")
+
+    notifications: asyncio.Queue[dict] = asyncio.Queue()
+
+    def on_response(_: int, payload: bytearray) -> None:
+        try:
+            response = json.loads(payload.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            notifications.put_nowait({"_invalid": str(error)})
+        else:
+            print("<-", response)
+            notifications.put_nowait(response)
+
+    async with BleakClient(device) as client:
+        require(client.is_connected, "GATT connection failed")
+        info = json.loads(bytes(await client.read_gatt_char(INFO_UUID)).decode("utf-8"))
+        print("INFO", info)
+        require(info.get("v") == 1, "device_info v must be 1")
+        for field in ("id", "type", "name", "firmware", "capabilities"):
+            require(field in info, f"device_info missing {field}")
+        require(isinstance(info["capabilities"], list), "capabilities must be an array")
+        await client.start_notify(RESPONSE_UUID, on_response)
+
+        async def write_and_expect(payload: bytes, predicate: Callable[[dict], bool], label: str) -> None:
+            print("->", label, payload[:80])
+            await client.write_gatt_char(COMMAND_UUID, payload, response=True)
+            await wait_for(notifications, predicate)
+
+        await write_and_expect(
+            b'{"v":1,"rid":101,"op":"sys.ping"}',
+            lambda item: item.get("rid") == 101 and item.get("ok") is True and item.get("code") == "OK" and item.get("body", {}).get("message") == "pong",
+            "sys.ping",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":102,"op":"sys.info"}',
+            lambda item: item.get("rid") == 102 and item.get("ok") is True and item.get("body", {}).get("id") == info["id"],
+            "sys.info",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":103,"op":"sys.missing"}',
+            lambda item: item.get("rid") == 103 and item.get("ok") is False and item.get("code") == "UNKNOWN_COMMAND",
+            "unknown command",
+        )
+        await write_and_expect(
+            b'{"v":2,"rid":104,"op":"sys.ping"}',
+            lambda item: item.get("rid") == 104 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "unsupported version",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":0,"op":"sys.ping"}',
+            lambda item: item.get("rid") == 0 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "zero request ID",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":105}',
+            lambda item: item.get("rid") == 105 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "missing operation",
+        )
+        await write_and_expect(
+            b"{not-json",
+            lambda item: item.get("rid") == 0 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "invalid JSON",
+        )
+        await write_and_expect(
+            b"x" * (MAX_MESSAGE_BYTES + 1),
+            lambda item: item.get("rid") == 0 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "oversized message",
+        )
+        await client.stop_notify(RESPONSE_UUID)
+
+    print("PASS: BLE protocol v0.1 regression")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--name", help="case-insensitive substring of the advertised ECO name")
+    parser.add_argument("--scan-seconds", type=float, default=8.0)
+    args = parser.parse_args()
+    try:
+        asyncio.run(run(args))
+    except (AssertionError, asyncio.TimeoutError, BleakError, OSError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

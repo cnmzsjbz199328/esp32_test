@@ -39,3 +39,14 @@
 本地：Cardputer 客户端及至少一个节点环境均可编译，UUID 和命令常量只定义在 `lib/ecosystem_protocol/`。
 
 实机：Cardputer 扫描节点，按 G0 连接并读取 `device_info`，再发送 `sys.ping`；屏幕和串口均看到同一 `rid` 的 `pong` Notify。
+
+### 可重复回归
+
+在 Windows 主机上安装一次依赖并保持**仅一块**目标节点在附近广播：
+
+```powershell
+py -3 -m pip install -r tools/requirements-ble.txt
+py -3 tools/ble_protocol_regression.py --name ECO-lcd_085
+```
+
+脚本通过 Service UUID 发现和连接节点，读取并校验 `device_info`，然后校验 `sys.ping`、`sys.info`、未知命令、版本不匹配、零 `rid`、缺少 `op`、非法 JSON 与超过 384 B 的消息。每块新接入板至少运行一次，并将完整输出归档到 `baseline/`。
