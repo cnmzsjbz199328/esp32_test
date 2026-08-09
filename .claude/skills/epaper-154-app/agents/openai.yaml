@@ -1,0 +1,4 @@
+interface:
+  display_name: "ePaper 1.54 App"
+  short_description: "Build apps for ePaper-1.54 BSP"
+  default_prompt: "Use $epaper-154-app to build a touch-paged temperature and humidity app on epaper_154."

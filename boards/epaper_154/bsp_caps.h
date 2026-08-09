@@ -6,7 +6,7 @@
 
 #define BSP_BOARD_VER_MAJOR     0
 #define BSP_BOARD_VER_MINOR     7
-#define BSP_BOARD_VER_PATCH     9
+#define BSP_BOARD_VER_PATCH     10
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -23,3 +23,5 @@
 #define BSP_HAS_BATTERY         1
 #define BSP_HAS_PWR_LATCH       0
 #define BSP_HAS_WIFI            1
+
+#define BSP_EPAPER_INTERACTIVE_TEST_APP 1

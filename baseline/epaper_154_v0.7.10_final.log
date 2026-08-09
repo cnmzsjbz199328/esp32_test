@@ -1,0 +1,197 @@
+[app] nav next n1 x195 y146
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+[PASS] Flash  8.0MB
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav prev n1 x11 y156
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+[PASS] PSRAM  8386215 B (8.0MB) rw1023KB OK
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav prev n1 x25 y139
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+01/16 EPD
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 01/16 EPD begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+01/16 EPD
+[probe] BOOT WARM-power-never-lost count=48 rst=0
+[probe] ==== EPD single digit v0.7.1 pwr111 ====
+[probe] watch the panel: single large digit 1
+[probe] C init ok swreset-busy5ms spi40M buf=psram
+[probe] C frame digit1
+[probe] digit1 display done busy1755ms 
+[probe] EPD ctrl C-before-rel pwr0 rst0 dc0 cs0 busy0
+[probe] EPD ctrl C-after-rel  pwr0 rst0 dc0 cs0 busy0
+[probe] EPD ctrl restored     pwr0 rst1 dc0 cs1 busy0
+[probe] Touch page test: press RIGHT half to advance 1 -> 2
+[probe] Touch page hit n1 x195 y128
+[probe] C init ok swreset-busy5ms spi40M buf=psram
+[probe] C frame digit2
+[probe] touch-next digit2 display done busy1755ms x195 y128 
+[probe] ==== single digit done digit2 C1 chain-ok ====
+[WARN] EPD    pwr0 rst1 cs1 busy0 digit2 C1 chain-ok 1755ms vis?
+=> WARN P0 W1 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 01/16 EPD WARN P0 W1 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x193 y129
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+[PASS] PSRAM  8386215 B (8.0MB) rw1023KB OK
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x199 y130
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+[PASS] Flash  8.0MB
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x181 y133
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+04/16 I2C
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 04/16 I2C begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+04/16 I2C
+[probe] I2C lines boot             raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines epd_pwr_on       raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_off         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_on          raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines touch_reset      raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C vbat0 100k: 38 51 70
+[probe] I2C vbat1 100k: 38 51 70
+[probe] I2C vbat1 400k: 38 51 70
+[probe] I2C lines pre 100k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 100k     18 38 51 70
+[probe] I2C lines pre 400k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 400k     18 38 51 70
+[probe] I2C unwedge done SDA1 SCL1
+[probe] I2C lines post_unwedge     raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines post 100k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 100k    18 38 51 70
+[probe] I2C lines post 400k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 400k    18 38 51 70
+[PASS] I2C    38 51 70| miss:-
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 04/16 I2C PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x181 y135
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+05/16 Touch
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 05/16 Touch begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+05/16 Touch
+[probe] Touch raw00 00 00 00 00 00 00 00 idA3=00 A6=00 A8=00 int1
+[PASS] Touch  n0 g00 x0 y0 id00/00/00 int1
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 05/16 Touch PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x186 y125
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+06/16 TouchP
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 06/16 TouchP begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+06/16 TouchP
+[probe] TouchPress: touch/hold the panel for 8s
+[probe] TouchPress seen1 n1 g00 x125 y47 ok1 fail0
+[PASS] TouchP n1 g00 x125 y47
+=> PASS P1 W0 F0
+TOTAL 16/16 P16 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 06/16 TouchP PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x195 y126
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+07/16 Touch4
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms 
+[app] page 07/16 Touch4 begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+07/16 Touch4
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+Touch4
+Tap four corners
+20s window
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[probe] Touch4: tap each corner within 20s
+[probe] Touch4 hit mask1 n1 x16 y66 g00

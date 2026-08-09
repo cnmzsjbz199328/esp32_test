@@ -19,6 +19,7 @@ void bsp_button_monitor(void);
 void bsp_mic_meter(void);
 bool bsp_touch_init(void);
 void bsp_touch_monitor(void);
+void bsp_epaper_154_interactive_test_app(void);
 bool bsp_imu_init(void);
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
@@ -62,7 +63,7 @@ void setup()
 
     Serial.println(bsp_version_string());
 
-#if BSP_HAS_DISPLAY
+#if BSP_HAS_DISPLAY && !(defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP)
 #if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
     epd_visible_smoke_test();
 #else
@@ -114,6 +115,11 @@ void setup()
 
 #if BSP_HAS_IMU
     bsp_imu_init();
+#endif
+
+#if defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP
+    bsp_epaper_154_interactive_test_app();
+    return;
 #endif
 
 #if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY

@@ -8,6 +8,7 @@
 #include "audio.h"
 #include "audio_id.h"
 #include "sdcard.h"
+#include "touch.h"
 
 void test_flash(void);
 void test_psram(void);
@@ -16,6 +17,7 @@ bool bsp_epd_last_refresh_attempted(void);
 bool bsp_epd_last_refresh_ok(void);
 uint32_t bsp_epd_last_busy_ms(void);
 const char* bsp_epd_last_detail(void);
+void epd_visible_smoke_test(void);
 
 static bool s_i2c_driver_installed = false;
 
@@ -780,6 +782,177 @@ static void test_buttons_idle(void)
     const int pwr = digitalRead(BSP_PIN_BAT_KEY);
     bsp_selftest_report((boot && pwr) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
                         "Btn", "idle BOOT%d PWR%d", boot, pwr);
+}
+
+static void test_epd_visible_page(void)
+{
+    Wire.end();
+    epd_visible_smoke_test();
+    test_epd_control();
+}
+
+typedef void (*epaper_test_fn_t)(void);
+
+typedef struct {
+    const char* name;
+    epaper_test_fn_t fn;
+    bool ran;
+    int pass;
+    int warn;
+    int fail;
+} epaper_test_page_t;
+
+static epaper_test_page_t s_pages[] = {
+    { "EPD",     test_epd_visible_page,       false, 0, 0, 0 },
+    { "PSRAM",   test_psram,                  false, 0, 0, 0 },
+    { "Flash",   test_flash,                  false, 0, 0, 0 },
+    { "I2C",     test_i2c,                    false, 0, 0, 0 },
+    { "Touch",   test_touch_registers,        false, 0, 0, 0 },
+    { "TouchP",  test_touch_press_window,     false, 0, 0, 0 },
+    { "Touch4",  test_touch_quadrants,        false, 0, 0, 0 },
+    { "RTC",     test_rtc_registers,          false, 0, 0, 0 },
+    { "SHTC3",   test_shtc3_sensor,           false, 0, 0, 0 },
+    { "ES8311",  test_es8311_id,              false, 0, 0, 0 },
+    { "Audio",   test_audio_record_playback,  false, 0, 0, 0 },
+    { "BatADC",  test_battery_adc,            false, 0, 0, 0 },
+    { "SD",      test_sd_mmc_rw,              false, 0, 0, 0 },
+    { "BtnDyn",  test_buttons_dynamic,        false, 0, 0, 0 },
+    { "WiFi",    test_wifi,                   false, 0, 0, 0 },
+    { "Btn",     test_buttons_idle,           false, 0, 0, 0 },
+};
+
+static const int k_page_count = (int)(sizeof(s_pages) / sizeof(s_pages[0]));
+
+static void page_totals(int* pass, int* warn, int* fail, int* ran)
+{
+    int p = 0, w = 0, f = 0, r = 0;
+    for (int i = 0; i < k_page_count; i++) {
+        if (!s_pages[i].ran) continue;
+        p += s_pages[i].pass;
+        w += s_pages[i].warn;
+        f += s_pages[i].fail;
+        r++;
+    }
+    if (pass) *pass = p;
+    if (warn) *warn = w;
+    if (fail) *fail = f;
+    if (ran) *ran = r;
+}
+
+static const char* page_status(const epaper_test_page_t& p)
+{
+    if (!p.ran) return "TODO";
+    if (p.fail > 0) return "FAIL";
+    if (p.warn > 0) return "WARN";
+    return "PASS";
+}
+
+static void draw_summary_page(void)
+{
+    int pass = 0, warn = 0, fail = 0, ran = 0;
+    page_totals(&pass, &warn, &fail, &ran);
+
+    bsp_ui_clear();
+    bsp_ui_printf("%s\n", bsp_version_string());
+    bsp_ui_printf("SUMMARY %d/%d\n", ran, k_page_count);
+    bsp_ui_printf("%d PASS / %d WARN / %d FAIL\n", pass, warn, fail);
+    for (int i = 0; i < k_page_count && i < 11; i++) {
+        bsp_ui_printf("%02d %-7s %s\n", i + 1, s_pages[i].name, page_status(s_pages[i]));
+    }
+    if (k_page_count > 11) {
+        bsp_ui_printf("... %d more in log\n", k_page_count - 11);
+    }
+    bsp_ui_printf("LEFT prev  RIGHT rerun\n");
+    bsp_ui_flush();
+
+    Serial.printf("[app] SUMMARY ran%d/%d pass%d warn%d fail%d\n",
+                  ran, k_page_count, pass, warn, fail);
+    for (int i = 0; i < k_page_count; i++) {
+        Serial.printf("[app] %-7s %s P%d W%d F%d\n",
+                      s_pages[i].name, page_status(s_pages[i]),
+                      s_pages[i].pass, s_pages[i].warn, s_pages[i].fail);
+    }
+}
+
+static void draw_test_header(int index)
+{
+    bsp_ui_clear();
+    bsp_ui_printf("%s\n", bsp_version_string());
+    bsp_ui_printf("%02d/%02d %s\n", index + 1, k_page_count, s_pages[index].name);
+    bsp_ui_printf("Running...\n");
+    bsp_ui_flush();
+}
+
+static void run_test_page(int index)
+{
+    epaper_test_page_t& page = s_pages[index];
+    draw_test_header(index);
+
+    Serial.printf("[app] page %02d/%02d %s begin\n", index + 1, k_page_count, page.name);
+    bsp_ui_clear();
+    bsp_ui_printf("%s\n", bsp_version_string());
+    bsp_ui_printf("%02d/%02d %s\n", index + 1, k_page_count, page.name);
+
+    bsp_selftest_begin();
+    page.fn();
+    page.pass = bsp_selftest_count(BSP_SELFTEST_PASS);
+    page.warn = bsp_selftest_count(BSP_SELFTEST_WARN);
+    page.fail = bsp_selftest_count(BSP_SELFTEST_FAIL);
+    page.ran = true;
+
+    int total_pass = 0, total_warn = 0, total_fail = 0, total_ran = 0;
+    page_totals(&total_pass, &total_warn, &total_fail, &total_ran);
+    bsp_ui_printf("=> %s P%d W%d F%d\n", page_status(page), page.pass, page.warn, page.fail);
+    bsp_ui_printf("TOTAL %d/%d P%d W%d F%d\n", total_ran, k_page_count,
+                  total_pass, total_warn, total_fail);
+    bsp_ui_printf("LEFT prev  RIGHT next\n");
+    bsp_ui_flush();
+
+    Serial.printf("[app] page %02d/%02d %s %s P%d W%d F%d\n",
+                  index + 1, k_page_count, page.name, page_status(page),
+                  page.pass, page.warn, page.fail);
+}
+
+static int wait_nav_touch(void)
+{
+    (void)bsp_touch_init();
+    Serial.println("[app] nav: touch LEFT for previous, RIGHT for next");
+
+    uint32_t stable_down_at = 0;
+    while (true) {
+        bsp_touch_point_t p;
+        if (bsp_touch_read(&p) && p.down) {
+            if (stable_down_at == 0) stable_down_at = millis();
+            if (millis() - stable_down_at >= 80) {
+                const int dir = (p.x < (BSP_EPD_W / 2)) ? -1 : 1;
+                Serial.printf("[app] nav %s n%u x%u y%u\n",
+                              dir < 0 ? "prev" : "next", p.points, p.x, p.y);
+                while (bsp_touch_read(&p) && p.down) delay(40);
+                delay(180);
+                return dir;
+            }
+        } else {
+            stable_down_at = 0;
+        }
+        delay(40);
+    }
+}
+
+void bsp_epaper_154_interactive_test_app(void)
+{
+    Serial.println("[app] epaper_154 interactive all-test app begin");
+    Serial.println("[app] Every page reruns its test on entry. LEFT goes back, RIGHT advances.");
+
+    int page = 0;
+    while (true) {
+        if (page < k_page_count) run_test_page(page);
+        else draw_summary_page();
+
+        const int dir = wait_nav_touch();
+        page += dir;
+        if (page < 0) page = k_page_count;
+        if (page > k_page_count) page = 0;
+    }
 }
 
 void bsp_selftest_board_specific(void)

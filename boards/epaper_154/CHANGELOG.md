@@ -1,3 +1,19 @@
+# [0.7.10] - 2026-08-09
+
+Add an interactive all-test app for ePaper-1.54.
+
+### Changes
+
+- `main.cpp` now enters the ePaper-only app when `BSP_EPAPER_INTERACTIVE_TEST_APP=1`.
+- Each test is shown as its own EPD page and reruns on entry.
+- Touch navigation uses left half = previous page, right half = next page, so any page can be repeated.
+- The final summary page prints the latest PASS/WARN/FAIL state for every page to serial log.
+
+### Validation
+
+- `pio run -e epaper_154` passed.
+- `pio run -e lcd_085 -e touch_lcd_154 -e amoled_206 -e geek` passed.
+
 # [0.7.9] - 2026-08-09
 
 用户已确认听见 1kHz 与录音回放，音频链路完成闭环验证。
