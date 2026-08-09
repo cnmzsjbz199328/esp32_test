@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <driver/i2c.h>
 #include <driver/spi_master.h>
 #include <esp_attr.h>
 #include <esp_system.h>
@@ -659,6 +660,78 @@ static bool epd_board_identity_ok(void)
     return false;
 }
 
+static void epd_touch_reset_for_probe(void)
+{
+    pinMode(BSP_PIN_TOUCH_RST, OUTPUT);
+    digitalWrite(BSP_PIN_TOUCH_RST, HIGH);
+    delay(100);
+    digitalWrite(BSP_PIN_TOUCH_RST, LOW);
+    delay(100);
+    digitalWrite(BSP_PIN_TOUCH_RST, HIGH);
+    delay(100);
+}
+
+static bool epd_touch_read_point(uint8_t* points_out, uint16_t* x_out, uint16_t* y_out)
+{
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    uint8_t buf[7] = {0};
+
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BSP_TOUCH_I2C_ADDR << 1) | I2C_MASTER_WRITE, true);
+    i2c_master_write_byte(cmd, 0x00, true);
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (BSP_TOUCH_I2C_ADDR << 1) | I2C_MASTER_READ, true);
+    i2c_master_read(cmd, buf, sizeof(buf) - 1, I2C_MASTER_ACK);
+    i2c_master_read_byte(cmd, buf + sizeof(buf) - 1, I2C_MASTER_NACK);
+    i2c_master_stop(cmd);
+
+    const esp_err_t err = i2c_master_cmd_begin(I2C_NUM_0, cmd, pdMS_TO_TICKS(50));
+    i2c_cmd_link_delete(cmd);
+    if (err != ESP_OK) return false;
+
+    if (points_out) *points_out = buf[2] & 0x0F;
+    if (x_out) *x_out = (uint16_t)(((buf[3] & 0x0F) << 8) | buf[4]);
+    if (y_out) *y_out = (uint16_t)(((buf[5] & 0x0F) << 8) | buf[6]);
+    return true;
+}
+
+static bool epd_wait_right_touch(uint32_t window_ms, uint16_t* hit_x, uint16_t* hit_y)
+{
+    i2c_config_t conf = {};
+    conf.mode = I2C_MODE_MASTER;
+    conf.sda_io_num = (gpio_num_t)BSP_PIN_I2C_SDA;
+    conf.scl_io_num = (gpio_num_t)BSP_PIN_I2C_SCL;
+    conf.sda_pullup_en = GPIO_PULLUP_ENABLE;
+    conf.scl_pullup_en = GPIO_PULLUP_ENABLE;
+    conf.master.clk_speed = BSP_I2C_FREQ;
+
+    if (i2c_param_config(I2C_NUM_0, &conf) != ESP_OK) return false;
+    if (i2c_driver_install(I2C_NUM_0, conf.mode, 0, 0, 0) != ESP_OK) return false;
+
+    epd_touch_reset_for_probe();
+    Serial.println("[probe] Touch page test: press RIGHT half to advance 1 -> 2");
+
+    const uint32_t start = millis();
+    bool advanced = false;
+    while (millis() - start < window_ms) {
+        uint8_t points = 0;
+        uint16_t x = 0, y = 0;
+        if (epd_touch_read_point(&points, &x, &y) && points > 0) {
+            Serial.printf("[probe] Touch page hit n%u x%u y%u\n", points, x, y);
+            if (x >= BSP_EPD_W / 2 && x < BSP_EPD_W && y < BSP_EPD_H) {
+                if (hit_x) *hit_x = x;
+                if (hit_y) *hit_y = y;
+                advanced = true;
+                break;
+            }
+        }
+        delay(80);
+    }
+
+    i2c_driver_delete(I2C_NUM_0);
+    return advanced;
+}
+
 void epd_visible_smoke_test(void)
 {
     report_boot_power_state();
@@ -703,8 +776,33 @@ void epd_visible_smoke_test(void)
     digitalWrite(BSP_PIN_EPD_CS, HIGH);
     epd_log_ctrl("restored");
 
-    snprintf(s_epd_last_detail, sizeof(s_epd_last_detail), "digit1 C%d chain-ok", ok ? 1 : 0);
-    epd_set_last(ok, s_epd_last_detail, c_busy);
+    bool final_ok = ok;
+    bool touch_advanced = false;
+    uint32_t final_busy = c_busy;
+    uint16_t tx = 0, ty = 0;
+    if (ok && epd_wait_right_touch(15000, &tx, &ty)) {
+        touch_advanced = true;
+        epd_spi_deinit();
+        uint32_t next_busy = 0;
+        const char* next_fail = "";
+        const bool next_ok = epd_factory_run_digit(2, &next_busy, &next_fail);
+        Serial.printf("[probe] touch-next digit2 display %s busy%lums x%u y%u %s\n",
+                      next_ok ? "done" : "fail", (unsigned long)next_busy, tx, ty,
+                      next_ok ? "" : next_fail);
+        epd_factory_release();
+        pinMode(BSP_PIN_EPD_RST, OUTPUT);
+        digitalWrite(BSP_PIN_EPD_RST, HIGH);
+        pinMode(BSP_PIN_EPD_DC, OUTPUT);
+        digitalWrite(BSP_PIN_EPD_DC, LOW);
+        pinMode(BSP_PIN_EPD_CS, OUTPUT);
+        digitalWrite(BSP_PIN_EPD_CS, HIGH);
+        final_ok = next_ok;
+        final_busy = next_busy;
+    }
+
+    snprintf(s_epd_last_detail, sizeof(s_epd_last_detail), "digit%d C%d chain-ok",
+             touch_advanced ? 2 : 1, final_ok ? 1 : 0);
+    epd_set_last(final_ok, s_epd_last_detail, final_busy);
     Serial.printf("[probe] ==== single digit done %s ====\n",
                   s_epd_last_detail);
 }
