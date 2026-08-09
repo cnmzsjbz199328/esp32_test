@@ -307,6 +307,50 @@ static void test_i2c(void)
                         "I2C", "%s| miss:%s", best == m_on400 ? on400 : on100, miss);
 }
 
+static bool touch_read_reg(uint8_t reg, uint8_t* out, size_t len)
+{
+    return i2c_write_read(BSP_TOUCH_I2C_ADDR, &reg, 1, out, len, pdMS_TO_TICKS(50)) == ESP_OK;
+}
+
+static void test_touch_registers(void)
+{
+    reset_touch_official_timing();
+    if (install_i2c(BSP_I2C_FREQ) != ESP_OK) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "drvfail");
+        return;
+    }
+
+    uint8_t head[7] = {0};
+    const bool head_ok = touch_read_reg(0x00, head, sizeof(head));
+    uint8_t ids[3] = {0};
+    const bool id_a3 = touch_read_reg(0xA3, &ids[0], 1);
+    const bool id_a6 = touch_read_reg(0xA6, &ids[1], 1);
+    const bool id_a8 = touch_read_reg(0xA8, &ids[2], 1);
+    delete_i2c_driver_if_needed();
+
+    if (!head_ok) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "reg-read-fail");
+        return;
+    }
+
+    const uint8_t gesture = head[1];
+    const uint8_t points = head[2] & 0x0F;
+    const uint16_t x = (uint16_t)(((head[3] & 0x0F) << 8) | head[4]);
+    const uint16_t y = (uint16_t)(((head[5] & 0x0F) << 8) | head[6]);
+    const bool count_ok = points <= 2;
+    const bool coord_ok = points == 0 || (x < BSP_EPD_W && y < BSP_EPD_H);
+    const int int_level = digitalRead(BSP_PIN_TOUCH_INT);
+
+    Serial.printf("[probe] Touch raw00 %02X %02X %02X %02X %02X %02X %02X idA3%s%02X A6%s%02X A8%s%02X int%d\n",
+                  head[0], head[1], head[2], head[3], head[4], head[5], head[6],
+                  id_a3 ? "=" : "!", ids[0], id_a6 ? "=" : "!", ids[1],
+                  id_a8 ? "=" : "!", ids[2], int_level);
+
+    bsp_selftest_report((count_ok && coord_ok) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "Touch", "n%u g%02X x%u y%u id%02X/%02X/%02X int%d",
+                        points, gesture, x, y, ids[0], ids[1], ids[2], int_level);
+}
+
 static uint8_t bcd_to_u8(uint8_t v)
 {
     return (uint8_t)(((v >> 4) * 10) + (v & 0x0F));
@@ -444,6 +488,7 @@ void bsp_selftest_board_specific(void)
     test_flash();
     test_epd_control();
     test_i2c();
+    test_touch_registers();
     test_rtc_registers();
     test_shtc3_sensor();
     test_wifi();
