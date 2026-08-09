@@ -1,0 +1,18 @@
+{
+ "board": "cardputer",
+ "archive_dir": "archive/cardputer",
+ "_comment": [
+  "Cardputer-Adv 控制端的原始资料清单。archive/ 本身不入库；本文件记录校验值与可重建 URL。",
+  "python tools/harvest_pdf.py --verify cardputer  校验本地原件与本清单。"
+ ],
+ "files": [
+  {
+   "file": "wiki-01-cardputer-adv.pdf",
+   "kind": "download",
+   "bytes": 12903520,
+   "sha256": "85797bc3b7b474c07816de35f45d4eaf9e3bcd1fbd880a6a70b99f5e7d682593",
+   "url": "https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/docs/static/pdf/static/en/core/Cardputer-Adv.pdf",
+   "note": "用户于 2026-08-09 从本机 Downloads 迁入的 Cardputer-Adv（SKU K132-Adv）产品资料。已确认此 M5Stack 官方文档站的 PDF 直链可重建该原件。"
+  }
+ ]
+}

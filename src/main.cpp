@@ -1,9 +1,13 @@
 #include <Arduino.h>
 #include "bsp.h"
+#include "ecosystem_ble.h"
 
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
 // 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
 void bsp_display_calibration_pattern(void);
+#if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
+void epd_visible_smoke_test(void);
+#endif
 bool bsp_audio_init(uint32_t sample_rate, int volume);
 bool bsp_mic_init(uint8_t gain_db);
 bool bsp_audio_ready(void);
@@ -16,6 +20,7 @@ void bsp_button_monitor(void);
 void bsp_mic_meter(void);
 bool bsp_touch_init(void);
 void bsp_touch_monitor(void);
+void bsp_epaper_154_interactive_test_app(void);
 bool bsp_imu_init(void);
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
@@ -59,8 +64,12 @@ void setup()
 
     Serial.println(bsp_version_string());
 
-#if BSP_HAS_DISPLAY
+#if BSP_HAS_DISPLAY && !(defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP)
+#if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
+    epd_visible_smoke_test();
+#else
     bsp_display_calibration_pattern();
+#endif
     delay(3000);
 #endif
 
@@ -109,6 +118,14 @@ void setup()
     bsp_imu_init();
 #endif
 
+#if defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP
+    /* ePaper 的交互测试应用会占据 setup()，所以在进入它之前启动公共
+     * BLE 服务；其无线任务继续由 NimBLE/FreeRTOS 调度。 */
+    ecp_ble_begin();
+    bsp_epaper_154_interactive_test_app();
+    return;
+#endif
+
 #if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
     bsp_ui_clear();
     bsp_ui_printf("%s\n", bsp_version_string());
@@ -123,6 +140,8 @@ void setup()
     bsp_selftest_begin();
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
+    bsp_ui_flush();
+    ecp_ble_begin();
 
     /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
      * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */

@@ -1,0 +1,121 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420904e6
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x4bc
+load:0x403c9700,len:0xbd8
+load:0x403cc700,len:0x2a0c
+entry 0x403c98d0
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+[audio] ES8311 ready: 16000 Hz vol75 id8311
+[mic] ES8311 ADC ready: gain request 24dB
+[touch] FT6336 ready: n0 int1
+[app] epaper_154 interactive all-test app begin
+[app] Every page reruns its test on entry. LEFT goes back, RIGHT advances.
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+01/16 EPD
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 01/16 EPD begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+01/16 EPD
+[probe] BOOT WARM-power-never-lost count=46 rst=0
+[probe] ==== EPD single digit v0.7.1 pwr111 ====
+[probe] watch the panel: single large digit 1
+[probe] C init ok swreset-busy5ms spi40M buf=psram
+[probe] C frame digit1
+[probe] digit1 display done busy1755ms 
+[probe] EPD ctrl C-before-rel pwr0 rst0 dc0 cs0 busy0
+[probe] EPD ctrl C-after-rel  pwr0 rst0 dc0 cs0 busy0
+[probe] EPD ctrl restored     pwr0 rst1 dc0 cs1 busy0
+[probe] Touch page test: press RIGHT half to advance 1 -> 2
+[probe] Touch page hit n1 x197 y127
+[probe] C init ok swreset-busy5ms spi40M buf=psram
+[probe] C frame digit2
+[probe] touch-next digit2 display done busy1755ms x197 y127 
+[probe] ==== single digit done digit2 C1 chain-ok ====
+[WARN] EPD    pwr0 rst1 cs1 busy0 digit2 C1 chain-ok 1755ms vis?
+=> WARN P0 W1 F0
+TOTAL 1/16 P0 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 01/16 EPD WARN P0 W1 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x186 y130
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+02/16 PSRAM
+[PASS] PSRAM  8386215 B (8.0MB) rw1023KB OK
+=> PASS P1 W0 F0
+TOTAL 2/16 P1 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 02/16 PSRAM PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x182 y133
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+03/16 Flash
+[PASS] Flash  8.0MB
+=> PASS P1 W0 F0
+TOTAL 3/16 P2 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 03/16 Flash PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next
+[app] nav next n1 x190 y131
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+04/16 I2C
+Running...
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 04/16 I2C begin
+epaper_154 v0.7.10 (draft) / api 1.0 / built Aug  9 2026
+04/16 I2C
+[probe] I2C lines boot             raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines epd_pwr_on       raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_off         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_on          raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines touch_reset      raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C vbat0 100k: 38 51 70
+[probe] I2C vbat1 100k: 38 51 70
+[probe] I2C vbat1 400k: 38 51 70
+[probe] I2C lines pre 100k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 100k     18 38 51 70
+[probe] I2C lines pre 400k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 400k     18 38 51 70
+[probe] I2C unwedge done SDA1 SCL1
+[probe] I2C lines post_unwedge     raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines post 100k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 100k    18 38 51 70
+[probe] I2C lines post 400k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 400k    18 38 51 70
+[PASS] I2C    38 51 70| miss:-
+=> PASS P1 W0 F0
+TOTAL 4/16 P3 W1 F0
+LEFT prev  RIGHT next
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1756ms 
+[app] page 04/16 I2C PASS P1 W0 F0
+[touch] FT6336 ready: n0 int1
+[app] nav: touch LEFT for previous, RIGHT for next

@@ -31,13 +31,16 @@
 #define BSP_PIN_EPD_CS      11   // [REF] 原理图 IO11 (EPD_CS)
 #define BSP_PIN_EPD_CLK     12   // [REF] 原理图 IO12 (EPD_SCLK)
 #define BSP_PIN_EPD_DIN     13   // [REF] 原理图 IO13 (EPD_SDI)
-#define BSP_PIN_EPD_PWR_EN  6    // [REF] 原理图 IO6 (EPD3V3_EN)
+#define BSP_PIN_EPD_PWR_EN  6    // [REF] 原理图 IO6 (EPD3V3_EN), active-low: ON=LOW, OFF=HIGH
 
 // --- EPD 逻辑控制与物理特性 ---
 #define BSP_EPD_BUSY_ACTIVE_HIGH 1 // [REF] Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1)
 #define BSP_EPD_PARTIAL_8PIXEL_ALIGN 1 // [REF] Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3)
 
 #define BSP_EPD_SPI_FREQ    40000000 // [REF] 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6）
+// ⚠️ 当前 ui.cpp 的探针固件跑的不是上面这个值 —— v0.6.1 起降频至 4MHz 排除高速边沿余量。
+//    降频值是固件调参、不是硬件事实，故不在本表定义，见 ui.cpp EPD_SPI_FREQ_PROBE。
+//    在 EPD 可见刷新确认之前，不要把 BSP_EPD_SPI_FREQ 当成「本板实际工作频率」。
 
 // --- EPD 面板与 GRAM 几何 ---
 #define BSP_EPD_W           200  // [REF] Datasheet 1.54" 200(H)x200(V)
@@ -55,8 +58,8 @@
 #define BSP_PIN_TOUCH_RST   7    // [REF] 原理图 IO7 (EPD_TP_RST)
 #define BSP_PIN_TOUCH_INT   21   // [REF] 原理图 IO21 (EPD_TP_INT)
 #define BSP_TOUCH_I2C_ADDR  0x38 // [REF] 示例 boards/epaper_154/docs/refs/demo/user_config.h I2C_FT6336_DEV_Address
-// ⚠️ 型号与地址已取证，但 bsp_caps.h 的 BSP_HAS_TOUCH 仍为 0：
-//    本板没有任何 bsp_touch_* 实现。取证到型号不等于有支持（SOURCE_HARVESTING §4.7）。
+// v0.7.7 起 BSP_HAS_TOUCH=1：touch.cpp 提供 FT6336 轮询坐标 API。
+// 当前 API 沿用 raw 坐标，尚未提供旋转/事件队列。
 
 // --- RTC (PCF85063) ---
 #define BSP_PIN_RTC_INT     5    // [REF] 原理图 IO5 (RTC_INT)

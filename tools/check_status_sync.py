@@ -279,7 +279,10 @@ def main():
     errors = []
     for b in sorted(os.listdir(BOARDS_DIR)):
         bpath = os.path.join(BOARDS_DIR, b)
-        if os.path.isdir(bpath):
+        # A documentation move can leave an empty, untracked directory on a
+        # developer workstation. It is not a board support package and will
+        # not exist in a checkout, so do not manufacture a BSP violation.
+        if os.path.isdir(bpath) and os.path.exists(os.path.join(bpath, 'bsp_caps.h')):
             check_board(bpath, errors)
 
     if errors:

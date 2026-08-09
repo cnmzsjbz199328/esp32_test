@@ -1,0 +1,22 @@
+﻿ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420787ba
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x4bc
+load:0x403c9700,len:0xbd8
+load:0x403cc700,len:0x2a0c
+entry 0x403c98d0
+epaper_154 v0.6.2 (draft) / api 1.0 / built Aug  8 2026
+[probe] BOOT WARM-power-never-lost count=5 rst=0
+[probe] PWROFF arming: 3min window, cutoff retried every 5s, unplug USB anytime
+[probe] PWROFF attempt 1/36 survived
+[probe] PWROFF attempt 2/36 survived
+[probe] PWROFF attempt 3/36 survived
+[probe] PWROFF attempt 4/36 survived
+[probe] PWROFF attempt 5/36 survived
+[probe] PWROFF attempt 6/36 survived
+[probe] PWROFF attempt 7/36 survived
+[probe] PWROFF attempt 8/36 survived
+[probe] PWROFF attempt 9/36 survived

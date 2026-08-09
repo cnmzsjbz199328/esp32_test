@@ -1,0 +1,165 @@
+﻿W (43494) BT_APPL: bta_dm_disable BTA_DISABLE_DELAY set to 200 mESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x28 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x40380272
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x16d0
+load:0x403c8700,len:0x4
+load:0x403c8704,len:0xec8
+load:0x403cb700,len:0x3160
+entry 0x403c8950
+I (26) boot: ESP-IDF v5.4.3 2nd stage bootloader
+I (27) boot: compile time Jan  4 2026 15:27:02
+I (27) boot: Multicore bootloader
+I (27) boot: chip revision: v0.2
+I (30) boot: efuse block revision: v1.4
+I (33) qio_mode: Enabling default flash chip QIO
+I (38) boot.esp32s3: Boot SPI Speed : 80MHz
+I (42) boot.esp32s3: SPI Mode       : QIO
+I (45) boot.esp32s3: SPI Flash Size : 4MB
+I (49) boot: Enabling RNG early entropy source...
+I (54) boot: Partition Table:
+I (56) boot: ## Label            Usage          Type ST Offset   Length
+I (62) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (69) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (75) boot:  2 factory          factory app      00 00 00010000 003f0000
+I (82) boot: End of partition table
+I (85) esp_image: segment 0: paddr=00010020 vaddr=3c130020 size=9ada4h (634276) map
+I (187) esp_image: segment 1: paddr=000aadcc vaddr=3fca2100 size=0524ch ( 21068) load
+I (191) esp_image: segment 2: paddr=000b0020 vaddr=42000020 size=12d5f0h (1234416) map
+I (375) esp_image: segment 3: paddr=001dd618 vaddr=3fca734c size=00748h (  1864) load
+I (375) esp_image: segment 4: paddr=001ddd68 vaddr=40374000 size=1dff4h (122868) load
+I (402) esp_image: segment 5: paddr=001fbd64 vaddr=50000000 size=0001ch (    28) load
+I (413) boot: Loaded app from partition at offset 0x10000
+I (414) boot: Disabling RNG early entropy source...
+I (424) octal_psram: vendor id    : 0x0d (AP)
+I (424) octal_psram: dev id       : 0x02 (generation 3)
+I (424) octal_psram: density      : 0x03 (64 Mbit)
+I (426) octal_psram: good-die     : 0x01 (Pass)
+I (431) octal_psram: Latency      : 0x01 (Fixed)
+I (435) octal_psram: VCC          : 0x01 (3V)
+I (439) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (444) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (449) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (453) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (458) octal_psram: DriveStrength: 0x00 (1/1)
+I (463) MSPI Timing: PSRAM timing tuning index: 4
+I (467) esp_psram: Found 8MB PSRAM device
+I (471) esp_psram: Speed: 80MHz
+I (474) cpu_start: Multicore app
+I (903) esp_psram: SPI SRAM memory test OK
+I (911) cpu_start: Pro cpu start user code
+I (911) cpu_start: cpu freq: 160000000 Hz
+I (912) app_init: Application information:
+I (912) app_init: Project name:     02_ePaper_1_54_Test
+I (916) app_init: App version:      1
+I (920) app_init: Compile time:     Jan  4 2026 19:23:28
+I (925) app_init: ELF file SHA256:  01b12f98c...
+I (929) app_init: ESP-IDF:          v5.4.3
+I (933) efuse_init: Min chip rev:     v0.0
+I (937) efuse_init: Max chip rev:     v0.99 
+I (941) efuse_init: Chip rev:         v0.2
+I (945) heap_init: Initializing. RAM available for dynamic allocation:
+I (951) heap_init: At 3FCBF108 len 0002A608 (169 KiB): RAM
+I (956) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (961) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (966) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (972) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (979) spi_flash: detected chip: gd
+I (982) spi_flash: flash io: qio
+W (984) spi_flash: Detected size(8192k) larger than the size in the binary image header(4096k). Using the size in the binary image header.
+I (997) gpio: GPIO[6]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1005) gpio: GPIO[17]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1014) gpio: GPIO[42]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1023) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (1028) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (1035) coexist: coex firmware version: b0bcc39
+I (1039) coexist: coexist rom version e7ae62f
+I (1044) main_task: Started on CPU0
+I (1054) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (1054) main_task: Calling app_main()
+I (1054) driver: Initialize SPI
+I (1064) gpio: GPIO[9]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1074) gpio: GPIO[10]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1074) gpio: GPIO[11]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (1084) gpio: GPIO[8]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3254) shtc3: ID:0887
+I (3254) gpio: GPIO[0]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3254) gpio: GPIO[18]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3254) gpio: GPIO[39]| InputEn: 0| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3264) gpio: GPIO[41]| InputEn: 0| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3274) gpio: GPIO[40]| InputEn: 0| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+Name: SD
+Type: SDHC
+Speed: 40.00 MHz (limit: 40.00 MHz)
+Size: 29818MB
+CSD: ver=2, sector_size=512, capacity=61067264 read_bl_len=9
+SSR: bus_width=1
+I (3344) pp: pp rom version: e7ae62f
+I (3344) net80211: net80211 rom version: e7ae62f
+I (3354) wifi:wifi driver task: 3fcd1cd4, prio:23, stack:6656, core=0
+I (3354) wifi:wifi firmware version: e8ce6e2
+I (3364) wifi:wifi certification version: v7.0
+I (3364) wifi:config NVS flash: enabled
+I (3364) wifi:config nano formatting: disabled
+I (3364) wifi:Init data frame dynamic rx buffer num: 32
+I (3374) wifi:Init static rx mgmt buffer num: 5
+I (3374) wifi:Init management short buffer num: 32
+I (3374) wifi:Init dynamic tx buffer num: 32
+I (3384) wifi:Init static tx FG buffer num: 2
+I (3384) wifi:Init static rx buffer size: 1600
+I (3394) wifi:Init static rx buffer num: 10
+I (3394) wifi:Init dynamic rx buffer num: 32
+I (3394) wifi_init: rx ba win: 6
+I (3404) wifi_init: accept mbox: 6
+I (3404) wifi_init: tcpip mbox: 32
+I (3404) wifi_init: udp mbox: 6
+I (3414) wifi_init: tcp mbox: 6
+I (3414) wifi_init: tcp tx win: 5760
+I (3414) wifi_init: tcp rx win: 5760
+I (3424) wifi_init: tcp mss: 1440
+I (3424) wifi_init: WiFi IRAM OP enabled
+I (3424) wifi_init: WiFi RX IRAM OP enabled
+W (3434) wifi:Password length matches WPA2 standards, authmode threshold changes from OPEN to WPA2
+I (3444) phy_init: phy_version 701,f4f1da3a,Mar  3 2025,15:50:10
+I (3484) wifi:mode : sta (ac:27:6e:d1:e8:bc)
+I (3484) wifi:enable tsf
+i2c: {sda: 47, scl: 48}
+i2s: {bclk: 15, ws: 38, dout: 45, din: 16, mclk: 14}
+in_out: {codec: ES8311, pa: 46, use_mclk: 1, pa_gain: 6}
+Codec 0 dir 3 type:1
+I (3484) CODEC_INIT: in:1 out:1 port: 1
+I (3494) CODEC_INIT: Success to int i2c: 0
+I (3494) CODEC_INIT: Init i2s 0 type: 3 mclk:14 bclk:15 ws:38 din:16 dout:45
+I (3504) CODEC_INIT: tx:0x3c1d97ac rx:0x3c1d9950
+I (3504) CODEC_INIT: output init std ret 0
+I (3514) CODEC_INIT: Input init std ret 0
+I (3514) CODEC_INIT: Init i2s 0 ok
+I (3514) CODEC_INIT: Success to init i2s: 0
+I (3524) CODEC_INIT: Success to int i2c: 0
+I (3524) CODEC_INIT: Success to init i2s: 0
+I (3534) CODEC_INIT: Get out handle 0x3c1d97ac port 0
+I (3544) ES8311: Work in Slave mode
+I (3544) gpio: GPIO[46]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 0| Pulldown: 0| Intr:0 
+I (3544) gpio: GPIO[21]| InputEn: 1| OutputEn: 0| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:2 
+I (3564) main_1_54: Install LVGL tick timer
+I (3634) main_task: Returned from app_main()
+I (3634) gpio: GPIO[3]| InputEn: 0| OutputEn: 1| OpenDrain: 0| Pullup: 1| Pulldown: 0| Intr:0 
+I (3654) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (3654) I2S_IF: STD Mode 1 bits:16/16 channel:2 sample_rate:16000 mask:3
+I (3694) Adev_Codec: Open codec device OK
+I (3694) I2S_IF: channel mode 0 bits:16/16 channel:2 mask:3
+I (3694) I2S_IF: STD Mode 0 bits:16/16 channel:2 sample_rate:16000 mask:3
+I (3704) Adev_Codec: Open codec device OK
+I (6464) wifi:flush txq
+I (6464) wifi:stop sw txq
+I (6464) wifi:lmac stop hw txq
+I (6464) wifi:Deinit lldesc rx mblock:10
+I (6484) BLE_INIT: BT controller compile version [2edb0b0]
+I (6484) BLE_INIT: Using main XTAL as clock source
+I (6484) BLE_INIT: Feature Config, ADV:1, BLE_50:0, DTM:1, SCAN:1, CCA:0, SMP:1, CONNECT:1
+I (6494) BLE_INIT: Bluetooth MAC: ac:27:6e:d1:e8:be
+gattc_if:3
+I (6514) GATTC_DEMO: REG_EVT
+I (6514) GATTC_DEMO: scan start success

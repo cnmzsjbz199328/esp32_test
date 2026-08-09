@@ -31,7 +31,7 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| FT6336 数据手册 | 未查找 | 触摸控制器**型号与 I2C 地址已在 v0.3.0 取证**（0x38，见 §1 #12/#15），但寄存器映射仍只有官方示例一个来源，无手册背书。`BSP_HAS_TOUCH` 仍维持 `0` —— 型号已知不改变「本板没有 `bsp_touch_*` 实现」这个事实（SOURCE_HARVESTING §4.7） |
+| FT6336 数据手册 | 未查找 | 触摸控制器**型号与 I2C 地址已在 v0.3.0 取证**（0x38，见 §1 #12/#15），但寄存器映射仍只有官方示例一个来源，无手册背书。v0.7.7 已提供 `bsp_touch_*` 轮询 API；完整手册仍未入档。 |
 | SSD1681 完整数据手册 | 未查找 | 已有 1.54inch e-Paper V2 Datasheet（§1 #2）覆盖时序、BUSY 极性、RAM 窗口寻址；驱动 IC 自身的完整寄存器表未单独取 |
 | 全刷/局刷**耗时** | 官方示例与 Datasheet | LUT 波形表已取（§1 #14），但两种刷新的实际毫秒数只能实测，无实物 |
 | 电池分压电阻准确阻值 | 原理图（已读完，见 §1 #1） | 原理图给出 BAT_ADC 经分压及 BAT_Control 开关，但未标注两个电阻的阻值，故**不定义** `BSP_BAT_ADC_RATIO` —— 从别的板抄一个过来就是制造假值（SOURCE_HARVESTING §4.5） |
@@ -47,7 +47,7 @@
 | BSP_PIN_EPD_CS | 11 | 原理图 | 原理图 IO11 (EPD_CS) |
 | BSP_PIN_EPD_CLK | 12 | 原理图 | 原理图 IO12 (EPD_SCLK) |
 | BSP_PIN_EPD_DIN | 13 | 原理图 | 原理图 IO13 (EPD_SDI) |
-| BSP_PIN_EPD_PWR_EN | 6 | 原理图 | 原理图 IO6 (EPD3V3_EN) |
+| BSP_PIN_EPD_PWR_EN | 6 | 原理图 + 实机验证 | 原理图 IO6 (EPD3V3_EN), active-low: ON=LOW, OFF=HIGH |
 | BSP_EPD_BUSY_ACTIVE_HIGH | 1 | Datasheet+示例 | Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1) |
 | BSP_EPD_PARTIAL_8PIXEL_ALIGN | 1 | Datasheet+示例 | Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3) |
 | BSP_EPD_SPI_FREQ | 40000000 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6） |
@@ -82,7 +82,7 @@
 | v0.2.1 的提法 | v0.3.0 的结论 |
 |---|---|
 | SD_CS 选通引脚未在原理图中明确标记，需进一步查证 | **本板没有 SD_CS。** 官方驱动走 SD_MMC 1-bit (SDIO)，只有 CLK/CMD/D0 三根线，原理图 SD_CS 处的 R41 NC 与此吻合。问题问错了方向 —— 见 §4.5 |
-| 触摸 IC 型号与 I2C 地址未明示 | **FT6336 @ 0x38**（§1 #12/#15）。⚠️ 这不改变 `BSP_HAS_TOUCH=0` |
+| 触摸 IC 型号与 I2C 地址未明示 | **FT6336 @ 0x38**（§1 #12/#15）。v0.7.7 起 `BSP_HAS_TOUCH=1`，实现见 `touch.cpp` |
 | 全刷/局刷 LUT 波形表未知（推测走 OTP 内置） | 官方驱动**自带两张 LUT**：`WF_Full_1IN54[159]` 与 `WF_PARTIAL_1IN54_0[159]`，经 `EPD_SetLut()` 下发，**不是 OTP 内置**（§1 #14）。推测错了 |
 
 **剩余缺口**：全刷/局刷的实际耗时（毫秒）只能实测，见 §2。

@@ -202,6 +202,11 @@ MANIFEST_COMMENT = [
 
 
 def _manifest_path(board):
+    # A controller may have its own source archive before it has (or needs) a
+    # BSP. Prefer that location when it has already been established.
+    controller = os.path.join('controllers', board, 'docs', 'refs', 'archive.json')
+    if os.path.exists(controller):
+        return controller
     return os.path.join('boards', board, 'docs', 'refs', 'archive.json')
 
 
