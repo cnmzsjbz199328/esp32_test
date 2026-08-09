@@ -4,7 +4,7 @@
 
 ## 外设验证总表
 
-最近一次实机验证：**2026-08-09，v0.7.8 音频专项测试，14 PASS / 3 WARN / 0 FAIL。**
+最近一次实机验证：**2026-08-09，v0.7.9 音频听感确认，音频能力宏已打开。**
 
 下表的 `[REF]` 项仍只表示「原理图/数据手册官方一手来源已核对」，**不等于实机跑通过**。
 
@@ -14,10 +14,10 @@
 - **FT6336 触摸路径通过单点按压验证**：按官方时序复位后可读 `0x00..0x06`，空闲触点数 `n0` 合法，INT 空闲为高；人工按压读到 `n1 x165 y78`，坐标落在 200x200 面板范围内。v0.7.7 已提供 `bsp_touch_*` 轮询 API；坐标旋转/事件队列仍未实现。
 - **触摸可驱动 EPD 可见刷新**：开机 smoke test 显示 `1` 后，右半屏触摸命中 `x199 y124`，随后刷新为 `2`；这证明触摸坐标可进入显示状态机。
 - **手动 sweep 通过**：触摸四角 `maskF`，ES8311 chip-id `0x83/0x11`，SD_MMC 1-bit 读写 29818MB TF 卡成功，BOOT/PWR 动态按压通过，BAT_ADC 读到约 2015mV。
-- **音频专项测试已跑通机器路径**：ES8311 初始化成功，录音完整读到 `48000` samples，`peak19340 avg748`，录音样本完整回放写入 I2S TX；放音/回放内容仍需人耳确认。
+- **音频专项测试已完成闭环确认**：ES8311 初始化成功，录音完整读到 `48000` samples，`peak19340 avg748`，录音样本完整回放写入 I2S TX；用户已确认听见测试音与录音回放。
 - **RTC/SHTC3 数据路径通过**：PCF85063 时间寄存器 BCD 合法、秒计数跳变、OS=0；SHTC3 读出 ID `0x0887`，ID/温度/湿度 CRC 均通过，读数 24.3C / 60.0%。
 - **EPD 可见刷新已通过人工确认**：本仓库固件先显示大号 `1`，随后 `bsp_ui_flush()` 显示自检文本页；两次刷新 BUSY 均约 1755ms。当前 EPD 自检仍保留 `WARN ... vis?`，表示“需要人眼确认可见性”，不是命令链失败。
-- 引脚表仍保持审慎标记，`maturity` 维持 `draft`；v0.7.7 已打开 `BSP_HAS_TOUCH`、`BSP_HAS_SDCARD`、`BSP_HAS_BATTERY`，音频能力宏等人耳确认后再打开。
+- 引脚表仍保持审慎标记，`maturity` 维持 `draft`；v0.7.9 已打开 `BSP_HAS_TOUCH`、`BSP_HAS_SDCARD`、`BSP_HAS_BATTERY`、`BSP_HAS_AUDIO_OUT`、`BSP_HAS_AUDIO_IN`。
 
 | 外设 | 器件 | 标记 | 状态 |
 |---|---|---|---|
@@ -26,7 +26,7 @@
 | 触摸屏 | EPD TP (I2C) | `[OK]` | ✅ FT6336 空闲寄存器、单点按压、四角坐标路径实测通过；v0.7.7 提供 `bsp_touch_*` 轮询 API |
 | RTC | PCF85063 (I2C) | `[OK]` | ✅ 实机读取时间寄存器，两次读数秒跳变 +1s，BCD 合法，OS=0 |
 | 温湿度 | SHTC3 (I2C) | `[OK]` | ✅ 实机读取 ID `0x0887`，温湿度 24.3C / 60.0%，CRC 全通过 |
-| 音频 | ES8311 I2S Codec + PA | `[REF]` | ⚠️ ES8311 I2C 身份通过；I2S 录音 got48000/peak19340/avg748，回放写满 48000 samples；实际听感待确认 |
+| 音频 | ES8311 I2S Codec + PA | `[OK]` | ✅ ES8311 身份通过；I2S 录音 got48000/peak19340/avg748，回放写满 48000 samples；用户确认听见测试音与录音回放 |
 | 按键 | BOOT + BAT_KEY/PWR | `[OK]` | ✅ 动态按压窗口内 BOOT 与 PWR/BAT_KEY 均检出 |
 | 电源/电池 | 锂电池充电 + ADC 检测 | `[REF]` | ✅ BAT_ADC 读到约 2015mV；v0.7.7 提供 ADC mV API，分压阻值/电池电压换算未标定 |
 | SD 卡 | SD_MMC 1-bit TF 卡槽 | `[OK]` | ✅ 1-bit SD_MMC 挂载 29818MB，写/读/删小文件通过 |
@@ -35,7 +35,7 @@
 
 ⚠️ 上表的 `[REF]` 说的是**引脚已取证**，与能力宏是两回事。`bsp_caps.h` 里
 `BSP_HAS_DISPLAY=1`、`BSP_HAS_TOUCH=1`、`BSP_HAS_SDCARD=1`、`BSP_HAS_BATTERY=1`。
-`BSP_HAS_AUDIO_OUT=0`、`BSP_HAS_AUDIO_IN=0`：ES8311 I2S 机器路径已通，仍需人耳确认放音和回放内容。
+`BSP_HAS_AUDIO_OUT=1`、`BSP_HAS_AUDIO_IN=1`：ES8311 I2S 机器路径与人耳听感均已确认。
 
 > 本节此前写着这四个宏「=1」并解释成「有外设 + 引脚已取证」—— 那是对能力宏语义的
 > 误述，且与 `bsp_caps.h` 的实际取值不符。v0.2.1 已改正，见 CHANGELOG。

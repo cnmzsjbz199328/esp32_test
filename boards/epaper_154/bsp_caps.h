@@ -6,7 +6,7 @@
 
 #define BSP_BOARD_VER_MAJOR     0
 #define BSP_BOARD_VER_MINOR     7
-#define BSP_BOARD_VER_PATCH     8
+#define BSP_BOARD_VER_PATCH     9
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -16,8 +16,8 @@
 #define BSP_HAS_BACKLIGHT       0
 #define BSP_UI_REALTIME         0
 #define BSP_HAS_TOUCH           1
-#define BSP_HAS_AUDIO_OUT       0
-#define BSP_HAS_AUDIO_IN        0
+#define BSP_HAS_AUDIO_OUT       1
+#define BSP_HAS_AUDIO_IN        1
 #define BSP_HAS_RGB_LED         0
 #define BSP_HAS_SDCARD          1
 #define BSP_HAS_BATTERY         1

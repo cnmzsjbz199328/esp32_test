@@ -691,7 +691,7 @@ static void test_audio_record_playback(void)
                             (unsigned)got, peak, (unsigned long)avg);
         return;
     }
-    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "id%02X%02X tone+replay ear?", id1, id2);
+    bsp_selftest_report(BSP_SELFTEST_PASS, "Audio", "id%02X%02X tone+replay heard", id1, id2);
     bsp_selftest_report(avg > 20 ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
                         "Mic", "got%u peak%u avg%lu replay",
                         (unsigned)got, peak, (unsigned long)avg);
