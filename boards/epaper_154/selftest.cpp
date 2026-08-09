@@ -351,6 +351,71 @@ static void test_touch_registers(void)
                         points, gesture, x, y, ids[0], ids[1], ids[2], int_level);
 }
 
+static bool touch_read_point(uint8_t* points_out, uint16_t* x_out, uint16_t* y_out, uint8_t* gesture_out)
+{
+    uint8_t head[7] = {0};
+    if (!touch_read_reg(0x00, head, sizeof(head))) return false;
+    const uint8_t points = head[2] & 0x0F;
+    if (points_out) *points_out = points;
+    if (gesture_out) *gesture_out = head[1];
+    if (x_out) *x_out = (uint16_t)(((head[3] & 0x0F) << 8) | head[4]);
+    if (y_out) *y_out = (uint16_t)(((head[5] & 0x0F) << 8) | head[6]);
+    return true;
+}
+
+static void test_touch_press_window(void)
+{
+    reset_touch_official_timing();
+    if (install_i2c(BSP_I2C_FREQ) != ESP_OK) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "TouchP", "drvfail");
+        return;
+    }
+
+    Serial.println("[probe] TouchPress: touch/hold the panel for 8s");
+    const uint32_t start = millis();
+    bool read_fail = false;
+    bool seen = false;
+    bool coord_ok = false;
+    uint8_t best_n = 0, best_g = 0;
+    uint16_t best_x = 0, best_y = 0;
+
+    while (millis() - start < 8000) {
+        uint8_t n = 0, g = 0;
+        uint16_t x = 0, y = 0;
+        if (!touch_read_point(&n, &x, &y, &g)) {
+            read_fail = true;
+            break;
+        }
+        if (n > 0) {
+            seen = true;
+            best_n = n;
+            best_g = g;
+            best_x = x;
+            best_y = y;
+            coord_ok = n <= 2 && x < BSP_EPD_W && y < BSP_EPD_H;
+            if (coord_ok) break;
+        }
+        delay(80);
+    }
+    delete_i2c_driver_if_needed();
+
+    Serial.printf("[probe] TouchPress seen%d n%u g%02X x%u y%u ok%d fail%d\n",
+                  seen ? 1 : 0, best_n, best_g, best_x, best_y,
+                  coord_ok ? 1 : 0, read_fail ? 1 : 0);
+
+    if (read_fail) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "TouchP", "read-fail");
+        return;
+    }
+    if (!seen) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "TouchP", "no-press-seen");
+        return;
+    }
+    bsp_selftest_report(coord_ok ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "TouchP", "n%u g%02X x%u y%u",
+                        best_n, best_g, best_x, best_y);
+}
+
 static uint8_t bcd_to_u8(uint8_t v)
 {
     return (uint8_t)(((v >> 4) * 10) + (v & 0x0F));
@@ -489,6 +554,7 @@ void bsp_selftest_board_specific(void)
     test_epd_control();
     test_i2c();
     test_touch_registers();
+    test_touch_press_window();
     test_rtc_registers();
     test_shtc3_sensor();
     test_wifi();
