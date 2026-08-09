@@ -14,9 +14,9 @@ void bsp_board_init(void)
      *    下 I2C rail 全部为 UP，包括三根使能全低。故 IO6/IO17/IO42 均未门控 I2C 上拉域，
      *    v0.6.1 的 bus-low 到 v0.6.2 的四器件应答，成因尚未归因，禁止据此升 [OK]。 */
     pinMode(BSP_PIN_EPD_PWR_EN, OUTPUT);
-    digitalWrite(BSP_PIN_EPD_PWR_EN, HIGH);
+    digitalWrite(BSP_PIN_EPD_PWR_EN, LOW);
     pinMode(BSP_PIN_PA_EN, OUTPUT);
-    digitalWrite(BSP_PIN_PA_EN, HIGH);
+    digitalWrite(BSP_PIN_PA_EN, LOW);
 
     pinMode(BSP_PIN_EPD_RST, OUTPUT);
     digitalWrite(BSP_PIN_EPD_RST, HIGH);

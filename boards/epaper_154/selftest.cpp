@@ -22,7 +22,7 @@ static void test_epd_control(void)
     const int cs = digitalRead(BSP_PIN_EPD_CS);
     const int busy = digitalRead(BSP_PIN_EPD_BUSY);
 
-    if (!pwr || !rst || !cs) {
+    if (pwr || !rst || !cs) {
         bsp_selftest_report(BSP_SELFTEST_FAIL, "EPD", "pwr%d rst%d cs%d busy%d", pwr, rst, cs, busy);
         return;
     }

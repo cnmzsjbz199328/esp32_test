@@ -74,6 +74,18 @@ static const uint8_t WF_Full_1IN54[159] = {
     0x22, 0x17, 0x41, 0x00, 0x32, 0x20
 };
 
+/* 变体 C 在 epd_factory.cpp，刻意不共用本文件任何东西 —— 理由见该文件头注释 */
+bool epd_factory_run(uint32_t* busy_ms, const char** fail_reason);
+bool epd_factory_run_digit(int digit, uint32_t* busy_ms, const char** fail_reason);
+void epd_factory_release(void);
+
+/* 大号数字 5x7 字形，bit4 为最左列。变体编号画在屏上，人眼只需看一次。 */
+static const uint8_t DIGIT_5X7[3][7] = {
+    { 0x04, 0x0C, 0x04, 0x04, 0x04, 0x04, 0x0E },   /* 1 */
+    { 0x0E, 0x11, 0x01, 0x02, 0x04, 0x08, 0x1F },   /* 2 */
+    { 0x1F, 0x02, 0x04, 0x02, 0x01, 0x11, 0x0E },   /* 3 */
+};
+
 static void epd_set_last(bool ok, const char* detail, uint32_t busy_ms)
 {
     s_epd_last_refresh_attempted = true;
@@ -131,6 +143,15 @@ static bool epd_spi_init(void)
 
     s_epd_spi_ready = true;
     return true;
+}
+
+/* 变体 C 要用 40MHz 重开同一条 SPI2_HOST。不释放的话 spi_bus_initialize 会返回
+ * ESP_ERR_INVALID_STATE，C 就会继续跑在 A/B 的 4MHz 上 —— 那它就不是「原厂配置」了，
+ * 实验失去意义。所以 A/B 跑完必须显式归还总线。 */
+static void epd_spi_deinit(void)
+{
+    if (s_epd_spi) { spi_bus_remove_device(s_epd_spi); s_epd_spi = nullptr; }
+    if (s_epd_spi_ready) { spi_bus_free(SPI2_HOST); s_epd_spi_ready = false; }
 }
 
 static bool epd_write_byte(uint8_t value)
@@ -215,11 +236,28 @@ static void epd_apply_power(int combo)
     pinMode(BSP_PIN_EPD_PWR_EN, OUTPUT);
     pinMode(BSP_PIN_BAT_CTRL, OUTPUT);
     pinMode(BSP_PIN_PA_EN, OUTPUT);
-    digitalWrite(BSP_PIN_EPD_PWR_EN, ((combo >> 2) & 1) ? HIGH : LOW);
+    digitalWrite(BSP_PIN_EPD_PWR_EN, ((combo >> 2) & 1) ? LOW : HIGH);
     digitalWrite(BSP_PIN_BAT_CTRL,   ((combo >> 1) & 1) ? HIGH : LOW);
-    digitalWrite(BSP_PIN_PA_EN,      ( combo       & 1) ? HIGH : LOW);
+    digitalWrite(BSP_PIN_PA_EN,      ( combo       & 1) ? LOW : HIGH);
 }
 
+static void epd_log_ctrl(const char* phase)
+{
+    Serial.printf("[probe] EPD ctrl %-12s pwr%d rst%d dc%d cs%d busy%d\n",
+                  phase,
+                  digitalRead(BSP_PIN_EPD_PWR_EN),
+                  digitalRead(BSP_PIN_EPD_RST),
+                  digitalRead(BSP_PIN_EPD_DC),
+                  digitalRead(BSP_PIN_EPD_CS),
+                  digitalRead(BSP_PIN_EPD_BUSY));
+}
+
+/* v0.7.0 起默认关闭：这一轮扫描已在 v0.6.2 给出过它的答案（8 组组合下 I2C rail 全 UP，
+ * 结论「三根使能均未门控该域」已进 CHANGELOG），再跑一次不会有新信息，却要占掉 18 秒 ——
+ * 而这 18 秒正落在用户盯屏幕的窗口里。代码留在树上、可随时置 1 重跑，不删。 */
+#define EPD_PROBE_POWER_SWEEP 0
+
+#if EPD_PROBE_POWER_SWEEP
 static int epd_probe_power_domain(void)
 {
     int winner = -1;
@@ -258,10 +296,16 @@ static int epd_probe_power_domain(void)
     delay(200);
     return winner;
 }
+#endif /* EPD_PROBE_POWER_SWEEP */
 
-static bool epd_init_panel(uint32_t* busy_ms)
+/**
+ * 面板初始化。use_custom_lut=false 即变体 A —— 跳过 0x32/0x3F/0x03/0x04/0x2C，
+ * 让 0x22 0xB1 从 OTP 装载的内置波形与默认门极/源极/VCOM 电压留在原位。
+ * 除这一处外命令链与官方 EPD_Init() 完全一致，保证 A 是单变量实验。
+ */
+static bool epd_init_panel(bool use_custom_lut, uint32_t* busy_ms)
 {
-    /* 电源电平由 epd_probe_power_domain() 选定后保持，此处不得再无条件拉高 IO6 */
+    /* 电源电平由调用方选定后保持，此处不得再无条件拉高 IO6 */
     delay(20);
 
     if (!epd_spi_init()) return false;
@@ -296,7 +340,7 @@ static bool epd_init_panel(uint32_t* busy_ms)
         return false;
     }
     if (!epd_set_window_and_cursor()) return false;
-    if (!epd_set_lut()) return false;
+    if (use_custom_lut && !epd_set_lut()) return false;
     return true;
 }
 
@@ -320,11 +364,42 @@ static void epd_make_solid(uint8_t* buf, size_t len, bool black)
     memset(buf, black ? 0x00 : 0xFF, len);
 }
 
-static bool epd_display_buffer(const uint8_t* buf, size_t len, uint32_t* busy_ms)
+/* 变体编号 + 粗边框。边框的作用是让「刷成功但字画错了」与「压根没刷」在人眼里可分：
+ * 只要边框出现，这一次刷新就是可见的，哪怕数字读不出来。 */
+static void epd_make_digit(uint8_t* buf, size_t len, int digit)
+{
+    memset(buf, 0xFF, len);
+    const uint8_t* glyph = DIGIT_5X7[(digit - 1) % 3];
+    for (uint16_t y = 0; y < BSP_EPD_H; y++) {
+        for (uint16_t x = 0; x < BSP_EPD_W; x++) {
+            bool ink = (x < 6 || y < 6 || x >= BSP_EPD_W - 6 || y >= BSP_EPD_H - 6);
+            if (!ink && x >= 40 && x < 160 && y >= 16 && y < 184) {
+                ink = (glyph[(y - 16) / 24] >> (4 - (x - 40) / 24)) & 1;
+            }
+            if (!ink) continue;
+            buf[y * (BSP_EPD_W / 8) + (x >> 3)] &= ~(uint8_t)(0x80 >> (x & 7));
+        }
+    }
+}
+
+/**
+ * @param also_old_ram  变体 B：同一份图同时写 0x24(新) 与 0x26(旧)，对齐官方
+ *                      EPD_DisplayPartBaseImage()，排除「旧图 RAM 上电是随机值」。
+ * @param update_mode   0xC7 = 官方全刷；0xF7 = 变体 A 用，附带从 OTP 装载温度与波形。
+ */
+static bool epd_display_buffer(const uint8_t* buf, size_t len, bool also_old_ram,
+                               uint8_t update_mode, uint32_t* busy_ms)
 {
     if (!epd_set_window_and_cursor()) return false;
     if (!epd_command(0x24) || !epd_data_bulk(buf, len)) return false;
-    if (!epd_command(0x22) || !epd_data(0xC7) || !epd_command(0x20)) return false;
+    if (also_old_ram) {
+        /* 0x26 与 0x24 共用同一个地址计数器，写完新图后计数器已经跑到末尾，
+         * 不重设光标就会从越界处继续写。官方 DisplayPartBaseImage 之所以没这句，
+         * 是因为它紧接在 Init 之后、计数器还在原位；这里不是。 */
+        if (!epd_set_window_and_cursor()) return false;
+        if (!epd_command(0x26) || !epd_data_bulk(buf, len)) return false;
+    }
+    if (!epd_command(0x22) || !epd_data(update_mode) || !epd_command(0x20)) return false;
     return epd_wait_idle(15000, busy_ms);
 }
 
@@ -378,59 +453,122 @@ void bsp_ui_flush(void)
 uint16_t bsp_ui_cols(void) { return 30; }
 uint16_t bsp_ui_rows(void) { return 16; }
 
-void bsp_display_calibration_pattern(void)
+/* ============================================================================
+ * v0.7.0 变体轮次 —— A / B / C 串成一轮跑完，人眼只判读一次
+ *
+ * 判读协议（写在这里是因为它和代码必须同步改）：
+ *   - 每个变体成功刷新后，屏上是它自己的编号 1 / 2 / 3，外加一圈粗边框。
+ *   - 变体之间停 5 秒，给人眼留出捕捉「中途闪过」的窗口。
+ *   - 墨水屏保图：一轮跑完停在屏上的数字 = 最后一个刷成功的变体。
+ *   - 阳性对照：起始画面是原厂固件留下的图。它被任何东西替掉 = 至少刷成功过一次；
+ *     一轮跑完它还在 = 三个变体全灭。后者同样是明确结论，不是「没看清」。
+ *
+ * 串口侧（这一半我自己判，不需要人）：
+ *   - 每个变体的命令链是否走完、BUSY 等了多久。
+ *   - BUSY 时长本身是判据：v0.6.2 三次全刷各 1755ms，与自定义 LUT 时序段
+ *     (10 + (8+1+0+8+1+0)*3 + 10 = 74 帧) 吻合。变体 A 走 OTP 波形，若它的
+ *     BUSY 明显偏离 1755ms，就证明 LUT 装载路径确实被换掉了 —— 这一条能把
+ *     「A 不亮」区分成「OTP 也不亮」和「A 根本没生效」两种，缺了它 A 是废实验。
+ * ========================================================================== */
+
+static bool s_variant_ok[3] = { false, false, false };
+
+static bool run_variant_ab(int digit, bool use_custom_lut, bool also_old_ram, uint8_t update_mode)
 {
     static uint8_t frame[(BSP_EPD_W * BSP_EPD_H) / 8];
-    uint32_t busy_ms = 0;
-    uint32_t total_busy_ms = 0;
+    uint32_t init_busy = 0, disp_busy = 0;
+    const char tag = (char)('A' + digit - 1);
 
+    Serial.printf("[probe] %c begin digit%d lut=%s oldram=%s upd=0x%02X spi%lu\n",
+                  tag, digit, use_custom_lut ? "custom" : "OTP",
+                  also_old_ram ? "yes" : "no", update_mode,
+                  (unsigned long)s_epd_spi_freq);
+
+    if (!epd_init_panel(use_custom_lut, &init_busy)) {
+        Serial.printf("[probe] %c init fail %s swreset-busy%lums\n",
+                      tag, s_epd_last_detail[0] ? s_epd_last_detail : "cmdfail",
+                      (unsigned long)init_busy);
+        return false;
+    }
+    Serial.printf("[probe] %c init ok swreset-busy%lums\n", tag, (unsigned long)init_busy);
+
+    epd_make_digit(frame, sizeof(frame), digit);
+    const bool ok = epd_display_buffer(frame, sizeof(frame), also_old_ram, update_mode, &disp_busy);
+    Serial.printf("[probe] %c display %s busy%lums\n",
+                  tag, ok ? "done" : "fail", (unsigned long)disp_busy);
+    return ok;
+}
+
+/* 开跑前先确认「脚下这块板真的是 epaper_154」。
+ *
+ * 这条检查是拿一整轮实验换来的：v0.7.0 首次抓取时手边只插着一块板，我没核对就烧了，
+ * 结果整轮 A/B/C 跑在 ESP32-S3-GEEK 上 —— 它同样是 S3、同样枚举成 COM 口、同样跑完
+ * 我们的固件并打出 "A1 B1 C0 chain-ok"。**假阳性长得和真结果一模一样**：GEEK 的 IO8
+ * 恰好读回低电平，epd_wait_idle 立刻返回，命令链「全过」。
+ *
+ * 指纹取 Flash 8MB + PSRAM 8MB（N8R8）：GEEK 是 16MB flash + 2MB 内置 PSRAM，
+ * touch_lcd_154 / amoled_206 也各自不同，一测即分。不匹配就**拒绝驱动 EPD 引脚** ——
+ * 在别人的板子上乱拉 IO6/9/10/11/12/13 没有意义，而且会把结论污染成噪声。 */
+static bool epd_board_identity_ok(void)
+{
+    const uint32_t flash_mb = ESP.getFlashChipSize() / (1024 * 1024);
+    const uint32_t psram_mb = ESP.getPsramSize() / (1024 * 1024);
+    if (flash_mb == 8 && psram_mb >= 7) return true;
+
+    Serial.printf("[probe] ABORT wrong board: flash %luMB psram %luMB, expected 8MB/8MB (N8R8)\n",
+                  (unsigned long)flash_mb, (unsigned long)psram_mb);
+    Serial.println("[probe] this firmware is epaper_154; refusing to drive EPD pins on another board");
+    return false;
+}
+
+void bsp_display_calibration_pattern(void)
+{
     report_boot_power_state();
 
-    s_epd_spi_freq = EPD_SPI_FREQ_PROBE;
+    if (!epd_board_identity_ok()) {
+        epd_set_last(false, "wrong-board", 0);
+        return;
+    }
+
+    /* v0.6.2 的扫描结论是 8 组组合全 UP、无一组能门控该域；沿用全高（= 原厂 GPIO 配置） */
+    s_pwr_combo = 7;
+    epd_apply_power(s_pwr_combo);
+    delay(200);
+#if EPD_PROBE_POWER_SWEEP
     s_pwr_combo = epd_probe_power_domain();
+#endif
 
-    /* 清空 detail：初值 "not-run" 会让下面的 ?: 恒真，把「没跑过」误报成失败原因。
-     * 置空后只有 epd_spi_init() 真正写入过原因时才沿用它。 */
+    /* 清空 detail：初值 "not-run" 会让下面的 ?: 恒真，把「没跑过」误报成失败原因。 */
     s_epd_last_detail[0] = '\0';
-    Serial.printf("[probe] EPD refresh begin black-white-checker spi%lu pwr%d%d%d\n",
-                  (unsigned long)s_epd_spi_freq,
+    s_epd_spi_freq = EPD_SPI_FREQ_PROBE;
+
+    Serial.printf("[probe] ==== EPD single digit v0.7.1 pwr%d%d%d ====\n",
                   (s_pwr_combo >> 2) & 1, (s_pwr_combo >> 1) & 1, s_pwr_combo & 1);
+    Serial.println("[probe] watch the panel: single large digit 1");
 
-    if (!epd_init_panel(&busy_ms)) {
-        epd_set_last(false, s_epd_last_detail[0] ? s_epd_last_detail : "initfail", busy_ms);
-        Serial.printf("[probe] EPD refresh fail %s busy%lums\n", s_epd_last_detail, (unsigned long)busy_ms);
-        return;
-    }
+    /* Minimal target: use the factory-style path only and draw one large "1". */
+    epd_spi_deinit();
+    uint32_t c_busy = 0;
+    const char* c_fail = "";
+    const bool ok = epd_factory_run_digit(1, &c_busy, &c_fail);
+    Serial.printf("[probe] digit1 display %s busy%lums %s\n",
+                  ok ? "done" : "fail", (unsigned long)c_busy,
+                  ok ? "" : c_fail);
+    epd_log_ctrl("C-before-rel");
+    epd_factory_release();
+    epd_log_ctrl("C-after-rel");
+    pinMode(BSP_PIN_EPD_RST, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_RST, HIGH);
+    pinMode(BSP_PIN_EPD_DC, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_DC, LOW);
+    pinMode(BSP_PIN_EPD_CS, OUTPUT);
+    digitalWrite(BSP_PIN_EPD_CS, HIGH);
+    epd_log_ctrl("restored");
 
-    epd_make_solid(frame, sizeof(frame), true);
-    bool ok = epd_display_buffer(frame, sizeof(frame), &busy_ms);
-    total_busy_ms += busy_ms;
-    Serial.printf("[probe] EPD stage black %s busy%lums\n", ok ? "done" : "fail", (unsigned long)busy_ms);
-    if (!ok) {
-        epd_set_last(false, "black-timeout", total_busy_ms);
-        Serial.printf("[probe] EPD refresh fail %s busy%lums\n", s_epd_last_detail, (unsigned long)total_busy_ms);
-        return;
-    }
-    delay(1200);
-
-    epd_make_solid(frame, sizeof(frame), false);
-    ok = epd_display_buffer(frame, sizeof(frame), &busy_ms);
-    total_busy_ms += busy_ms;
-    Serial.printf("[probe] EPD stage white %s busy%lums\n", ok ? "done" : "fail", (unsigned long)busy_ms);
-    if (!ok) {
-        epd_set_last(false, "white-timeout", total_busy_ms);
-        Serial.printf("[probe] EPD refresh fail %s busy%lums\n", s_epd_last_detail, (unsigned long)total_busy_ms);
-        return;
-    }
-    delay(1200);
-
-    epd_make_checker(frame, sizeof(frame));
-    ok = epd_display_buffer(frame, sizeof(frame), &busy_ms);
-    total_busy_ms += busy_ms;
-    Serial.printf("[probe] EPD stage checker %s busy%lums\n", ok ? "done" : "fail", (unsigned long)busy_ms);
-    epd_set_last(ok, ok ? "bw-checker-sent" : "checker-timeout", total_busy_ms);
-    Serial.printf("[probe] EPD refresh %s %s busy%lums\n",
-                  ok ? "done" : "fail", s_epd_last_detail, (unsigned long)total_busy_ms);
+    snprintf(s_epd_last_detail, sizeof(s_epd_last_detail), "digit1 C%d chain-ok", ok ? 1 : 0);
+    epd_set_last(ok, s_epd_last_detail, c_busy);
+    Serial.printf("[probe] ==== single digit done %s ====\n",
+                  s_epd_last_detail);
 }
 
 bool bsp_epd_last_refresh_attempted(void) { return s_epd_last_refresh_attempted; }
