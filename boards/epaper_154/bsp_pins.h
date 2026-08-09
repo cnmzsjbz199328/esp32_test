@@ -31,7 +31,7 @@
 #define BSP_PIN_EPD_CS      11   // [REF] 原理图 IO11 (EPD_CS)
 #define BSP_PIN_EPD_CLK     12   // [REF] 原理图 IO12 (EPD_SCLK)
 #define BSP_PIN_EPD_DIN     13   // [REF] 原理图 IO13 (EPD_SDI)
-#define BSP_PIN_EPD_PWR_EN  6    // [REF] 原理图 IO6 (EPD3V3_EN)
+#define BSP_PIN_EPD_PWR_EN  6    // [REF] 原理图 IO6 (EPD3V3_EN), active-low: ON=LOW, OFF=HIGH
 
 // --- EPD 逻辑控制与物理特性 ---
 #define BSP_EPD_BUSY_ACTIVE_HIGH 1 // [REF] Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1)

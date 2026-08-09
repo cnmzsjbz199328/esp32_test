@@ -152,7 +152,7 @@ Therefore the next best investigation is not another software frequency/reset tw
 
 1. Probe GPIO47 and GPIO48 idle levels before and after `Wire.begin()` / IDF I2C init.
 2. Check whether either line is stuck low.
-3. Measure whether the I2C pull-up rail exists when `BAT_CTRL=17` and `EPD_PWR_EN=6` are high.
+3. Measure whether the I2C pull-up rail exists with each rail enable at its active level (`EPD_PWR_EN=6` is active-low).
 4. Temporarily add a bus-unwedge sequence: release I2C peripheral, configure SCL/SDA open-drain with pull-ups, clock SCL 9 to 16 times, then retry expected addresses.
 5. If logic analyzer access is available, capture the factory firmware's I2C startup and compare against this BSP.
 

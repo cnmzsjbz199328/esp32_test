@@ -376,6 +376,51 @@ bool epd_factory_run_digit(int digit, uint32_t* busy_ms, const char** fail_reaso
     return true;
 }
 
+bool epd_factory_display_frame(const uint8_t* frame, size_t len, uint32_t* busy_ms, const char** fail_reason)
+{
+    s_fac_fail = "";
+    if (busy_ms) *busy_ms = 0;
+    if (!frame || len != FAC_BUFLEN) {
+        if (fail_reason) *fail_reason = "bad-frame";
+        return false;
+    }
+
+    fac_gpio_init();
+    if (!fac_spi_port_init()) { if (fail_reason) *fail_reason = s_fac_fail; return false; }
+
+    bool psram_buf = true;
+    if (!s_fac_buffer) {
+        s_fac_buffer = (uint8_t*)heap_caps_malloc(FAC_BUFLEN, MALLOC_CAP_SPIRAM);
+    }
+    if (!s_fac_buffer) {
+        Serial.println("[probe] UI heap_caps_malloc SPIRAM failed -> falling back to internal RAM");
+        s_fac_buffer = (uint8_t*)heap_caps_malloc(FAC_BUFLEN, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+        psram_buf = false;
+    }
+    if (!s_fac_buffer) {
+        Serial.println("[probe] UI no buffer at all");
+        if (fail_reason) *fail_reason = "no-buffer";
+        return false;
+    }
+
+    uint32_t reset_ms = 0;
+    if (!fac_epd_init(&reset_ms)) {
+        Serial.printf("[probe] UI init fail %s swreset-busy%lums\n",
+                      s_fac_fail, (unsigned long)reset_ms);
+        if (fail_reason) *fail_reason = s_fac_fail;
+        return false;
+    }
+    Serial.printf("[probe] UI init ok swreset-busy%lums spi40M buf=%s\n",
+                  (unsigned long)reset_ms, psram_buf ? "psram" : "internal");
+
+    memcpy(s_fac_buffer, frame, FAC_BUFLEN);
+
+    if (!fac_send_command(0x24)) { if (fail_reason) *fail_reason = s_fac_fail; return false; }
+    if (!fac_write_bytes(s_fac_buffer, FAC_BUFLEN)) { if (fail_reason) *fail_reason = s_fac_fail; return false; }
+    if (!fac_turn_on_display(busy_ms)) { if (fail_reason) *fail_reason = s_fac_fail; return false; }
+    return true;
+}
+
 bool epd_factory_run(uint32_t* busy_ms, const char** fail_reason)
 {
     return epd_factory_run_digit(3, busy_ms, fail_reason);

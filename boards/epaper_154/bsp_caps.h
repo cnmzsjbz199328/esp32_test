@@ -12,6 +12,7 @@
 #define BSP_BOARD_MATURITY      "draft"
 
 #define BSP_HAS_DISPLAY         1
+#define BSP_HAS_EPD_VISIBLE_SMOKE_TEST 1
 #define BSP_HAS_BACKLIGHT       0
 #define BSP_UI_REALTIME         0
 #define BSP_HAS_TOUCH           0
@@ -22,4 +23,3 @@
 #define BSP_HAS_BATTERY         0
 #define BSP_HAS_PWR_LATCH       0
 #define BSP_HAS_WIFI            1
-

@@ -51,6 +51,7 @@ static void report_boot_power_state(void)
 #define EPD_SPI_FREQ_PROBE 4000000
 
 static uint32_t s_epd_spi_freq = EPD_SPI_FREQ_PROBE;
+static bool epd_board_identity_ok(void);
 
 static const uint8_t WF_Full_1IN54[159] = {
     0x80, 0x48, 0x40, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -77,6 +78,7 @@ static const uint8_t WF_Full_1IN54[159] = {
 /* 变体 C 在 epd_factory.cpp，刻意不共用本文件任何东西 —— 理由见该文件头注释 */
 bool epd_factory_run(uint32_t* busy_ms, const char** fail_reason);
 bool epd_factory_run_digit(int digit, uint32_t* busy_ms, const char** fail_reason);
+bool epd_factory_display_frame(const uint8_t* frame, size_t len, uint32_t* busy_ms, const char** fail_reason);
 void epd_factory_release(void);
 
 /* 大号数字 5x7 字形，bit4 为最左列。变体编号画在屏上，人眼只需看一次。 */
@@ -444,10 +446,146 @@ void bsp_ui_bar(int slot, uint16_t value, uint16_t max)
     bsp_ui_status(10 + slot, "Bar %d: %u/%u", slot, value, max);
 }
 
+static const uint8_t* ui_glyph_5x7(char c)
+{
+    static const uint8_t qmark[5] = { 0x02, 0x01, 0x51, 0x09, 0x06 };
+    static const uint8_t space[5] = { 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+    if (c >= 'a' && c <= 'z') c = (char)(c - ('a' - 'A'));
+    switch (c) {
+        case ' ': return space;
+        case '!': { static const uint8_t g[5] = { 0x00, 0x00, 0x5F, 0x00, 0x00 }; return g; }
+        case '"': { static const uint8_t g[5] = { 0x00, 0x07, 0x00, 0x07, 0x00 }; return g; }
+        case '#': { static const uint8_t g[5] = { 0x14, 0x7F, 0x14, 0x7F, 0x14 }; return g; }
+        case '%': { static const uint8_t g[5] = { 0x23, 0x13, 0x08, 0x64, 0x62 }; return g; }
+        case '&': { static const uint8_t g[5] = { 0x36, 0x49, 0x55, 0x22, 0x50 }; return g; }
+        case '\'': { static const uint8_t g[5] = { 0x00, 0x05, 0x03, 0x00, 0x00 }; return g; }
+        case '(': { static const uint8_t g[5] = { 0x00, 0x1C, 0x22, 0x41, 0x00 }; return g; }
+        case ')': { static const uint8_t g[5] = { 0x00, 0x41, 0x22, 0x1C, 0x00 }; return g; }
+        case '*': { static const uint8_t g[5] = { 0x14, 0x08, 0x3E, 0x08, 0x14 }; return g; }
+        case '+': { static const uint8_t g[5] = { 0x08, 0x08, 0x3E, 0x08, 0x08 }; return g; }
+        case ',': { static const uint8_t g[5] = { 0x00, 0x50, 0x30, 0x00, 0x00 }; return g; }
+        case '-': { static const uint8_t g[5] = { 0x08, 0x08, 0x08, 0x08, 0x08 }; return g; }
+        case '.': { static const uint8_t g[5] = { 0x00, 0x60, 0x60, 0x00, 0x00 }; return g; }
+        case '/': { static const uint8_t g[5] = { 0x20, 0x10, 0x08, 0x04, 0x02 }; return g; }
+        case '0': { static const uint8_t g[5] = { 0x3E, 0x51, 0x49, 0x45, 0x3E }; return g; }
+        case '1': { static const uint8_t g[5] = { 0x00, 0x42, 0x7F, 0x40, 0x00 }; return g; }
+        case '2': { static const uint8_t g[5] = { 0x42, 0x61, 0x51, 0x49, 0x46 }; return g; }
+        case '3': { static const uint8_t g[5] = { 0x21, 0x41, 0x45, 0x4B, 0x31 }; return g; }
+        case '4': { static const uint8_t g[5] = { 0x18, 0x14, 0x12, 0x7F, 0x10 }; return g; }
+        case '5': { static const uint8_t g[5] = { 0x27, 0x45, 0x45, 0x45, 0x39 }; return g; }
+        case '6': { static const uint8_t g[5] = { 0x3C, 0x4A, 0x49, 0x49, 0x30 }; return g; }
+        case '7': { static const uint8_t g[5] = { 0x01, 0x71, 0x09, 0x05, 0x03 }; return g; }
+        case '8': { static const uint8_t g[5] = { 0x36, 0x49, 0x49, 0x49, 0x36 }; return g; }
+        case '9': { static const uint8_t g[5] = { 0x06, 0x49, 0x49, 0x29, 0x1E }; return g; }
+        case ':': { static const uint8_t g[5] = { 0x00, 0x36, 0x36, 0x00, 0x00 }; return g; }
+        case ';': { static const uint8_t g[5] = { 0x00, 0x56, 0x36, 0x00, 0x00 }; return g; }
+        case '<': { static const uint8_t g[5] = { 0x08, 0x14, 0x22, 0x41, 0x00 }; return g; }
+        case '=': { static const uint8_t g[5] = { 0x14, 0x14, 0x14, 0x14, 0x14 }; return g; }
+        case '>': { static const uint8_t g[5] = { 0x00, 0x41, 0x22, 0x14, 0x08 }; return g; }
+        case '?': return qmark;
+        case '@': { static const uint8_t g[5] = { 0x32, 0x49, 0x79, 0x41, 0x3E }; return g; }
+        case 'A': { static const uint8_t g[5] = { 0x7E, 0x11, 0x11, 0x11, 0x7E }; return g; }
+        case 'B': { static const uint8_t g[5] = { 0x7F, 0x49, 0x49, 0x49, 0x36 }; return g; }
+        case 'C': { static const uint8_t g[5] = { 0x3E, 0x41, 0x41, 0x41, 0x22 }; return g; }
+        case 'D': { static const uint8_t g[5] = { 0x7F, 0x41, 0x41, 0x22, 0x1C }; return g; }
+        case 'E': { static const uint8_t g[5] = { 0x7F, 0x49, 0x49, 0x49, 0x41 }; return g; }
+        case 'F': { static const uint8_t g[5] = { 0x7F, 0x09, 0x09, 0x09, 0x01 }; return g; }
+        case 'G': { static const uint8_t g[5] = { 0x3E, 0x41, 0x49, 0x49, 0x7A }; return g; }
+        case 'H': { static const uint8_t g[5] = { 0x7F, 0x08, 0x08, 0x08, 0x7F }; return g; }
+        case 'I': { static const uint8_t g[5] = { 0x00, 0x41, 0x7F, 0x41, 0x00 }; return g; }
+        case 'J': { static const uint8_t g[5] = { 0x20, 0x40, 0x41, 0x3F, 0x01 }; return g; }
+        case 'K': { static const uint8_t g[5] = { 0x7F, 0x08, 0x14, 0x22, 0x41 }; return g; }
+        case 'L': { static const uint8_t g[5] = { 0x7F, 0x40, 0x40, 0x40, 0x40 }; return g; }
+        case 'M': { static const uint8_t g[5] = { 0x7F, 0x02, 0x0C, 0x02, 0x7F }; return g; }
+        case 'N': { static const uint8_t g[5] = { 0x7F, 0x04, 0x08, 0x10, 0x7F }; return g; }
+        case 'O': { static const uint8_t g[5] = { 0x3E, 0x41, 0x41, 0x41, 0x3E }; return g; }
+        case 'P': { static const uint8_t g[5] = { 0x7F, 0x09, 0x09, 0x09, 0x06 }; return g; }
+        case 'Q': { static const uint8_t g[5] = { 0x3E, 0x41, 0x51, 0x21, 0x5E }; return g; }
+        case 'R': { static const uint8_t g[5] = { 0x7F, 0x09, 0x19, 0x29, 0x46 }; return g; }
+        case 'S': { static const uint8_t g[5] = { 0x46, 0x49, 0x49, 0x49, 0x31 }; return g; }
+        case 'T': { static const uint8_t g[5] = { 0x01, 0x01, 0x7F, 0x01, 0x01 }; return g; }
+        case 'U': { static const uint8_t g[5] = { 0x3F, 0x40, 0x40, 0x40, 0x3F }; return g; }
+        case 'V': { static const uint8_t g[5] = { 0x1F, 0x20, 0x40, 0x20, 0x1F }; return g; }
+        case 'W': { static const uint8_t g[5] = { 0x3F, 0x40, 0x38, 0x40, 0x3F }; return g; }
+        case 'X': { static const uint8_t g[5] = { 0x63, 0x14, 0x08, 0x14, 0x63 }; return g; }
+        case 'Y': { static const uint8_t g[5] = { 0x07, 0x08, 0x70, 0x08, 0x07 }; return g; }
+        case 'Z': { static const uint8_t g[5] = { 0x61, 0x51, 0x49, 0x45, 0x43 }; return g; }
+        case '[': { static const uint8_t g[5] = { 0x00, 0x7F, 0x41, 0x41, 0x00 }; return g; }
+        case '\\': { static const uint8_t g[5] = { 0x02, 0x04, 0x08, 0x10, 0x20 }; return g; }
+        case ']': { static const uint8_t g[5] = { 0x00, 0x41, 0x41, 0x7F, 0x00 }; return g; }
+        case '^': { static const uint8_t g[5] = { 0x04, 0x02, 0x01, 0x02, 0x04 }; return g; }
+        case '_': { static const uint8_t g[5] = { 0x40, 0x40, 0x40, 0x40, 0x40 }; return g; }
+        default: return qmark;
+    }
+}
+
+static void ui_frame_pixel(uint8_t* frame, uint16_t x, uint16_t y, bool black)
+{
+    if (x >= BSP_EPD_W || y >= BSP_EPD_H) return;
+    const size_t idx = y * (BSP_EPD_W / 8) + (x >> 3);
+    const uint8_t mask = (uint8_t)(0x80 >> (x & 7));
+    if (black) frame[idx] &= ~mask;
+    else       frame[idx] |= mask;
+}
+
+static void ui_draw_char(uint8_t* frame, uint16_t x, uint16_t y, char c)
+{
+    const uint8_t* glyph = ui_glyph_5x7(c);
+    for (uint8_t col = 0; col < 5; col++) {
+        for (uint8_t row = 0; row < 7; row++) {
+            if (glyph[col] & (uint8_t)(1u << row)) {
+                ui_frame_pixel(frame, x + col, y + row, true);
+            }
+        }
+    }
+}
+
+static void ui_render_text_frame(uint8_t* frame, size_t len)
+{
+    memset(frame, 0xFF, len);
+    for (uint16_t x = 0; x < BSP_EPD_W; x++) {
+        ui_frame_pixel(frame, x, 0, true);
+        ui_frame_pixel(frame, x, BSP_EPD_H - 1, true);
+    }
+    for (uint16_t y = 0; y < BSP_EPD_H; y++) {
+        ui_frame_pixel(frame, 0, y, true);
+        ui_frame_pixel(frame, BSP_EPD_W - 1, y, true);
+    }
+
+    for (uint8_t row = 0; row < 16; row++) {
+        const uint16_t y = 4 + row * 12;
+        for (uint8_t col = 0; col < 30; col++) {
+            const char c = s_frame_buf[row][col];
+            if (c == '\0' || c == '\n' || c == '\r') break;
+            ui_draw_char(frame, 4 + col * 6, y, c);
+        }
+    }
+}
+
 void bsp_ui_flush(void)
 {
-    // 在此处调用真实 GxEPD2 / 墨水屏驱动的 display.display(true) 刷屏
-    // 实现在刷新完成后再统一输出
+    static uint8_t frame[(BSP_EPD_W * BSP_EPD_H) / 8];
+
+    if (!epd_board_identity_ok()) {
+        epd_set_last(false, "wrong-board", 0);
+        return;
+    }
+
+    s_pwr_combo = 7;
+    epd_apply_power(s_pwr_combo);
+    delay(200);
+    ui_render_text_frame(frame, sizeof(frame));
+
+    epd_spi_deinit();
+    uint32_t busy_ms = 0;
+    const char* fail = "";
+    const bool ok = epd_factory_display_frame(frame, sizeof(frame), &busy_ms, &fail);
+    Serial.printf("[probe] UI flush %s busy%lums %s\n",
+                  ok ? "done" : "fail", (unsigned long)busy_ms,
+                  ok ? "" : fail);
+    epd_factory_release();
+    epd_set_last(ok, ok ? "ui-flush" : fail, busy_ms);
 }
 
 uint16_t bsp_ui_cols(void) { return 30; }
@@ -521,7 +659,7 @@ static bool epd_board_identity_ok(void)
     return false;
 }
 
-void bsp_display_calibration_pattern(void)
+void epd_visible_smoke_test(void)
 {
     report_boot_power_state();
 
@@ -569,6 +707,11 @@ void bsp_display_calibration_pattern(void)
     epd_set_last(ok, s_epd_last_detail, c_busy);
     Serial.printf("[probe] ==== single digit done %s ====\n",
                   s_epd_last_detail);
+}
+
+void bsp_display_calibration_pattern(void)
+{
+    epd_visible_smoke_test();
 }
 
 bool bsp_epd_last_refresh_attempted(void) { return s_epd_last_refresh_attempted; }

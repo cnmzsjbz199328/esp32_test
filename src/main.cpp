@@ -4,6 +4,9 @@
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
 // 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
 void bsp_display_calibration_pattern(void);
+#if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
+void epd_visible_smoke_test(void);
+#endif
 bool bsp_audio_init(uint32_t sample_rate, int volume);
 bool bsp_mic_init(uint8_t gain_db);
 bool bsp_audio_ready(void);
@@ -60,7 +63,11 @@ void setup()
     Serial.println(bsp_version_string());
 
 #if BSP_HAS_DISPLAY
+#if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
+    epd_visible_smoke_test();
+#else
     bsp_display_calibration_pattern();
+#endif
     delay(3000);
 #endif
 
@@ -123,6 +130,7 @@ void setup()
     bsp_selftest_begin();
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
+    bsp_ui_flush();
 
     /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
      * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */

@@ -47,7 +47,7 @@
 | BSP_PIN_EPD_CS | 11 | 原理图 | 原理图 IO11 (EPD_CS) |
 | BSP_PIN_EPD_CLK | 12 | 原理图 | 原理图 IO12 (EPD_SCLK) |
 | BSP_PIN_EPD_DIN | 13 | 原理图 | 原理图 IO13 (EPD_SDI) |
-| BSP_PIN_EPD_PWR_EN | 6 | 原理图 | 原理图 IO6 (EPD3V3_EN) |
+| BSP_PIN_EPD_PWR_EN | 6 | 原理图 + 实机验证 | 原理图 IO6 (EPD3V3_EN)，active-low：ON=LOW, OFF=HIGH |
 | BSP_EPD_BUSY_ACTIVE_HIGH | 1 | Datasheet+示例 | Datasheet Note 1.5-4 + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp read_busy() while(level==1) |
 | BSP_EPD_PARTIAL_8PIXEL_ALIGN | 1 | Datasheet+示例 | Datasheet 0x44 A[5:0] 单位 1 byte + 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp EPD_SetWindows (Xstart>>3) |
 | BSP_EPD_SPI_FREQ | 40000000 | 官方示例 | 示例 boards/epaper_154/docs/refs/demo/epaper_driver_bsp.cpp devcfg.clock_speed_hz = 40*1000*1000（同行注释写 10 MHz，与代码不符，见 SOURCES §4.6） |

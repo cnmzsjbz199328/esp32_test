@@ -226,7 +226,7 @@ static void test_i2c(void)
     char on400[24] = {0};
 
     print_i2c_line_state("boot");
-    digitalWrite(BSP_PIN_EPD_PWR_EN, HIGH);
+    digitalWrite(BSP_PIN_EPD_PWR_EN, LOW);
     delay(50);
     print_i2c_line_state("epd_pwr_on");
     digitalWrite(BSP_PIN_BAT_CTRL, LOW);
