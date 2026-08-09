@@ -104,6 +104,50 @@ static bool i2c_probe_addr(uint8_t addr, TickType_t timeout)
     return ok;
 }
 
+static esp_err_t i2c_write_bytes(uint8_t addr, const uint8_t* data, size_t len, TickType_t timeout)
+{
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (addr << 1) | I2C_MASTER_WRITE, true);
+    if (len) i2c_master_write(cmd, (uint8_t*)data, len, true);
+    i2c_master_stop(cmd);
+    const esp_err_t err = i2c_master_cmd_begin(I2C_NUM_0, cmd, timeout);
+    i2c_cmd_link_delete(cmd);
+    return err;
+}
+
+static esp_err_t i2c_read_bytes(uint8_t addr, uint8_t* data, size_t len, TickType_t timeout)
+{
+    if (!data || len == 0) return ESP_ERR_INVALID_ARG;
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (addr << 1) | I2C_MASTER_READ, true);
+    if (len > 1) i2c_master_read(cmd, data, len - 1, I2C_MASTER_ACK);
+    i2c_master_read_byte(cmd, data + len - 1, I2C_MASTER_NACK);
+    i2c_master_stop(cmd);
+    const esp_err_t err = i2c_master_cmd_begin(I2C_NUM_0, cmd, timeout);
+    i2c_cmd_link_delete(cmd);
+    return err;
+}
+
+static esp_err_t i2c_write_read(uint8_t addr, const uint8_t* wr, size_t wr_len,
+                                uint8_t* rd, size_t rd_len, TickType_t timeout)
+{
+    if (!rd || rd_len == 0) return ESP_ERR_INVALID_ARG;
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (addr << 1) | I2C_MASTER_WRITE, true);
+    if (wr_len) i2c_master_write(cmd, (uint8_t*)wr, wr_len, true);
+    i2c_master_start(cmd);
+    i2c_master_write_byte(cmd, (addr << 1) | I2C_MASTER_READ, true);
+    if (rd_len > 1) i2c_master_read(cmd, rd, rd_len - 1, I2C_MASTER_ACK);
+    i2c_master_read_byte(cmd, rd + rd_len - 1, I2C_MASTER_NACK);
+    i2c_master_stop(cmd);
+    const esp_err_t err = i2c_master_cmd_begin(I2C_NUM_0, cmd, timeout);
+    i2c_cmd_link_delete(cmd);
+    return err;
+}
+
 static void scan_i2c_all(uint32_t freq, const char* label)
 {
     char found[128] = {0};
@@ -263,6 +307,129 @@ static void test_i2c(void)
                         "I2C", "%s| miss:%s", best == m_on400 ? on400 : on100, miss);
 }
 
+static uint8_t bcd_to_u8(uint8_t v)
+{
+    return (uint8_t)(((v >> 4) * 10) + (v & 0x0F));
+}
+
+static bool bcd_in_range(uint8_t v, uint8_t max)
+{
+    return (v & 0x0F) <= 9 && ((v >> 4) & 0x0F) <= 9 && bcd_to_u8(v) <= max;
+}
+
+static bool rtc_read_time(uint8_t* out, size_t len)
+{
+    if (install_i2c(BSP_I2C_FREQ) != ESP_OK) return false;
+    const uint8_t reg = 0x04; /* PCF85063 seconds register; reads sec,min,hour,day,wday,month,year. */
+    const esp_err_t err = i2c_write_read(BSP_RTC_I2C_ADDR, &reg, 1, out, len, pdMS_TO_TICKS(50));
+    delete_i2c_driver_if_needed();
+    return err == ESP_OK;
+}
+
+static void test_rtc_registers(void)
+{
+    uint8_t a[7] = {0};
+    uint8_t b[7] = {0};
+    if (!rtc_read_time(a, sizeof(a))) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "RTC", "read-fail");
+        return;
+    }
+    delay(1100);
+    if (!rtc_read_time(b, sizeof(b))) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "RTC", "read2-fail");
+        return;
+    }
+
+    const uint8_t sec_a = a[0] & 0x7F;
+    const uint8_t sec_b = b[0] & 0x7F;
+    const bool os = (a[0] & 0x80) || (b[0] & 0x80);
+    const bool valid = bcd_in_range(sec_a, 59) && bcd_in_range(sec_b, 59) &&
+                       bcd_in_range(a[1] & 0x7F, 59) && bcd_in_range(b[1] & 0x7F, 59) &&
+                       bcd_in_range(a[2] & 0x3F, 23) && bcd_in_range(b[2] & 0x3F, 23) &&
+                       bcd_in_range(a[3] & 0x3F, 31) && bcd_in_range(b[3] & 0x3F, 31) &&
+                       bcd_in_range(a[5] & 0x1F, 12) && bcd_in_range(b[5] & 0x1F, 12) &&
+                       bcd_in_range(a[6], 99) && bcd_in_range(b[6], 99);
+    const uint8_t sa = bcd_to_u8(sec_a);
+    const uint8_t sb = bcd_to_u8(sec_b);
+    const uint8_t delta = (uint8_t)((sb + 60 - sa) % 60);
+
+    Serial.printf("[probe] RTC raw %02X %02X %02X %02X %02X %02X %02X -> %02X %02X %02X %02X %02X %02X %02X delta%u os%d\n",
+                  a[0], a[1], a[2], a[3], a[4], a[5], a[6],
+                  b[0], b[1], b[2], b[3], b[4], b[5], b[6], delta, os ? 1 : 0);
+
+    if (!valid) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "RTC", "bcd-invalid raw%02X%02X%02X", b[2], b[1], b[0]);
+        return;
+    }
+    bsp_selftest_report((delta >= 1 && delta <= 3 && !os) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "RTC", "%02u:%02u:%02u d%02u m%02u y%02u +%us os%d",
+                        bcd_to_u8(b[2] & 0x3F), bcd_to_u8(b[1] & 0x7F), sb,
+                        bcd_to_u8(b[3] & 0x3F), bcd_to_u8(b[5] & 0x1F), bcd_to_u8(b[6]),
+                        delta, os ? 1 : 0);
+}
+
+static uint8_t shtc3_crc8(const uint8_t* data, size_t len)
+{
+    uint8_t crc = 0xFF;
+    for (size_t i = 0; i < len; i++) {
+        crc ^= data[i];
+        for (uint8_t bit = 0; bit < 8; bit++) {
+            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ 0x31) : (uint8_t)(crc << 1);
+        }
+    }
+    return crc;
+}
+
+static esp_err_t shtc3_cmd(uint16_t cmd)
+{
+    const uint8_t bytes[2] = { (uint8_t)(cmd >> 8), (uint8_t)cmd };
+    return i2c_write_bytes(BSP_SHTC3_I2C_ADDR, bytes, sizeof(bytes), pdMS_TO_TICKS(50));
+}
+
+static void test_shtc3_sensor(void)
+{
+    if (install_i2c(BSP_I2C_FREQ) != ESP_OK) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "SHTC3", "drvfail");
+        return;
+    }
+
+    uint8_t id_raw[3] = {0};
+    esp_err_t err = shtc3_cmd(0x3517); /* wake */
+    delay(2);
+    if (err == ESP_OK) err = shtc3_cmd(0xEFC8); /* read ID */
+    if (err == ESP_OK) err = i2c_read_bytes(BSP_SHTC3_I2C_ADDR, id_raw, sizeof(id_raw), pdMS_TO_TICKS(50));
+
+    uint8_t meas[6] = {0};
+    if (err == ESP_OK) err = shtc3_cmd(0x7866); /* normal power, temp first, clock stretching disabled */
+    delay(15);
+    if (err == ESP_OK) err = i2c_read_bytes(BSP_SHTC3_I2C_ADDR, meas, sizeof(meas), pdMS_TO_TICKS(100));
+    (void)shtc3_cmd(0xB098); /* sleep; best-effort */
+    delete_i2c_driver_if_needed();
+
+    if (err != ESP_OK) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "SHTC3", "cmd:%s", esp_err_to_name(err));
+        return;
+    }
+
+    const bool id_crc_ok = shtc3_crc8(id_raw, 2) == id_raw[2];
+    const bool t_crc_ok = shtc3_crc8(meas, 2) == meas[2];
+    const bool h_crc_ok = shtc3_crc8(meas + 3, 2) == meas[5];
+    const uint16_t id = ((uint16_t)id_raw[0] << 8) | id_raw[1];
+    const uint16_t raw_t = ((uint16_t)meas[0] << 8) | meas[1];
+    const uint16_t raw_h = ((uint16_t)meas[3] << 8) | meas[4];
+    const float temp_c = -45.0f + 175.0f * ((float)raw_t / 65536.0f);
+    const float rh = 100.0f * ((float)raw_h / 65536.0f);
+    const bool sane = temp_c > -20.0f && temp_c < 80.0f && rh >= 0.0f && rh <= 100.0f;
+
+    Serial.printf("[probe] SHTC3 id%04X crc%d rawT%04X rawH%04X T%.1f RH%.1f crc%d%d\n",
+                  id, id_crc_ok ? 1 : 0, raw_t, raw_h, temp_c, rh,
+                  t_crc_ok ? 1 : 0, h_crc_ok ? 1 : 0);
+
+    bsp_selftest_report((id_crc_ok && t_crc_ok && h_crc_ok && sane) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "SHTC3", "id%04X %.1fC %.1f%% crc%d%d%d",
+                        id, temp_c, rh, id_crc_ok ? 1 : 0, t_crc_ok ? 1 : 0, h_crc_ok ? 1 : 0);
+}
+
 static void test_buttons_idle(void)
 {
     const int boot = digitalRead(BSP_PIN_BTN_BOOT);
@@ -277,6 +444,8 @@ void bsp_selftest_board_specific(void)
     test_flash();
     test_epd_control();
     test_i2c();
+    test_rtc_registers();
+    test_shtc3_sensor();
     test_wifi();
     test_buttons_idle();
 }

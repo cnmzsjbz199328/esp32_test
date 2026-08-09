@@ -1,3 +1,24 @@
+# [0.7.2] - 2026-08-09
+
+RTC 与 SHTC3 从“地址 ACK”升级为**寄存器/传感器数据实测通过**。
+
+### 变更
+
+- `selftest.cpp` 增加 PCF85063 RTC 寄存器读取：连续读取时间寄存器两次，校验 BCD 范围、OS 位和秒跳变。
+- `selftest.cpp` 增加 SHTC3 数据读取：唤醒、读 ID、触发 non-stretching 温湿度转换，校验 ID/温度/湿度 CRC8，并检查数值范围。
+- SHTC3 首轮使用 clock-stretching 测量命令超时，已改为 non-stretching 命令 `0x7866` + 显式等待 15ms。
+
+### 实测结果
+
+- RTC：`raw 12 00 09 27 03 08 25 -> 13 00 09 27 03 08 25 delta1 os0`，自检 `PASS RTC 09:00:13 d27 m08 y25 +1s os0`。
+- SHTC3：`id0887 crc1 rawT6571 rawH99B2 T24.3 RH60.0 crc11`，自检 `PASS SHTC3 id0887 24.3C 60.0% crc111`。
+- 全局自检：`7 PASS / 1 WARN / 0 FAIL`，唯一 WARN 仍为 EPD 可见性需人眼确认。
+
+### 边界
+
+- `BSP_HAS_TOUCH`、`BSP_HAS_BATTERY` 等能力宏不变；本版本只验证 RTC/SHTC3 的 I2C 数据路径。
+- RTC 时间未做授时准确性判断，只证明 PCF85063 寄存器可读、BCD 合法、秒计数在走、OS 位未置位。
+
 # [0.7.1] - 2026-08-09
 
 首次确认本仓库固件在 ePaper-1.54 上完成**屏幕真实可见刷新**。
