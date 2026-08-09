@@ -5,6 +5,7 @@
 
 #include "bsp.h"
 #include "bsp_pins.h"
+#include "audio.h"
 #include "audio_id.h"
 #include "sdcard.h"
 
@@ -610,6 +611,92 @@ static void test_es8311_id(void)
                         "ES8311", "id%02X%02X ver%02X", id1, id2, ver);
 }
 
+static uint32_t audio_avg_abs(const int16_t* samples, size_t n)
+{
+    if (!samples || n == 0) return 0;
+    uint64_t sum = 0;
+    for (size_t i = 0; i < n; i++) {
+        const int32_t v = samples[i] < 0 ? -(int32_t)samples[i] : samples[i];
+        sum += (uint32_t)v;
+    }
+    return (uint32_t)(sum / n);
+}
+
+static uint16_t audio_peak(const int16_t* samples, size_t n)
+{
+    int32_t peak = 0;
+    for (size_t i = 0; i < n; i++) {
+        const int32_t v = samples[i] < 0 ? -(int32_t)samples[i] : samples[i];
+        if (v > peak) peak = v;
+    }
+    return (uint16_t)(peak > 32767 ? 32767 : peak);
+}
+
+static void test_audio_record_playback(void)
+{
+    manual_page("Audio", "1k tone, then speak", "record 3s + replay");
+    Serial.println("[probe] Audio: listen for 1kHz tone");
+    if (!bsp_audio_init(16000, 80)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio", "init-fail");
+        return;
+    }
+
+    uint8_t id1 = 0, id2 = 0;
+    bsp_audio_chip_id(&id1, &id2);
+    bsp_audio_tone(1000, 700, 45);
+
+    if (!bsp_mic_init(30)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Mic", "init-fail");
+        return;
+    }
+
+    static const uint32_t kRate = 16000;
+    static const uint32_t kSeconds = 3;
+    const size_t sample_count = kRate * kSeconds;
+    int16_t* rec = (int16_t*)ps_malloc(sample_count * sizeof(int16_t));
+    if (!rec) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Mic", "alloc");
+        return;
+    }
+
+    Serial.println("[probe] AudioRec: speak toward the board for 3s");
+    manual_page("Audio REC", "Speak now", "3s then replay");
+    size_t got = 0;
+    const uint32_t start = millis();
+    while (got < sample_count && millis() - start < 4200) {
+        got += bsp_mic_read(rec + got, sample_count - got, 250);
+    }
+
+    const uint16_t peak = audio_peak(rec, got);
+    const uint32_t avg = audio_avg_abs(rec, got);
+    Serial.printf("[probe] AudioRec got%u peak%u avg%lu\n",
+                  (unsigned)got, peak, (unsigned long)avg);
+
+    Serial.println("[probe] AudioReplay: listen for recorded voice");
+    manual_page("Audio PLAY", "Replaying capture", "listen now");
+    bsp_audio_amp(true);
+    const size_t played = bsp_audio_write_mono(rec, got);
+    static int16_t silence[256] = {0};
+    bsp_audio_write_mono(silence, 256);
+    bsp_audio_amp(false);
+    free(rec);
+
+    Serial.printf("[probe] AudioReplay played%u id%02X%02X\n", (unsigned)played, id1, id2);
+    if (id1 != BSP_ES8311_CHIP_ID1 || id2 != BSP_ES8311_CHIP_ID2) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio", "id%02X%02X", id1, id2);
+        return;
+    }
+    if (played < kRate || peak == 0) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "Mic", "got%u peak%u avg%lu",
+                            (unsigned)got, peak, (unsigned long)avg);
+        return;
+    }
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Audio", "id%02X%02X tone+replay ear?", id1, id2);
+    bsp_selftest_report(avg > 20 ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "Mic", "got%u peak%u avg%lu replay",
+                        (unsigned)got, peak, (unsigned long)avg);
+}
+
 static uint32_t adc_avg_raw(int pin, int samples)
 {
     uint32_t sum = 0;
@@ -707,6 +794,7 @@ void bsp_selftest_board_specific(void)
     test_rtc_registers();
     test_shtc3_sensor();
     test_es8311_id();
+    test_audio_record_playback();
     test_battery_adc();
     test_sd_mmc_rw();
     test_buttons_dynamic();

@@ -56,14 +56,15 @@ const char* bsp_button_name(bsp_btn_t b)
 
 /* bsp_ui_* 由本板的 ui.cpp 实现（墨水屏走缓冲 + flush 模型），此处不得再放空桩 */
 
-bool bsp_audio_ready(void) { return false; }
-void bsp_audio_beep_startup(void) {}
-void bsp_audio_tone(uint32_t freq, uint32_t ms) {}
 void bsp_led_selftest_sweep(void) {}
 void bsp_led_rainbow_step(void) {}
 void bsp_led_clear(void) {}
 void bsp_button_monitor(void) {}
-void bsp_mic_meter(void) {}
+
+void bsp_mic_meter(void)
+{
+    /* ePaper is not a realtime display; audio selftest prints numeric peak/RMS instead. */
+}
 
 uint32_t bsp_battery_adc_mv(void)
 {

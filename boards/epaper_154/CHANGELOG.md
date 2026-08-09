@@ -1,3 +1,27 @@
+# [0.7.8] - 2026-08-09
+
+新增 ES8311 音频专项测试，覆盖放音、录音和录音回放。
+
+### 变更
+
+- 新增 `audio.h/.cpp`：ES8311 全双工 I2S 驱动，输出走 `DSDIN`，输入走 `ASDOUT`，时钟走 `MCLK/SCLK/LRCK`。
+- `Audio` 自检页会先播放 1kHz，再提示说话录音 3 秒，最后把录到的样本原样回放。
+- 录音侧打印 `got/peak/avg`，用机器指标判断 I2S 输入是否真有数据。
+- `BSP_HAS_AUDIO_OUT` / `BSP_HAS_AUDIO_IN` 暂不打开：本轮机器证据成立，但放音和回放内容还需要耳朵确认。
+
+### 实测结果
+
+- ES8311 初始化成功：`ES8311 ready: 16000 Hz vol75 id8311`。
+- 录音：`got48000 peak19340 avg748`，3 秒 16kHz 样本完整读满，且峰值/均值明显非零。
+- 回放：`played48000 id8311`，录音样本完整送入 I2S TX。
+- 自检：`PASS Mic got48000 peak19340 avg748 replay`；`WARN Audio id8311 tone+replay ear?`。
+- 全局自检：`14 PASS / 3 WARN / 0 FAIL`。额外 WARN 是本轮 `TouchP no-press-seen`；`Touch4 maskF` 已覆盖触摸坐标路径。
+
+### 边界
+
+- `Mic PASS` 证明 ES8311 ADC/I2S 输入有非零音频数据，不等于声学质量已评估。
+- `Audio WARN` 是刻意保留的人耳确认项：听见 1kHz 与回放人声后，才能把放音链路升为 `[OK]` 并打开能力宏。
+
 # [0.7.7] - 2026-08-09
 
 把已经实测通过的外设路径收敛为正式板级接口。
