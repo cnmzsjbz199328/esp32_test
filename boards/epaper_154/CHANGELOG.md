@@ -1,3 +1,21 @@
+# [0.7.1] - 2026-08-09
+
+首次确认本仓库固件在 ePaper-1.54 上完成**屏幕真实可见刷新**。
+
+### 实测结果
+
+- 烧录目标：ESP32-S3-PICO-1，8MB Flash + 8MB PSRAM，MAC `ac:27:6e:d1:e8:bc`。
+- 串口：`digit1 display done busy1755ms`，随后 `UI flush done busy1755ms`。
+- 用户目视确认：先看见大号 `1`，随后看见自检文本页。
+- 自检结果：`5 PASS / 1 WARN / 0 FAIL`。EPD 仍保留 `WARN ... vis?`，因为当前自检接口还需要人眼确认可见性，尚未实现自动视觉判据。
+
+### 变更边界
+
+- `BSP_PIN_EPD_PWR_EN` 语义修正为 active-low：`ON=LOW, OFF=HIGH`。
+- 最小可见入口命名为 `epd_visible_smoke_test()`；旧 `bsp_display_calibration_pattern()` 仅保留为兼容 wrapper。
+- `bsp_ui_flush()` 已把 16x30 文本缓冲渲染为 200x200 1-bit framebuffer，并走已验证的 factory-style EPD 刷新路径。
+- 本版本只证明 EPD 刷新路径和 UI flush 成立；RTC/SHTC3、触摸、按钮、电池 ADC 仍需后续分项验证，不与 EPD 调试混测。
+
 # [0.6.2] - 2026-08-08
 
 回刷原厂固件做交叉验证后的版本。**I2C 从全灭转为四器件应答**，自检首次出现 0 FAIL；EPD 仍未可见刷新。
