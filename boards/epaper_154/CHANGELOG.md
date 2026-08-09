@@ -1,3 +1,32 @@
+# [0.7.6] - 2026-08-09
+
+完成一次手动外设 sweep，覆盖触摸四角、按钮动态、电池 ADC、ES8311 身份和 SD_MMC 读写。
+
+### 变更
+
+- `selftest.cpp` 增加手动页面提示：`Touch4` 四角触摸和 `Buttons` 动态按键窗口会刷到 EPD 上。
+- 增加 `Touch4`：20 秒内采集四角触摸，按象限汇总 mask。
+- 增加 `BtnDyn`：12 秒内等待 BOOT 与 PWR/BAT_KEY 被按下。
+- 增加 `BatADC`：读取 `BAT_CTRL` 低/高两种状态下 `BAT_ADC` 的 raw/mV。
+- 增加 `ES8311`：读取 `0xFD/0xFE/0xFF`，用 ES8311 手册期望 `0x83/0x11` 判定身份。
+- 增加 `SD`：以 SD_MMC 1-bit 模式挂载 TF 卡，写入/读回/删除小文件。
+
+### 实测结果
+
+- `Touch4`：`maskF`，四角均命中；样例点包括 `x164 y168`、`x10 y39`、`x153 y70`、`x0 y177`。
+- `ES8311`：`id 83 11 ver01`，自检 `PASS ES8311 id8311 ver01`。
+- `BatADC`：`off raw2411 mv2016 on raw2409 mv2015`，自检 PASS。两档几乎相同，说明 IO17 未门控 ADC 分压采样域；这与此前 IO17 不是电池锁存切断脚的结论一致。
+- `SD`：`29818MB rwOK`，写读删小文件成功。
+- `BtnDyn`：`BOOT1 PWR1`，动态按压通过。
+- 全局自检：`13 PASS / 2 WARN / 0 FAIL`。
+
+### 边界
+
+- `TouchP` 本轮未命中，报 `WARN no-press-seen`；但 `Touch4 maskF` 已覆盖触摸坐标路径，故不影响本轮四角判据。
+- ES8311 只证明 I2C 身份寄存器匹配，不证明 I2S 音频链路出声。
+- SD 卡通过裸 `SD_MMC` 读写验证，但尚未提供公共 `bsp_sd_*` API，`BSP_HAS_SDCARD` 仍不打开。
+- 电池 ADC 已读到稳定 mV，但分压阻值未标定，仍不定义电池电压换算比例。
+
 # [0.7.5] - 2026-08-09
 
 触摸驱动可见 EPD 状态变化验证通过。
