@@ -144,7 +144,7 @@ and the two affected source locations. Until a reviewed fork is available, the
 Any v0.3 command whose response can grow with board configuration — anything
 echoing a capability list, a device list, or caller-supplied text — has to be
 designed against this budget from the start. `ui.message` is the obvious one:
-its 160-byte text cap plus the envelope must stay inside whatever is agreed.
+its 96-byte text cap plus the envelope must stay inside whatever is agreed.
 
 ## Open questions
 

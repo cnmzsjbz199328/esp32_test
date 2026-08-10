@@ -339,7 +339,7 @@ void state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, boo
 
 void render();
 
-void send_command(const char* op, const char* body = nullptr, const char* params = nullptr)
+void send_command(const char* op, const char* params = nullptr)
 {
     if (!s_command || s_waiting_for_response) return;
     s_pending_rid++;
@@ -354,10 +354,6 @@ void send_command(const char* op, const char* body = nullptr, const char* params
     render();
 
     String request = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + op + "\"";
-    if (body && body[0] != '\0') {
-        request += ",\"body\":";
-        request += body;
-    }
     if (params && params[0] != '\0') {
         request += ",";
         request += params;
@@ -497,11 +493,14 @@ void render_device()
     String footer = s_status;
     if (s_link_mtu) footer += String("   mtu ") + s_link_mtu;
     set_line(s_rows - 2, COLOR_DIM, COLOR_BG, " %s", footer.c_str());
-    String actions = " 1 ping  2 info  3 state";
-    if (has_capability(ecp::CAP_DISPLAY)) actions += "  4 msg  5 clr";
-    if (has_capability(ecp::CAP_RGB_LED)) actions += "  6 led";
-    actions += "  ` back ";
-    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, "%s", actions.substring(0, s_columns - 1).c_str());
+    // Abbreviated labels that always fit within the 40-column Cardputer display.
+    // Worst case (display + led): " 1 png 2 inf 3 st 4 msg 5 clr 6 led `bk" = 39 chars.
+    // Verified target: lcd_085 (has led.rgb, longest bar). No substring truncation needed.
+    String actions = " 1 png 2 inf 3 st";
+    if (has_capability(ecp::CAP_DISPLAY)) actions += " 4 msg 5 clr";
+    if (has_capability(ecp::CAP_RGB_LED)) actions += " 6 led";
+    actions += " `bk";
+    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, "%s", actions.c_str());
 }
 
 void render()
@@ -556,7 +555,7 @@ void handle_device_key(char key)
         case '3': send_command(ecp::OP_STATE_GET); break;
         case '4':
             if (has_capability(ecp::CAP_DISPLAY)) {
-                send_command(ecp::OP_UI_MESSAGE, nullptr, "\"message\":\"hello from Cardputer\"");
+                send_command(ecp::OP_UI_MESSAGE, "\"message\":\"hello from Cardputer\"");
             }
             break;
         case '5':
