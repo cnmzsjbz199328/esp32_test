@@ -77,6 +77,20 @@ void response_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, 
     screen("Response:", response);
 }
 
+void state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, bool)
+{
+    String state;
+    state.reserve(length);
+    for (size_t i = 0; i < length; ++i) state += static_cast<char>(data[i]);
+    Serial.printf("[ecp] state %s\n", state.c_str());
+    JsonDocument document;
+    if (deserializeJson(document, state)) return;
+    const JsonObject body = document["body"].as<JsonObject>();
+    if (body.isNull()) return;
+    const uint32_t uptime = body["uptime_ms"] | 0;
+    screen("State notify", String("up ") + uptime / 1000 + "s");
+}
+
 void connect_and_ping()
 {
     if (!s_peer_found) { screen("No ECO node", "Scanning..."); return; }
@@ -94,10 +108,12 @@ void connect_and_ping()
     NimBLERemoteCharacteristic* info = service ? service->getCharacteristic(ecp::INFO_UUID) : nullptr;
     NimBLERemoteCharacteristic* command = service ? service->getCharacteristic(ecp::COMMAND_UUID) : nullptr;
     NimBLERemoteCharacteristic* response = service ? service->getCharacteristic(ecp::RESPONSE_UUID) : nullptr;
-    if (!info || !command || !response) { screen("Protocol incomplete", "Disconnecting"); s_client->disconnect(); return; }
+    NimBLERemoteCharacteristic* state = service ? service->getCharacteristic(ecp::STATE_UUID) : nullptr;
+    if (!info || !command || !response || !state) { screen("Protocol incomplete", "Disconnecting"); s_client->disconnect(); return; }
     const std::string device_info = info->readValue();
     Serial.printf("[ecp] info %s\n", device_info.c_str());
     response->subscribe(true, response_notify);
+    state->subscribe(true, state_notify);
     s_pending_rid++;
     if (s_pending_rid == 0) s_pending_rid++;
     const String ping = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + ecp::OP_PING + "\"}";
@@ -118,7 +134,7 @@ void setup()
     M5Cardputer.begin(config);
     Serial.begin(115200);
     M5Cardputer.Display.setTextSize(1);
-    screen("Ecosystem BLE v0.1", "Scanning for nodes...");
+    screen("Ecosystem BLE v0.2", "Scanning for nodes...");
     NimBLEDevice::init("ECO-Cardputer");
     NimBLEDevice::setMTU(ecp::MAX_MESSAGE_BYTES + 3);
     NimBLEScan* scan = NimBLEDevice::getScan();

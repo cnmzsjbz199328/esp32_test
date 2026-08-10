@@ -154,6 +154,7 @@ void setup()
 
 void loop()
 {
+    ecp_ble_loop();
 #if BSP_UI_REALTIME
 #if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
 {

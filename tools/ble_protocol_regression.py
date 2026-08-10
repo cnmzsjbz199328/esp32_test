@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hardware regression runner for the Ecosystem BLE protocol v0.1.
+"""Hardware regression runner for the Ecosystem BLE protocol v0.2.
 
 Requires Python 3.10+ and ``pip install -r tools/requirements-ble.txt``.
 Run with one powered ECO node advertising nearby, for example:
@@ -19,6 +19,7 @@ SERVICE_UUID = "7e0d0001-7b83-4b74-9d5c-6b5851120001"
 INFO_UUID = "7e0d0002-7b83-4b74-9d5c-6b5851120001"
 COMMAND_UUID = "7e0d0003-7b83-4b74-9d5c-6b5851120001"
 RESPONSE_UUID = "7e0d0004-7b83-4b74-9d5c-6b5851120001"
+STATE_UUID = "7e0d0005-7b83-4b74-9d5c-6b5851120001"
 MAX_MESSAGE_BYTES = 384
 
 
@@ -58,6 +59,7 @@ async def run(args: argparse.Namespace) -> None:
     print(f"Target: {device.name} ({device.address})")
 
     notifications: asyncio.Queue[dict] = asyncio.Queue()
+    state_notifications: asyncio.Queue[dict] = asyncio.Queue()
 
     def on_response(_: int, payload: bytearray) -> None:
         try:
@@ -67,6 +69,15 @@ async def run(args: argparse.Namespace) -> None:
         else:
             print("<-", response)
             notifications.put_nowait(response)
+
+    def on_state(_: int, payload: bytearray) -> None:
+        try:
+            state = json.loads(payload.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            state = {"_invalid": str(error)}
+        else:
+            print("<- STATE", state)
+        state_notifications.put_nowait(state)
 
     async with BleakClient(device) as client:
         require(client.is_connected, "GATT connection failed")
@@ -78,6 +89,7 @@ async def run(args: argparse.Namespace) -> None:
             require(field in info, f"device_info missing {field}")
         require(isinstance(info["capabilities"], list), "capabilities must be an array")
         await client.start_notify(RESPONSE_UUID, on_response)
+        await client.start_notify(STATE_UUID, on_state)
 
         async def write_and_expect(payload: bytes, predicate: Callable[[dict], bool], label: str) -> None:
             print("->", label, payload[:80])
@@ -93,6 +105,22 @@ async def run(args: argparse.Namespace) -> None:
             b'{"v":1,"rid":102,"op":"sys.info"}',
             lambda item: item.get("rid") == 102 and item.get("ok") is True and item.get("body", {}).get("id") == info["id"],
             "sys.info",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":106,"op":"state.get"}',
+            lambda item: item.get("rid") == 106
+            and item.get("ok") is True
+            and item.get("code") == "OK"
+            and isinstance(item.get("body", {}).get("uptime_ms"), int),
+            "state.get",
+        )
+        await wait_for(
+            state_notifications,
+            lambda item: item.get("rid") == 0
+            and item.get("ok") is True
+            and item.get("code") == "STATE"
+            and isinstance(item.get("body", {}).get("uptime_ms"), int),
+            timeout=7.0,
         )
         await write_and_expect(
             b'{"v":1,"rid":103,"op":"sys.missing"}',
@@ -125,8 +153,9 @@ async def run(args: argparse.Namespace) -> None:
             "oversized message",
         )
         await client.stop_notify(RESPONSE_UUID)
+        await client.stop_notify(STATE_UUID)
 
-    print("PASS: BLE protocol v0.1 regression")
+    print("PASS: BLE protocol v0.2 regression")
 
 
 def main() -> int:

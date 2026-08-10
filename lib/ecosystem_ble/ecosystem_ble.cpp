@@ -7,8 +7,16 @@
 #include "bsp.h"
 #include "ecosystem_protocol.h"
 
+#if BSP_HAS_BATTERY
+uint32_t bsp_battery_mv(void);
+int bsp_battery_level(void);
+bool bsp_charge_raw(void);
+#endif
+
 namespace {
 NimBLECharacteristic* s_response = nullptr;
+NimBLECharacteristic* s_state = nullptr;
+uint32_t s_last_state_notify = 0;
 
 String device_id()
 {
@@ -23,31 +31,31 @@ String device_name() { return String("ECO-") + BSP_BOARD_ID + "-" + device_id().
 void add_capabilities(JsonArray caps)
 {
 #if BSP_HAS_DISPLAY
-    caps.add("display");
+    caps.add(ecp::CAP_DISPLAY);
 #endif
 #if BSP_HAS_TOUCH
-    caps.add("touch");
+    caps.add(ecp::CAP_TOUCH);
 #endif
 #if BSP_HAS_AUDIO_OUT
-    caps.add("audio.out");
+    caps.add(ecp::CAP_AUDIO_OUT);
 #endif
 #if BSP_HAS_AUDIO_IN
-    caps.add("audio.in");
+    caps.add(ecp::CAP_AUDIO_IN);
 #endif
 #if BSP_HAS_RGB_LED
-    caps.add("led.rgb");
+    caps.add(ecp::CAP_RGB_LED);
 #endif
 #if BSP_HAS_SDCARD
-    caps.add("storage.sd");
+    caps.add(ecp::CAP_SDCARD);
 #endif
 #if BSP_HAS_BATTERY
-    caps.add("battery");
+    caps.add(ecp::CAP_BATTERY);
 #endif
 #if BSP_HAS_IMU
-    caps.add("imu");
+    caps.add(ecp::CAP_IMU);
 #endif
 #if BSP_HAS_WIFI
-    caps.add("wifi");
+    caps.add(ecp::CAP_WIFI);
 #endif
 }
 
@@ -68,6 +76,49 @@ String info_payload()
     String payload;
     serializeJson(doc, payload);
     return payload;
+}
+
+void fill_state(JsonObject state)
+{
+    state["uptime_ms"] = millis();
+#if BSP_HAS_BATTERY
+    JsonObject battery = state["battery"].to<JsonObject>();
+    battery["mv"] = bsp_battery_mv();
+    battery["level"] = bsp_battery_level();
+    battery["charging"] = bsp_charge_raw();
+#endif
+}
+
+String state_payload()
+{
+    JsonDocument doc;
+    fill_state(doc.to<JsonObject>());
+    String payload;
+    serializeJson(doc, payload);
+    return payload;
+}
+
+String state_notify_payload()
+{
+    JsonDocument doc;
+    doc["v"] = ecp::PROTOCOL_VERSION;
+    doc["rid"] = 0;
+    doc["ok"] = true;
+    doc["code"] = "STATE";
+    fill_state(doc["body"].to<JsonObject>());
+    String payload;
+    serializeJson(doc, payload);
+    return payload;
+}
+
+bool publish_state()
+{
+    if (!s_state) return false;
+    const String payload = state_notify_payload();
+    s_state->setValue(payload.c_str());
+    const bool sent = s_state->notify();
+    Serial.printf("[ecp] state notify sent=%d %s\n", sent ? 1 : 0, payload.c_str());
+    return sent;
 }
 
 void notify_response(uint32_t rid, bool ok, const char* code, const char* message)
@@ -100,6 +151,45 @@ void notify_info(uint32_t rid)
     Serial.printf("[ecp] response rid=%lu code=%s\n", (unsigned long)rid, ecp::CODE_OK);
 }
 
+void notify_state_response(uint32_t rid)
+{
+    // A state request also emits the snapshot on the state channel. This
+    // makes the read/notify contract deterministic even while a board app is
+    // busy in a long-running hardware test page.
+    publish_state();
+    JsonDocument doc;
+    doc["v"] = ecp::PROTOCOL_VERSION;
+    doc["rid"] = rid;
+    doc["ok"] = true;
+    doc["code"] = ecp::CODE_OK;
+    fill_state(doc["body"].to<JsonObject>());
+    String payload;
+    serializeJson(doc, payload);
+    s_response->setValue(payload.c_str());
+    s_response->notify();
+    Serial.printf("[ecp] response rid=%lu code=%s\n", (unsigned long)rid, ecp::CODE_OK);
+}
+
+using CommandHandler = void (*)(uint32_t);
+void handle_ping(uint32_t rid) { notify_response(rid, true, ecp::CODE_OK, "pong"); }
+void handle_info(uint32_t rid) { notify_info(rid); }
+void handle_state_get(uint32_t rid) { notify_state_response(rid); }
+
+struct CommandEntry { const char* op; CommandHandler handler; };
+const CommandEntry COMMANDS[] = {
+    {ecp::OP_PING, handle_ping},
+    {ecp::OP_INFO, handle_info},
+    {ecp::OP_STATE_GET, handle_state_get},
+};
+
+CommandHandler find_command(const char* op)
+{
+    for (const CommandEntry& command : COMMANDS) {
+        if (strcmp(op, command.op) == 0) return command.handler;
+    }
+    return nullptr;
+}
+
 class CommandCallbacks final : public NimBLECharacteristicCallbacks {
     void onWrite(NimBLECharacteristic* characteristic, NimBLEConnInfo&) override
     {
@@ -118,10 +208,8 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
         const char* op = request["op"] | "";
         if (version != ecp::PROTOCOL_VERSION || rid == 0 || op[0] == '\0') {
             notify_response(rid, false, ecp::CODE_BAD_REQUEST, "v, rid and op required");
-        } else if (strcmp(op, ecp::OP_PING) == 0) {
-            notify_response(rid, true, ecp::CODE_OK, "pong");
-        } else if (strcmp(op, ecp::OP_INFO) == 0) {
-            notify_info(rid);
+        } else if (CommandHandler handler = find_command(op)) {
+            handler(rid);
         } else {
             notify_response(rid, false, ecp::CODE_UNKNOWN_COMMAND, op);
         }
@@ -159,9 +247,11 @@ void ecp_ble_begin(void)
     NimBLECharacteristic* info = service->createCharacteristic(ecp::INFO_UUID, NIMBLE_PROPERTY::READ);
     NimBLECharacteristic* command = service->createCharacteristic(ecp::COMMAND_UUID, NIMBLE_PROPERTY::WRITE);
     s_response = service->createCharacteristic(ecp::RESPONSE_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
+    s_state = service->createCharacteristic(ecp::STATE_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
     const String payload = info_payload();
     info->setValue(payload.c_str());
     s_response->setValue("{\"v\":1,\"rid\":0,\"ok\":true,\"code\":\"READY\"}");
+    s_state->setValue(state_notify_payload().c_str());
     command->setCallbacks(&s_command_callbacks);
     service->start();
     NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
@@ -169,5 +259,17 @@ void ecp_ble_begin(void)
     advertising->enableScanResponse(true);
     advertising->start();
     Serial.printf("[ecp] advertising name=%s service=%s\n", name.c_str(), ecp::SERVICE_UUID);
+#endif
+}
+
+void ecp_ble_loop(void)
+{
+#if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
+    return;
+#else
+    if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
+    if (millis() - s_last_state_notify < 5000) return;
+    s_last_state_notify = millis();
+    publish_state();
 #endif
 }
