@@ -22,7 +22,7 @@
 
 ## 消息与命令
 
-使用 UTF-8 JSON，单条应用消息不超过 384 B；GATT 可按协商 MTU 分段传输特征值。请求必须包含版本 `v:1`、非零请求 ID `rid` 和命令 `op`；未知字段忽略，未知命令返回 `UNKNOWN_COMMAND`。
+使用 UTF-8 JSON，单条应用消息不超过 384 B。节点和 Cardputer 会请求 ATT MTU 387（384 B payload 加 3 B ATT 开销）；需要完整 Notify 响应的 Client 也必须协商到该值。请求必须包含版本 `v:1`、非零请求 ID `rid` 和命令 `op`；未知字段忽略，未知命令返回 `UNKNOWN_COMMAND`。
 
 ```json
 {"v":1,"rid":1,"op":"sys.ping"}
@@ -32,10 +32,21 @@
 {"v":1,"rid":1,"ok":true,"code":"OK","body":{"message":"pong"}}
 ```
 
-一期只有 `sys.ping`（回 `pong`）和 `sys.info`（在 `body` 返回 device-info 对象）。`device_info` 必含 `v`、`id`、`type`、`name`、`firmware`、`capabilities`。Client 在 3 秒内未收到同一 `rid` 的回包即判定超时，且不自动重试。
+一期只有 `sys.ping`（回 `pong`）和 `sys.info`（在 `body` 返回 device-info 对象）。`device_info` 必含 `v`、`id`、`type`、`name`、`firmware`、`capabilities`。Client 在 3 秒内未收到同一 `rid` 的回包即判定超时，且不自动重试；收到意外 `rid` 的 Notify 必须忽略。Cardputer 在连接断开后回到扫描状态，等待操作员再次选择连接。
 
 ## 验收
 
 本地：Cardputer 客户端及至少一个节点环境均可编译，UUID 和命令常量只定义在 `lib/ecosystem_protocol/`。
 
 实机：Cardputer 扫描节点，按 G0 连接并读取 `device_info`，再发送 `sys.ping`；屏幕和串口均看到同一 `rid` 的 `pong` Notify。
+
+### 可重复回归
+
+在 Windows 主机上安装一次依赖并保持**仅一块**目标节点在附近广播：
+
+```powershell
+py -3 -m pip install -r tools/requirements-ble.txt
+py -3 tools/ble_protocol_regression.py --name ECO-lcd_085
+```
+
+脚本通过 Service UUID 发现和连接节点，读取并校验 `device_info`，然后校验 `sys.ping`、`sys.info`、未知命令、版本不匹配、零 `rid`、缺少 `op`、非法 JSON 与超过 384 B 的消息。Windows 可能不回传 GAP 本地名称；在只有一个节点广播时，脚本会安全地按 Service UUID 选择它，并在连接后校验 `device_info`。有多个节点时，改用 `--address <BLE-address>`。每块新接入板至少运行一次，并将完整输出归档到 `baseline/`。

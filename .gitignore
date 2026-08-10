@@ -1,4 +1,5 @@
 .pio
+__pycache__/
 
 # 官方资料原件仓（wiki PDF、示例包、数据手册）。体积大、可按 URL 重新取得，
 # 因此不入库；但每块板的 boards/<id>/docs/refs/archive.json 是**被跟踪的清单**，

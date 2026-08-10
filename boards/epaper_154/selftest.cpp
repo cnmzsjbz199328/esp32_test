@@ -9,6 +9,7 @@
 #include "audio_id.h"
 #include "sdcard.h"
 #include "touch.h"
+#include "ecosystem_ble.h"
 
 void test_flash(void);
 void test_psram(void);
@@ -920,6 +921,9 @@ static int wait_nav_touch(void)
 
     uint32_t stable_down_at = 0;
     while (true) {
+        // The ePaper interactive app owns the Arduino loop, so service the
+        // common BLE state publisher here as well as in src/main.cpp.
+        ecp_ble_loop();
         bsp_touch_point_t p;
         if (bsp_touch_read(&p) && p.down) {
             if (stable_down_at == 0) stable_down_at = millis();
