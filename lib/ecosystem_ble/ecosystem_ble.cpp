@@ -59,13 +59,27 @@ void add_capabilities(JsonArray caps)
 #endif
 }
 
+// The banner form of the version string leads with the board id, which the
+// identity object already carries in `type` right next to it.  Repeating it
+// costs 14 bytes on the longest board name and pushes touch_lcd_154's
+// sys.info over the response budget, so drop the prefix here only; the boot
+// banner keeps its own format.
+const char* firmware_without_board_prefix()
+{
+    const char* version = bsp_version_string();
+    const size_t board_len = strlen(BSP_BOARD_ID);
+    if (strncmp(version, BSP_BOARD_ID, board_len) == 0 && version[board_len] == ' ') {
+        return version + board_len + 1;
+    }
+    return version;
+}
+
 void fill_device_info(JsonObject info)
 {
     info["v"] = ecp::PROTOCOL_VERSION;
     info["id"] = device_id();
     info["type"] = BSP_BOARD_ID;
-    info["name"] = device_name();
-    info["firmware"] = bsp_version_string();
+    info["firmware"] = firmware_without_board_prefix();
     add_capabilities(info["capabilities"].to<JsonArray>());
 }
 
@@ -111,10 +125,38 @@ String state_notify_payload()
     return payload;
 }
 
+// A notification carries at most ATT_MTU-3 bytes and, unlike a GATT read, it
+// cannot be continued: the rest is dropped on the air with no error raised at
+// either end.  The characteristic value stays complete, so a client that reads
+// it back still gets everything, but a client that only listens sees a cut-off
+// payload.  Say so rather than truncating in silence.
+void warn_if_over_notification_limit(const String& payload)
+{
+    NimBLEServer* server = NimBLEDevice::getServer();
+    if (!server || server->getConnectedCount() == 0) return;
+    const uint16_t mtu = server->getPeerMTU(server->getPeerInfo(0).getConnHandle());
+    if (mtu <= 3) return;
+    const size_t limit = static_cast<size_t>(mtu) - 3;
+    if (payload.length() > limit) {
+        Serial.printf("[ecp] WARNING notify payload %u B over limit %u (mtu %u); listeners see it truncated\n",
+                      (unsigned)payload.length(), (unsigned)limit, (unsigned)mtu);
+    }
+}
+
+void emit_response(const String& payload, uint32_t rid, const char* code)
+{
+    warn_if_over_notification_limit(payload);
+    s_response->setValue(payload.c_str());
+    s_response->notify();
+    Serial.printf("[ecp] response rid=%lu code=%s len=%u\n", (unsigned long)rid, code,
+                  (unsigned)payload.length());
+}
+
 bool publish_state()
 {
     if (!s_state) return false;
     const String payload = state_notify_payload();
+    warn_if_over_notification_limit(payload);
     s_state->setValue(payload.c_str());
     const bool sent = s_state->notify();
     Serial.printf("[ecp] state notify sent=%d %s\n", sent ? 1 : 0, payload.c_str());
@@ -131,9 +173,7 @@ void notify_response(uint32_t rid, bool ok, const char* code, const char* messag
     doc["body"]["message"] = message;
     String payload;
     serializeJson(doc, payload);
-    s_response->setValue(payload.c_str());
-    s_response->notify();
-    Serial.printf("[ecp] response rid=%lu code=%s\n", (unsigned long)rid, code);
+    emit_response(payload, rid, code);
 }
 
 void notify_info(uint32_t rid)
@@ -146,9 +186,7 @@ void notify_info(uint32_t rid)
     fill_device_info(doc["body"].to<JsonObject>());
     String payload;
     serializeJson(doc, payload);
-    s_response->setValue(payload.c_str());
-    s_response->notify();
-    Serial.printf("[ecp] response rid=%lu code=%s\n", (unsigned long)rid, ecp::CODE_OK);
+    emit_response(payload, rid, ecp::CODE_OK);
 }
 
 void notify_state_response(uint32_t rid)
@@ -165,9 +203,7 @@ void notify_state_response(uint32_t rid)
     fill_state(doc["body"].to<JsonObject>());
     String payload;
     serializeJson(doc, payload);
-    s_response->setValue(payload.c_str());
-    s_response->notify();
-    Serial.printf("[ecp] response rid=%lu code=%s\n", (unsigned long)rid, ecp::CODE_OK);
+    emit_response(payload, rid, ecp::CODE_OK);
 }
 
 using CommandHandler = void (*)(uint32_t);
@@ -256,6 +292,13 @@ void ecp_ble_begin(void)
     service->start();
     NimBLEAdvertising* advertising = NimBLEDevice::getAdvertising();
     advertising->addServiceUUID(ecp::SERVICE_UUID);
+    // The 128-bit service UUID eats 16 of the 31 advertisement bytes, so the
+    // local name only fits in the scan response.  Enabling scan response
+    // without supplying the name leaves every node anonymous: a scanner sees
+    // the ECO service but cannot tell which board answered.
+    NimBLEAdvertisementData scan_response;
+    scan_response.setName(name.c_str());
+    advertising->setScanResponseData(scan_response);
     advertising->enableScanResponse(true);
     advertising->start();
     Serial.printf("[ecp] advertising name=%s service=%s\n", name.c_str(), ecp::SERVICE_UUID);

@@ -1,0 +1,3340 @@
+
+Please build project in debug configuration to get more details about an exception.
+See https://docs.platformio.org/page/projectconf/build_configurations.html
+
+
+--- Terminal on COM8 | 115200 8-N-1
+--- Available filters and text transformations: debug, default, direct, esp32_exception_decoder, hexlify, log2file, nocontrol, printable, send_on_enter, time
+--- More details at https://bit.ly/pio-monitor-filters
+--- Quit: Ctrl+C | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEClient: mtu update: mtu=259
+I NimBLERemoteValueAttribute: Read complete; status=0
+I NimBLERemoteValueAttribute: Read complete; status=14
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] mtu=259 info len=200 {"v":1,"id":"s3-858428","type":"touch_lcd_154","firmware":"v0.22.0 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","touch","audio.out","audio.in","storage.sd","battery","imu","wifi"]}
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":194810,"battery":{"mv":4146,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":199810,"battery":{"mv":4146,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":204810,"battery":{"mv":4143,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":209810,"battery":{"mv":4146,"level":100,"charging":false}}}
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] notify len=245 {"v":1,"rid":1,"ok":true,"code":"OK","body":{"v":1,"id":"s3-858428","type":"touch_lcd_154","firmware":"v0.22.0 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","touch","audio.out","audio.in","storage.sd","battery","imu","wifi"]}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":214810,"battery":{"mv":4146,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":219810,"battery":{"mv":4143,"level":100,"charging":false}}}
+I NimBLEScan: New advertiser: 8c:fd:49:93:77:f1
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":224810,"battery":{"mv":4146,"level":100,"charging":false}}}
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+[ecp] adv geek 8c:fd:49:93:77:f1 rssi=-38
+I NimBLEScan: New advertiser: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Ignoring device: address: 28:84:85:56:ec:39, already connected
+I NimBLEScan: Ignoring device: address: 28:84:85:56:ec:39, already connected
+I NimBLEScan: New advertiser: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+[ecp] adv lcd_085 10:51:db:39:7f:61 rssi=-56
+I NimBLEScan: New advertiser: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+[ecp] adv epaper_154 ac:27:6e:d1:e8:bd rssi=-60
+I NimBLEScan: New advertiser: 0e:df:cf:48:21:35
+I NimBLEScan: New advertiser: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: New advertiser: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+[ecp] disconnected reason=534
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+[ecp] adv lcd_085 10:51:db:39:7f:61 rssi=-65
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+[ecp] adv epaper_154 ac:27:6e:d1:e8:bd rssi=-59
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+[ecp] adv geek 8c:fd:49:93:77:f1 rssi=-38
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: New advertiser: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+[ecp] adv touch_lcd_154 28:84:85:56:ec:39 rssi=-37
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: New advertiser: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: New advertiser: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: New advertiser: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: New advertiser: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: New advertiser: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEClient: mtu update: mtu=259
+I NimBLERemoteValueAttribute: Read complete; status=0
+I NimBLERemoteValueAttribute: Read complete; status=14
+[ecp] mtu=259 info len=191 {"v":1,"id":"s3-6E27AC","type":"epaper_154","firmware":"v0.7.10 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","touch","audio.out","audio.in","storage.sd","battery","wifi"]}
+I NimBLERemoteValueAttribute: Write complete; status=0
+I NimBLERemoteValueAttribute: Write complete; status=0
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] notify len=236 {"v":1,"rid":2,"ok":true,"code":"OK","body":{"v":1,"id":"s3-6E27AC","type":"epaper_154","firmware":"v0.7.10 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","touch","audio.out","audio.in","storage.sd","battery","wifi"]}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":222230,"battery":{"mv":2038,"level":74,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":227255,"battery":{"mv":2037,"level":74,"charging":false}}}
+I NimBLEScan: New advertiser: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+[ecp] adv lcd_085 10:51:db:39:7f:61 rssi=-64
+I NimBLEScan: New advertiser: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: New advertiser: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+[ecp] disconnected reason=534
+I NimBLEScan: New advertiser: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+[ecp] adv epaper_154 ac:27:6e:d1:e8:bd rssi=-61
+I NimBLEScan: New advertiser: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+[ecp] adv geek 8c:fd:49:93:77:f1 rssi=-40
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+[ecp] adv epaper_154 ac:27:6e:d1:e8:bd rssi=-61
+I NimBLEScan: New advertiser: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+[ecp] adv touch_lcd_154 28:84:85:56:ec:39 rssi=-37
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+[ecp] adv lcd_085 10:51:db:39:7f:61 rssi=-60
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: New advertiser: 0e:df:cf:48:21:35
+I NimBLEScan: New advertiser: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: New advertiser: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: New advertiser: 57:fc:6d:ec:49:e0
+I NimBLEScan: New advertiser: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: New advertiser: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: New advertiser: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: d8:ab:71:3a:1c:f4
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEClient: mtu update: mtu=259
+I NimBLERemoteValueAttribute: Read complete; status=0
+I NimBLERemoteValueAttribute: Read complete; status=14
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] mtu=259 info len=190 {"v":1,"id":"s3-DB5110","type":"lcd_085","firmware":"v0.11.0 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","audio.out","audio.in","led.rgb","storage.sd","battery","wifi"]}
+I NimBLERemoteValueAttribute: Write complete; status=0
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] notify len=235 {"v":1,"rid":3,"ok":true,"code":"OK","body":{"v":1,"id":"s3-DB5110","type":"lcd_085","firmware":"v0.11.0 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","audio.out","audio.in","led.rgb","storage.sd","battery","wifi"]}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":297256,"battery":{"mv":4109,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":302256,"battery":{"mv":4107,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":307256,"battery":{"mv":4107,"level":100,"charging":false}}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":312256,"battery":{"mv":4110,"level":100,"charging":false}}}
+[ecp] disconnected reason=534
+I NimBLEScan: New advertiser: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: New advertiser: ac:27:6e:d1:e8:bd
+[ecp] adv lcd_085 10:51:db:39:7f:61 rssi=-71
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+[ecp] adv epaper_154 ac:27:6e:d1:e8:bd rssi=-57
+I NimBLEScan: New advertiser: 0e:df:cf:48:21:35
+I NimBLEScan: New advertiser: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+[ecp] adv geek 8c:fd:49:93:77:f1 rssi=-40
+I NimBLEScan: New advertiser: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: New advertiser: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: New advertiser: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+[ecp] adv touch_lcd_154 28:84:85:56:ec:39 rssi=-45
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: New advertiser: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: New advertiser: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: New advertiser: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: New advertiser: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: New advertiser: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e6:8f:f3:46:ae:f0
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 57:fc:6d:ec:49:e0
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ef:d3:f1:0f:5f:3d
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 50:5b:e7:35:8a:c3
+I NimBLEScan: Scan response from: 50:5b:e7:35:8a:c3
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Scan response from: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: e9:f6:91:65:2f:22
+I NimBLEScan: Scan response from: e9:f6:91:65:2f:22
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Scan response from: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 43:7a:5a:53:85:aa
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Scan response from: 48:cf:1b:1b:7e:ec
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 0e:df:cf:48:21:35
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEScan: Duplicate; updated: 8c:fd:49:93:77:f1
+I NimBLEScan: Scan response from: 8c:fd:49:93:77:f1
+I NimBLEScan: Duplicate; updated: 28:84:85:56:ec:39
+I NimBLEScan: Duplicate; updated: ac:27:6e:d1:e8:bd
+I NimBLEScan: Scan response from: ac:27:6e:d1:e8:bd
+I NimBLEScan: Duplicate; updated: 10:51:db:39:7f:61
+I NimBLEScan: Scan response from: 10:51:db:39:7f:61
+I NimBLEClient: mtu update: mtu=259
+I NimBLERemoteValueAttribute: Read complete; status=0
+I NimBLERemoteValueAttribute: Read complete; status=14
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] mtu=259 info len=130 {"v":1,"id":"s3-49FD8C","type":"geek","firmware":"v0.6.3 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","wifi"]}
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":242586}}
+I NimBLERemoteValueAttribute: Write complete; status=0
+[ecp] notify len=175 {"v":1,"rid":4,"ok":true,"code":"OK","body":{"v":1,"id":"s3-49FD8C","type":"geek","firmware":"v0.6.3 (draft) / api 1.0 / built Aug 10 2026","capabilities":["display","wifi"]}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":247586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":252586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":257586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":262586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":267586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":272586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":277586}}
+[ecp] state {"v":1,"rid":0,"ok":true,"code":"STATE","body":{"uptime_ms":282586}}

@@ -4,6 +4,11 @@
 Requires Python 3.10+ and ``pip install -r tools/requirements-ble.txt``.
 Run with one powered ECO node advertising nearby, for example:
     py -3 tools/ble_protocol_regression.py --name ECO-lcd_085
+
+With several nodes on air, ``--name`` cannot discriminate between them because
+Windows omits the GAP local name even on an active scan.  Select by address and
+assert the identity that answers:
+    py -3 tools/ble_protocol_regression.py --address AA:BB:.. --expect-type geek
 """
 
 import argparse
@@ -20,7 +25,7 @@ INFO_UUID = "7e0d0002-7b83-4b74-9d5c-6b5851120001"
 COMMAND_UUID = "7e0d0003-7b83-4b74-9d5c-6b5851120001"
 RESPONSE_UUID = "7e0d0004-7b83-4b74-9d5c-6b5851120001"
 STATE_UUID = "7e0d0005-7b83-4b74-9d5c-6b5851120001"
-MAX_MESSAGE_BYTES = 384
+MAX_MESSAGE_BYTES = 256
 
 
 def require(condition: bool, message: str) -> None:
@@ -85,9 +90,15 @@ async def run(args: argparse.Namespace) -> None:
         info = json.loads(bytes(await client.read_gatt_char(INFO_UUID)).decode("utf-8"))
         print("INFO", info)
         require(info.get("v") == 1, "device_info v must be 1")
-        for field in ("id", "type", "name", "firmware", "capabilities"):
+        for field in ("id", "type", "firmware", "capabilities"):
             require(field in info, f"device_info missing {field}")
+        require("name" not in info, "device_info name is redundant in v0.2 wire format")
         require(isinstance(info["capabilities"], list), "capabilities must be an array")
+        if args.expect_type:
+            require(
+                info["type"] == args.expect_type,
+                f"expected board type {args.expect_type}, connected to {info['type']}",
+            )
         await client.start_notify(RESPONSE_UUID, on_response)
         await client.start_notify(STATE_UUID, on_state)
 
@@ -106,6 +117,18 @@ async def run(args: argparse.Namespace) -> None:
             lambda item: item.get("rid") == 102 and item.get("ok") is True and item.get("body", {}).get("id") == info["id"],
             "sys.info",
         )
+        # sys.info is the largest response and grows with the board's
+        # capability list, so it is the one that decides whether the budget
+        # holds.  Read the characteristic rather than trusting the
+        # notification: a notification is capped at MTU-3 and would hide an
+        # oversized payload by silently truncating it.
+        stored = bytes(await client.read_gatt_char(RESPONSE_UUID))
+        print(f"sys.info stored response: {len(stored)} bytes")
+        require(
+            len(stored) <= MAX_MESSAGE_BYTES,
+            f"sys.info response is {len(stored)} bytes, over the {MAX_MESSAGE_BYTES} budget",
+        )
+
         await write_and_expect(
             b'{"v":1,"rid":106,"op":"state.get"}',
             lambda item: item.get("rid") == 106
@@ -162,6 +185,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--name", help="case-insensitive substring of the advertised ECO name")
     parser.add_argument("--address", help="BLE address of the target; use when multiple ECO nodes advertise")
+    parser.add_argument(
+        "--expect-type",
+        help="assert device_info type, for example lcd_085; pair with --address because "
+        "Windows often omits the advertised local name",
+    )
     parser.add_argument("--scan-seconds", type=float, default=8.0)
     args = parser.parse_args()
     try:
