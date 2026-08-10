@@ -1,6 +1,8 @@
 # Personal Device Ecosystem BLE Protocol v0.3 (draft)
 
-Status: draft for review. Nothing here is implemented yet.
+Status: draft implemented for the MVP command set. `ui.message`,
+`display.clear`, and `led.set` have four-board BLE regression evidence.
+`device.reboot` and `input.key` remain future v0.3 candidates.
 
 ## Scope
 
@@ -48,23 +50,22 @@ static table is a handful of bytes.
 
 ## Commands
 
-| Operation | Capability | Body | Effect |
+| Operation | Capability | Parameters | Effect |
 |---|---|---|---|
-| `ui.message` | `display` | `{"text":"...","ms":3000}` | Show a short message on the node's screen |
+| `ui.message` | `display` | top-level `"message":"..."` | Show a short message on the node's screen |
 | `display.clear` | `display` | none | Clear whatever `ui.message` put there |
-| `led.set` | `led.rgb` | `{"r":0,"g":0,"b":0}` | Set the RGB LED colour |
-| `device.reboot` | none | `{"confirm":true}` | Restart the node; debug aid |
-| `input.key` | `input.remote` | `{"key":"up"}` | Deliver one semantic key event |
+| `led.set` | `led.rgb` | top-level `"r":0,"g":0,"b":0` | Set the RGB LED colour |
+| `device.reboot` | none | top-level `"confirm":true` | Restart the node; debug aid; not in the MVP |
+| `input.key` | `input.remote` | top-level `"key":"up"` | Deliver one semantic key event; not in the MVP |
 
 ### `ui.message`
 
-`text` is required. `ms` is optional; when absent the message stays until
-`display.clear` or the next `ui.message`. A node with a slow panel (epaper) may
-round `ms` up to whatever its refresh allows and must still answer `OK`
-immediately rather than blocking the response on a panel refresh.
+`message` is required. In the MVP there is no timeout field; the message stays
+until `display.clear` or the next `ui.message`. A node with a slow panel
+(epaper) must answer `OK` before the physical panel refresh finishes.
 
-`text` is capped so the whole request fits `MAX_MESSAGE_BYTES` (256). A
-conservative cap of 160 UTF-8 bytes leaves room for the envelope; longer text is
+`message` is capped so the whole request fits `MAX_MESSAGE_BYTES` (256). The
+implemented cap is 96 bytes, leaving room for the envelope; longer text is
 `BAD_REQUEST` rather than silently truncated.
 
 ### `led.set`
@@ -163,7 +164,6 @@ its 160-byte text cap plus the envelope must stay inside whatever is agreed.
   and geek with the agreed code.
 - `ui.message` renders on all four boards; epaper is allowed to be slow but not
   to delay its response.
-- `input.key` moves something visible on a node declaring `input.remote`.
 - The regression runner covers each new command's success path and its
   argument-validation failures.
 - The Cardputer console offers only the commands the connected node's

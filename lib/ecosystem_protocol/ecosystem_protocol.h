@@ -3,7 +3,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-// BLE ecosystem protocol v0.2: shared, board-independent public contract.
+// BLE ecosystem protocol v0.3: shared, board-independent public contract.
 namespace ecp {
 constexpr uint8_t PROTOCOL_VERSION = 1;
 constexpr const char* SERVICE_UUID  = "7e0d0001-7b83-4b74-9d5c-6b5851120001";
@@ -18,9 +18,13 @@ constexpr size_t MAX_MESSAGE_BYTES = 256;
 constexpr const char* OP_PING = "sys.ping";
 constexpr const char* OP_INFO = "sys.info";
 constexpr const char* OP_STATE_GET = "state.get";
+constexpr const char* OP_UI_MESSAGE = "ui.message";
+constexpr const char* OP_DISPLAY_CLEAR = "display.clear";
+constexpr const char* OP_LED_SET = "led.set";
 constexpr const char* CODE_OK = "OK";
 constexpr const char* CODE_BAD_REQUEST = "BAD_REQUEST";
 constexpr const char* CODE_UNKNOWN_COMMAND = "UNKNOWN_COMMAND";
+constexpr const char* CODE_UNSUPPORTED = "UNSUPPORTED";
 
 // Canonical capability names. Board profiles expose these names; clients
 // should treat unknown names as forward-compatible extensions.

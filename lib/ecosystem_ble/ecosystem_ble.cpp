@@ -176,6 +176,18 @@ void notify_response(uint32_t rid, bool ok, const char* code, const char* messag
     emit_response(payload, rid, code);
 }
 
+void notify_empty_ok(uint32_t rid)
+{
+    JsonDocument doc;
+    doc["v"] = ecp::PROTOCOL_VERSION;
+    doc["rid"] = rid;
+    doc["ok"] = true;
+    doc["code"] = ecp::CODE_OK;
+    String payload;
+    serializeJson(doc, payload);
+    emit_response(payload, rid, ecp::CODE_OK);
+}
+
 void notify_info(uint32_t rid)
 {
     JsonDocument doc;
@@ -206,22 +218,81 @@ void notify_state_response(uint32_t rid)
     emit_response(payload, rid, ecp::CODE_OK);
 }
 
-using CommandHandler = void (*)(uint32_t);
-void handle_ping(uint32_t rid) { notify_response(rid, true, ecp::CODE_OK, "pong"); }
-void handle_info(uint32_t rid) { notify_info(rid); }
-void handle_state_get(uint32_t rid) { notify_state_response(rid); }
+using CommandHandler = void (*)(uint32_t, JsonDocument&);
+void handle_ping(uint32_t rid, JsonDocument&) { notify_response(rid, true, ecp::CODE_OK, "pong"); }
+void handle_info(uint32_t rid, JsonDocument&) { notify_info(rid); }
+void handle_state_get(uint32_t rid, JsonDocument&) { notify_state_response(rid); }
 
-struct CommandEntry { const char* op; CommandHandler handler; };
+void handle_ui_message(uint32_t rid, JsonDocument& request)
+{
+    const char* message = request["message"] | "";
+    if (!message || message[0] == '\0' || strlen(message) > 96) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "message required");
+        return;
+    }
+#if BSP_HAS_DISPLAY
+    bsp_ui_printf("%s\n", message);
+    notify_empty_ok(rid);
+    bsp_ui_flush();
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_UI_MESSAGE);
+#endif
+}
+
+void handle_display_clear(uint32_t rid, JsonDocument&)
+{
+#if BSP_HAS_DISPLAY
+    bsp_ui_clear();
+    notify_empty_ok(rid);
+    bsp_ui_flush();
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_DISPLAY_CLEAR);
+#endif
+}
+
+bool read_color(JsonDocument& request, const char* key, uint8_t& value)
+{
+    if (!request[key].is<int>()) return false;
+    const int raw = request[key].as<int>();
+    if (raw < 0 || raw > 255) return false;
+    value = static_cast<uint8_t>(raw);
+    return true;
+}
+
+void handle_led_set(uint32_t rid, JsonDocument& request)
+{
+    uint8_t r = 0;
+    uint8_t g = 0;
+    uint8_t b = 0;
+    if (!read_color(request, "r", r) || !read_color(request, "g", g) || !read_color(request, "b", b)) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "r/g/b 0..255 required");
+        return;
+    }
+#if BSP_HAS_RGB_LED
+    bsp_led_all(r, g, b);
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_LED_SET);
+#endif
+}
+
+struct CommandEntry {
+    const char* op;
+    CommandHandler handler;
+};
 const CommandEntry COMMANDS[] = {
     {ecp::OP_PING, handle_ping},
     {ecp::OP_INFO, handle_info},
     {ecp::OP_STATE_GET, handle_state_get},
+    {ecp::OP_UI_MESSAGE, handle_ui_message},
+    {ecp::OP_DISPLAY_CLEAR, handle_display_clear},
+    {ecp::OP_LED_SET, handle_led_set},
 };
 
-CommandHandler find_command(const char* op)
+const CommandEntry* find_command(const char* op)
 {
     for (const CommandEntry& command : COMMANDS) {
-        if (strcmp(op, command.op) == 0) return command.handler;
+        if (strcmp(op, command.op) == 0) return &command;
     }
     return nullptr;
 }
@@ -235,7 +306,7 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
             return;
         }
         JsonDocument request;
-        if (deserializeJson(request, raw)) {
+        if (deserializeJson(request, raw.c_str(), raw.size())) {
             notify_response(0, false, ecp::CODE_BAD_REQUEST, "invalid json");
             return;
         }
@@ -244,8 +315,8 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
         const char* op = request["op"] | "";
         if (version != ecp::PROTOCOL_VERSION || rid == 0 || op[0] == '\0') {
             notify_response(rid, false, ecp::CODE_BAD_REQUEST, "v, rid and op required");
-        } else if (CommandHandler handler = find_command(op)) {
-            handler(rid);
+        } else if (const CommandEntry* command = find_command(op)) {
+            command->handler(rid, request);
         } else {
             notify_response(rid, false, ecp::CODE_UNKNOWN_COMMAND, op);
         }

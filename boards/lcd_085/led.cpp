@@ -1,6 +1,6 @@
 #include <Arduino.h>
 #include <FastLED.h>
-#include "bsp_pins.h"
+#include "led.h"
 
 static CRGB s_leds[BSP_RGB_LED_COUNT];
 static bool s_ready = false;

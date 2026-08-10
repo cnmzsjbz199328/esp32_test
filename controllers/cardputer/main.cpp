@@ -229,6 +229,18 @@ void set_capabilities(const JsonArrayConst& capabilities)
     }
 }
 
+bool has_capability(const char* capability)
+{
+    int start = 0;
+    while (start < static_cast<int>(s_dev_caps.length())) {
+        int end = s_dev_caps.indexOf(',', start);
+        if (end < 0) end = s_dev_caps.length();
+        if (s_dev_caps.substring(start, end) == capability) return true;
+        start = end + 1;
+    }
+    return false;
+}
+
 // Returns false when the payload could not be parsed at all.  The reason is
 // kept: "the JSON stopped early" and "the parser ran out of heap" look
 // identical on screen but have nothing to do with each other.
@@ -327,7 +339,7 @@ void state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, boo
 
 void render();
 
-void send_command(const char* op)
+void send_command(const char* op, const char* body = nullptr, const char* params = nullptr)
 {
     if (!s_command || s_waiting_for_response) return;
     s_pending_rid++;
@@ -341,7 +353,16 @@ void send_command(const char* op)
     // acknowledges the keypress instead of appearing to ignore it.
     render();
 
-    const String request = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + op + "\"}";
+    String request = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + op + "\"";
+    if (body && body[0] != '\0') {
+        request += ",\"body\":";
+        request += body;
+    }
+    if (params && params[0] != '\0') {
+        request += ",";
+        request += params;
+    }
+    request += "}";
     // NimBLE's C-string overload needs an explicit length; use std::string to
     // preserve the JSON payload instead of writing an empty characteristic.
     s_command->writeValue(std::string(request.c_str()), true);
@@ -476,7 +497,11 @@ void render_device()
     String footer = s_status;
     if (s_link_mtu) footer += String("   mtu ") + s_link_mtu;
     set_line(s_rows - 2, COLOR_DIM, COLOR_BG, " %s", footer.c_str());
-    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, " 1 ping  2 info  3 state   ` back ");
+    String actions = " 1 ping  2 info  3 state";
+    if (has_capability(ecp::CAP_DISPLAY)) actions += "  4 msg  5 clr";
+    if (has_capability(ecp::CAP_RGB_LED)) actions += "  6 led";
+    actions += "  ` back ";
+    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, "%s", actions.substring(0, s_columns - 1).c_str());
 }
 
 void render()
@@ -529,6 +554,17 @@ void handle_device_key(char key)
         case '1': send_command(ecp::OP_PING); break;
         case '2': send_command(ecp::OP_INFO); break;
         case '3': send_command(ecp::OP_STATE_GET); break;
+        case '4':
+            if (has_capability(ecp::CAP_DISPLAY)) {
+                send_command(ecp::OP_UI_MESSAGE, nullptr, "\"message\":\"hello from Cardputer\"");
+            }
+            break;
+        case '5':
+            if (has_capability(ecp::CAP_DISPLAY)) send_command(ecp::OP_DISPLAY_CLEAR);
+            break;
+        case '6':
+            if (has_capability(ecp::CAP_RGB_LED)) send_command(ecp::OP_LED_SET, nullptr, "\"r\":0,\"g\":48,\"b\":16");
+            break;
         case '`': disconnect_peer(); break;
         default: break;
     }

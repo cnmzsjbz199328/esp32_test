@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hardware regression runner for the Ecosystem BLE protocol v0.2.
+"""Hardware regression runner for the Ecosystem BLE protocol v0.3.
 
 Requires Python 3.10+ and ``pip install -r tools/requirements-ble.txt``.
 Run with one powered ECO node advertising nearby, for example:
@@ -106,6 +106,12 @@ async def run(args: argparse.Namespace) -> None:
             print("->", label, payload[:80])
             await client.write_gatt_char(COMMAND_UUID, payload, response=True)
             await wait_for(notifications, predicate)
+            stored_response = bytes(await client.read_gatt_char(RESPONSE_UUID))
+            print(f"{label} stored response: {len(stored_response)} bytes")
+            require(
+                len(stored_response) <= MAX_MESSAGE_BYTES,
+                f"{label} response is {len(stored_response)} bytes, over the {MAX_MESSAGE_BYTES} budget",
+            )
 
         await write_and_expect(
             b'{"v":1,"rid":101,"op":"sys.ping"}',
@@ -136,6 +142,41 @@ async def run(args: argparse.Namespace) -> None:
             and item.get("code") == "OK"
             and isinstance(item.get("body", {}).get("uptime_ms"), int),
             "state.get",
+        )
+        if "display" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":107,"op":"ui.message","message":"ble regression v0.3"}',
+                lambda item: item.get("rid") == 107 and item.get("ok") is True and item.get("code") == "OK",
+                "ui.message",
+            )
+            await write_and_expect(
+                b'{"v":1,"rid":108,"op":"display.clear"}',
+                lambda item: item.get("rid") == 108 and item.get("ok") is True and item.get("code") == "OK",
+                "display.clear",
+            )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":107,"op":"ui.message","message":"ble regression v0.3"}',
+                lambda item: item.get("rid") == 107
+                and item.get("ok") is False
+                and item.get("code") == "UNSUPPORTED",
+                "ui.message unsupported",
+            )
+
+        expected_led_code = "OK" if "led.rgb" in info["capabilities"] else "UNSUPPORTED"
+        await write_and_expect(
+            b'{"v":1,"rid":109,"op":"led.set","r":8,"g":0,"b":24}',
+            lambda item: item.get("rid") == 109
+            and item.get("code") == expected_led_code
+            and item.get("ok") is (expected_led_code == "OK"),
+            "led.set",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":110,"op":"led.set","r":999,"g":0,"b":0}',
+            lambda item: item.get("rid") == 110
+            and item.get("ok") is False
+            and item.get("code") == "BAD_REQUEST",
+            "led.set bad request",
         )
         await wait_for(
             state_notifications,
@@ -178,7 +219,7 @@ async def run(args: argparse.Namespace) -> None:
         await client.stop_notify(RESPONSE_UUID)
         await client.stop_notify(STATE_UUID)
 
-    print("PASS: BLE protocol v0.2 regression")
+    print("PASS: BLE protocol v0.3 regression")
 
 
 def main() -> int:
