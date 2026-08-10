@@ -61,6 +61,7 @@ preserved in any re-implementation.
 | `ui.message` | `display` | top-level `"message":"..."` | Show a short message on the node's screen |
 | `display.clear` | `display` | none | Clear whatever `ui.message` put there |
 | `led.set` | `led.rgb` | top-level `"r":0,"g":0,"b":0` | Set the RGB LED colour |
+| `device.reboot` | none | top-level `"confirm":true` | Restart the node after acknowledging `OK` |
 
 ### `ui.message`
 
@@ -89,6 +90,13 @@ that declares `display`; `UNSUPPORTED` on all others.
 Of the four boards in the initial regression, only `lcd_085` declares `led.rgb`.
 This makes `led.set` the canonical test of capability gating: the same command
 must succeed on `lcd_085` and return `UNSUPPORTED` on the other three.
+
+### `device.reboot`
+
+`confirm` must be literally `true`; missing or false is `BAD_REQUEST`. The node
+answers `OK` *before* restarting (`esp_restart()`), allowing 300 ms for the BLE
+notification to flush over the air. The caller must expect the disconnect that
+follows.
 
 ## New capability constants (v0.3)
 
@@ -120,20 +128,8 @@ budget keeps every response safe regardless of whether the central has the fix.
 
 ## v0.3+ backlog
 
-These items were scoped for v0.3 but deferred. They do not affect the v0.3 wire
+This item was scoped for v0.3 but deferred. It does not affect the v0.3 wire
 format.
-
-### `device.reboot`
-
-Capability: none (any node). Parameter: top-level `"confirm": true`; anything
-else is `BAD_REQUEST`. The node answers `OK` *before* calling `esp_restart()`;
-the central must handle the disconnect that follows. Implementation note: the
-notify path must flush before the reset — queued writes are not guaranteed to
-transmit if the stack is torn down immediately.
-
-Deferred because: once this command lands, an unauthenticated BLE write can
-restart any node. v0.4 pairing and write authorisation should land first, or at
-minimum be scheduled immediately after.
 
 ### `input.key`
 

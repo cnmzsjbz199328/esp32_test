@@ -562,7 +562,7 @@ void handle_device_key(char key)
             if (has_capability(ecp::CAP_DISPLAY)) send_command(ecp::OP_DISPLAY_CLEAR);
             break;
         case '6':
-            if (has_capability(ecp::CAP_RGB_LED)) send_command(ecp::OP_LED_SET, nullptr, "\"r\":0,\"g\":48,\"b\":16");
+            if (has_capability(ecp::CAP_RGB_LED)) send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
             break;
         case '`': disconnect_peer(); break;
         default: break;

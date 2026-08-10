@@ -276,6 +276,19 @@ void handle_led_set(uint32_t rid, JsonDocument& request)
 #endif
 }
 
+void handle_device_reboot(uint32_t rid, JsonDocument& request)
+{
+    const bool confirm = request["confirm"] | false;
+    if (!confirm) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "confirm:true required");
+        return;
+    }
+    notify_empty_ok(rid);
+    // Allow NimBLE stack time to transmit the OK notification before restarting hardware
+    delay(300);
+    esp_restart();
+}
+
 struct CommandEntry {
     const char* op;
     CommandHandler handler;
@@ -287,6 +300,7 @@ const CommandEntry COMMANDS[] = {
     {ecp::OP_UI_MESSAGE, handle_ui_message},
     {ecp::OP_DISPLAY_CLEAR, handle_display_clear},
     {ecp::OP_LED_SET, handle_led_set},
+    {ecp::OP_DEVICE_REBOOT, handle_device_reboot},
 };
 
 const CommandEntry* find_command(const char* op)

@@ -21,6 +21,7 @@ constexpr const char* OP_STATE_GET = "state.get";
 constexpr const char* OP_UI_MESSAGE = "ui.message";
 constexpr const char* OP_DISPLAY_CLEAR = "display.clear";
 constexpr const char* OP_LED_SET = "led.set";
+constexpr const char* OP_DEVICE_REBOOT = "device.reboot";
 constexpr const char* CODE_OK = "OK";
 constexpr const char* CODE_BAD_REQUEST = "BAD_REQUEST";
 constexpr const char* CODE_UNKNOWN_COMMAND = "UNKNOWN_COMMAND";

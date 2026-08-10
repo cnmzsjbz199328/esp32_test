@@ -216,6 +216,18 @@ async def run(args: argparse.Namespace) -> None:
             lambda item: item.get("rid") == 0 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
             "oversized message",
         )
+        await write_and_expect(
+            b'{"v":1,"rid":111,"op":"device.reboot"}',
+            lambda item: item.get("rid") == 111 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "device.reboot missing confirm",
+        )
+        if args.reboot:
+            await write_and_expect(
+                b'{"v":1,"rid":112,"op":"device.reboot","confirm":true}',
+                lambda item: item.get("rid") == 112 and item.get("ok") is True and item.get("code") == "OK",
+                "device.reboot confirm",
+            )
+            print("Node confirmed device.reboot, expect connection drop.")
         await client.stop_notify(RESPONSE_UUID)
         await client.stop_notify(STATE_UUID)
 
@@ -232,6 +244,7 @@ def main() -> int:
         "Windows often omits the advertised local name",
     )
     parser.add_argument("--scan-seconds", type=float, default=8.0)
+    parser.add_argument("--reboot", action="store_true", help="test device.reboot with confirm:true (will cause node restart)")
     args = parser.parse_args()
     try:
         asyncio.run(run(args))
