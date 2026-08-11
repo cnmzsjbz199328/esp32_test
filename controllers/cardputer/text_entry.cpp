@@ -1,0 +1,53 @@
+#include "text_entry.h"
+
+namespace ecp {
+namespace cardputer {
+
+void TextEntrySession::start(const char* session_name, const char* label, bool is_password)
+{
+    m_session_name = session_name;
+    m_label = label;
+    m_is_password = is_password;
+    m_text = "";
+    m_active = true;
+}
+
+String TextEntrySession::masked_text() const
+{
+    if (!m_is_password) return m_text;
+    String masked = "";
+    for (size_t i = 0; i < m_text.length(); ++i) {
+        masked += '*';
+    }
+    return masked;
+}
+
+bool TextEntrySession::handle_key(char c, bool is_enter, bool is_backspace)
+{
+    if (!m_active) return false;
+
+    if (is_enter) {
+        // Confirm text session
+        return true;
+    }
+
+    if (is_backspace || c == '\b' || c == 127) {
+        if (m_text.length() > 0) {
+            m_text.remove(m_text.length() - 1);
+        }
+        return false;
+    }
+
+    if (c == '`' || c == 27) { // ESC cancel
+        reset();
+        return false;
+    }
+
+    if (c >= 32 && c <= 126 && m_text.length() < 96) {
+        m_text += c;
+    }
+    return false;
+}
+
+}  // namespace cardputer
+}  // namespace ecp
