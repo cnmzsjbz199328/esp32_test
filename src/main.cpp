@@ -53,6 +53,10 @@ void bsp_demo_gravity_step(void);
 #define BSP_UI_STATUS_LINE 14
 #endif
 
+#ifndef BSP_DISPLAY_BOOT_CALIBRATION
+#define BSP_DISPLAY_BOOT_CALIBRATION 1
+#endif
+
 void setup()
 {
     bsp_board_init();      // 必须第一句：拉高电源锁存
@@ -64,7 +68,7 @@ void setup()
 
     Serial.println(bsp_version_string());
 
-#if BSP_HAS_DISPLAY && !(defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP)
+#if BSP_HAS_DISPLAY && BSP_DISPLAY_BOOT_CALIBRATION && !(defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP)
 #if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
     epd_visible_smoke_test();
 #else

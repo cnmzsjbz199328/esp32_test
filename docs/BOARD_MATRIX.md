@@ -10,7 +10,7 @@
 | `lcd_085` | ESP32-S3-LCD-0.85 | v0.11.0 | draft | ✅ | ❌ | ✅ | ✅ | ✅ | ❌ | 参数经六次实机验证；⚠️ **基线待回归** —— 共享层 PSRAM 自检已升级为读写比对，本板当时未接开发机，接上跑一次即可关闭 |
 | `touch_lcd_154` | ESP32-S3-Touch-LCD-1.54 | v0.22.0 | draft | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | 14 项已回归，10 PASS / 4 WARN / 0 FAIL；阶段 2 中 REC/BL/GYRO/ROT/PWR 实机通过，GEST 双击 0x0B 未检出；⚠️ IMU_INT(IO6) 实机零沿、已停止追查；⚠️ 电池两个数已永久搁置，因此本板不会进 verified |
 | `epaper_154` | ESP32-S3-ePaper-1.54 | v0.6.2 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 回刷原厂固件交叉验证：**原厂能点亮屏幕**，硬件损坏分支已排除；I2C 转为四器件应答（`38 51 70` + `18`），5 PASS / 1 WARN / 0 FAIL；⚠️ **I2C PASS 未归因**——IO6/IO17/IO42 全低时 rail 仍 UP，不排除依赖原厂固件残留状态，冷启动测试待电池断开时自动完成；⚠️ **EPD 仍不可见刷新**，与电源域无关，属驱动路径自身问题；引脚表无一 `[OK]` |
-| `amoled_206` | ESP32-S3-Touch-AMOLED-2.06 | v0.4.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 引脚以**官方原理图**与 Demo 源码重建；无实物，无一 `[OK]` |
+| `amoled_206` | ESP32-S3-Touch-AMOLED-2.06 | v0.5.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 实物已接入 (COM13 / MAC: 28:84:85:90:bf:ac)；完成阶段 0~4：Flash (32MB), PSRAM (8MB OPI rwOK), USB, WiFi, I2C 预扫/开轨扫 6 器件 (18, 34, 38, 40, 51, 6B), PMIC AXP2101 (ID 0x4A, VBUS 5.0V), AMOLED 屏 20MHz QSPI 5组判读图案成功点亮；10 个引脚升为 [OK] |
 | `geek` | ESP32-S3-GEEK | v0.6.0 | draft | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ | 实物已接入，12 项 8 PASS / 4 WARN / 0 FAIL；LCD 链路、TF 卡 rwOK、BOOT 已实机验证；⚠️ 排针三根退回 `[REF]`（pad readback 证不到排针连通）；⚠️ 可视几何 320x240 与资料 135x240 冲突，**待刻度图复测**；UART/I2C/ADC 暂缓 |
 
 > **v0.15.0 顺带修正了两处版本号漂移**：`lcd_085` 记的是 v0.10.1（实际 v0.11.0）、

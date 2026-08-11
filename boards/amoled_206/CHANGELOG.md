@@ -1,3 +1,27 @@
+# [0.5.0] - 2026-08-11
+
+首次实机烧录通过（MAC: 28:84:85:90:bf:ac / COM13）。完成阶段 0 基础设施修复、阶段 1 芯片指纹/最小自检、阶段 2 I2C 普查、阶段 3 AXP2101 PMIC 验证与阶段 4 AMOLED 点亮。
+
+**级别判定**：MINOR（draft 板首次实机烧录、引脚 [OK] 升级与显示驱动接入，按 VERSIONING.md §3.1.1 记 MINOR）。
+
+### 实机验证通过 ([OK])
+
+- **Flash**：esptool `flash_id` 识别到 GD25Q256 (32MB, manufacturer 0xc8, device 0x4019)，`test_flash()` 跑通 32.0MB。
+- **PSRAM**：ESP32-S3R8 OPI PSRAM，`test_psram()` 跑通 `8386231 B (8.0MB) rw1023KB OK`（伪随机序列读写比对 1023KB 逐字节校验 100% 匹配）。
+- **USB CDC/JTAG Serial**：HWCDC 串口通讯正常，日志实时捕获。
+- **Wi-Fi**：`test_wifi()` 扫描到 5 个 AP，RSSI -51dBm。
+- **I2C 总线 (SDA=15 / SCL=14)**：`test_i2c_pre_power()` 与开轨后扫均响应 6 个板载器件：`0x18` (ES8311), `0x34` (AXP2101), `0x38` (FT3168 Touch), `0x40` (ES7210), `0x51` (PCF85063 RTC), `0x6B` (QMI8658 IMU)。`BSP_PIN_I2C_SDA` 与 `BSP_PIN_I2C_SCL` 在 `bsp_pins.h` 中升为 `[OK]`。
+- **PMIC 电源管理 (AXP2101 @ 0x34)**：`test_pmic_read_only()` 读取 Chip ID `0x4A` 匹配，5 通道 ADC 使能正常，读回 `VBUS = 5036mV` (5V USB 供电判定通过)、`VBAT = 4119mV`、`SYS = 4350mV`。按官方序列完成初始化开轨。
+- **AMOLED 显示屏 (CO5300 410x502 QSPI)**：接入 `Arduino_GFX` / `Arduino_CO5300` 驱动，20MHz QSPI 初始化成功 (`gfx->begin() OK`)，8 个 AMOLED 引脚 (`CS12/SCK11/D0-D3: 4,5,6,7/RST8/TE13`) 全部升为 `[OK]`，完成 5 组校准图案刷屏演示。
+
+### 变更
+
+- `platformio.ini`：补全 `board_build.flash_mode = qio`、`f_flash = 80000000L`、`memory_type = qio_opi`、`psram_type = opi`、`board_upload.flash_size = 16MB`、`partitions = default_16MB.csv`、`-DBOARD_HAS_PSRAM` 及 `lewisxhe/XPowersLib @ 0.2.7` / `moononournation/GFX Library for Arduino @ 1.4.9` 依赖。
+- `board.cpp` / `selftest.cpp`：实现 `bsp_ui_printf` 重定向、阶段 1~3 自检项及 `bsp_display_calibration_pattern()`。
+- `src/main.cpp` / `bsp_caps.h`：新增 `BSP_DISPLAY_BOOT_CALIBRATION`，`amoled_206` 默认关闭开机校准图，避免正常启动后留屏在 RGB 闪烁/品红横条诊断图案。
+- `board.cpp`：AMOLED 初始化改为记录 `gfx->begin()` 成功状态；初始化失败时不再继续写屏。
+- `docs/hardware_config.md`：更新实机验证记录与 Flash / PSRAM / USB / I2C / PMIC / AMOLED [OK] 状态。
+
 # [0.4.0] - 2026-08-06
 
 取 CO5300 与 FT3168 两份官方手册（Resources 页现成直链，各一条 curl）。

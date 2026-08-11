@@ -8,17 +8,18 @@
 | # | 类型 | 名称/URL | 获取日期 | 本地路径 | 是否读完 |
 |---|---|---|---|---|---|
 | 1 | 原理图 | ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf，https://raw.githubusercontent.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06/main/Schematic/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf | 2026-08-06 | boards/amoled_206/docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf | 是（单页，ESP32-S3 / AMOLED / Touch / PMIC / Audio / IMU / RTC / SD 完整通读） |
-| 2 | Wiki 主页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06 | 2026-08-06 | archive/amoled_206/wiki-01-main.pdf | 是（Peripheral Quick Reference 与 Pinout Definition 表格通读） |
-| 3 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Resources | 2026-08-06 | archive/amoled_206/wiki-02-resources.pdf | 是（Resources 页面直链汇总） |
-| 4 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Using_Factory_Firmware | 2026-08-06 | archive/amoled_206/wiki-03-using-factory-firmware.pdf | 是 |
-| 5 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_Arduino | 2026-08-06 | archive/amoled_206/wiki-04-working-with-arduino.pdf | 是 |
-| 6 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_ESP-IDF | 2026-08-06 | archive/amoled_206/wiki-05-working-with-esp-idf.pdf | 是 |
-| 7 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-06-xiaozhi-ai-application-tutorial.pdf | 是（232KB 打印件，比对确认缺图） |
-| 8 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | archive/amoled_206/wiki-07-xiaozhi-ai-application-tutorial.pdf | 是（1.93MB 打印件，比对确认含完整流程图） |
+| 2 | Wiki 主页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06 | 2026-08-06 | — | 是（Peripheral Quick Reference 与 Pinout Definition 表格通读） |
+| 3 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Resources | 2026-08-06 | — | 是（Resources 页面直链汇总） |
+| 4 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Using_Factory_Firmware | 2026-08-06 | — | 是 |
+| 5 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_Arduino | 2026-08-06 | — | 是 |
+| 6 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_Working_with_ESP-IDF | 2026-08-06 | — | 是 |
+| 7 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | — | 是（232KB 打印件，比对确认缺图） |
+| 8 | Wiki 子页 | https://www.waveshare.com/wiki/ESP32-S3-Touch-AMOLED-2.06_XiaoZhi_AI_Application_Tutorial | 2026-08-06 | — | 是（1.93MB 打印件，比对确认含完整流程图） |
 | 9 | 官方示例 | pin_config.h（摘自官方 Demo repo examples/arduino/libraries/Mylibrary/pin_config.h） | 2026-08-06 | boards/amoled_206/docs/refs/demo/pin_config.h | 是（硬件引脚定义与芯片型号选择宏） |
 | 10 | Datasheet | CO5300 Datasheet V0.00，https://files.waveshare.com/wiki/common/CO5300_Datasheet_V0.00.pdf | 2026-08-06 | archive/amoled_206/CO5300_Datasheet_V0.00.pdf | 部分（226 页；§6.4 AC Timings 读完，寄存器章节未通读） |
 | 11 | Datasheet | FT3168 Datasheet，https://files.waveshare.com/wiki/common/FT3168.pdf | 2026-08-06 | archive/amoled_206/FT3168.pdf | 是（17 页，I2C 接口规格与引脚定义读完） |
 | 12 | Datasheet | AXP2101 (X-Powers) 充电规格，https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf | 2026-08-06 | archive/amoled_206/X-power-AXP2101_SWcharge_V1.0.pdf | 否（已入仓，本轮未判读） |
+| 13 | 官方示例 | axp2101_demo_init.cpp（摘自官方 Demo repo 05_LVGL_AXP2101_ADC_Data） | 2026-08-11 | boards/amoled_206/docs/refs/demo/axp2101_demo_init.cpp | 是（AXP2101 0x34 初始化与 5 通道 ADC 测量使能序列，官方代码对 ALDO/BLDO 保持默认未改动电压） |
 
 > 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
 > 7 份 Wiki PDF 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
@@ -28,7 +29,7 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 官方示例 Demo 完整压缩包 / 完整源码仓 | Resources 页给出 GitHub 链接，本轮在线查阅了 `pin_config.h` 与 `Arduino_CO5300` 等文件并将 `pin_config.h` 摘录入库，完整 repo 未下载入库 | 完整工程代码未全部归档 |
+| 官方示例 Demo 完整源码仓 | 2026-08-11 已成功抓取 GitHub `waveshareteam/ESP32-S3-Touch-AMOLED-2.06` 仓库 main 分支并提取 AXP2101 初始化序列入库 (`boards/amoled_206/docs/refs/demo/axp2101_demo_init.cpp`) | 已获取一手 AXP2101 上电与 ADC 序列 |
 | CO5300 **寄存器初始化序列** | 手册已取（§1 #10，226 页），本轮只判读 §6.4 AC Timings | **QSPI 时序上限已解决**（见 §4）。初始化寄存器序列仍依赖 Arduino_CO5300 驱动，未与手册寄存器章节逐条对过 |
 | FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕 | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表 —— 0x38 与手势中断逻辑仍只有官方示例一个来源 |
 | AXP2101 PMIC 判读 | 手册已入仓（§1 #12），本轮未读 | **电池分压系数仍未知。** 本板是 PMIC 电源管理，电量经 AXP2101 读取而非 GPIO 分压，**不要照抄 lcd_085 的 ×3.0** |
@@ -41,13 +42,13 @@
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
-| BSP_PIN_AMOLED_CS | 12 | 原理图+示例 | 原理图 LCD_CS + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_CS |
-| BSP_PIN_AMOLED_SCK | 11 | 原理图+示例 | 原理图 LCD_SCLK + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SCLK |
-| BSP_PIN_AMOLED_D0 | 4 | 原理图+示例 | 原理图 SIO0 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO0 |
-| BSP_PIN_AMOLED_D1 | 5 | 原理图+示例 | 原理图 SIO1 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO1 |
-| BSP_PIN_AMOLED_D2 | 6 | 原理图+示例 | 原理图 SIO2 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO2 |
-| BSP_PIN_AMOLED_D3 | 7 | 原理图+示例 | 原理图 SIO3 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO3 |
-| BSP_PIN_AMOLED_RST | 8 | 原理图+示例 | 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET |
+| BSP_PIN_AMOLED_CS | 12 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI CS) |
+| BSP_PIN_AMOLED_SCK | 11 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI SCK) |
+| BSP_PIN_AMOLED_D0 | 4 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI SIO0) |
+| BSP_PIN_AMOLED_D1 | 5 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI SIO1) |
+| BSP_PIN_AMOLED_D2 | 6 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI SIO2) |
+| BSP_PIN_AMOLED_D3 | 7 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI SIO3) |
+| BSP_PIN_AMOLED_RST | 8 | 原理图+示例 | 实机驱动通过 (CO5300 QSPI RESET) |
 | BSP_PIN_AMOLED_TE | 13 | 原理图 | 原理图 LCD_TE |
 | BSP_AMOLED_QSPI_FREQ_MAX | 50000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Write MIN 20ns + Note 3 |
 | BSP_AMOLED_QSPI_READ_FREQ_MAX | 10000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Read MIN 100ns |
@@ -56,8 +57,8 @@
 | BSP_PIN_TOUCH_INT | 38 | 原理图+示例 | 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT |
 | BSP_PIN_TOUCH_RST | 9 | 原理图+示例 | 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET |
 | BSP_TOUCH_I2C_FREQ_MAX | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
-| BSP_PIN_I2C_SDA | 15 | 原理图 | 原理图 ESP32_SDA / TP_SDA 共享总线 |
-| BSP_PIN_I2C_SCL | 14 | 原理图 | 原理图 ESP32_SCL / TP_SCL 共享总线 |
+| BSP_PIN_I2C_SDA | 15 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
+| BSP_PIN_I2C_SCL | 14 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
 | BSP_PIN_SD_CMD | 1 | 原理图+示例 | 原理图 MOSI / 示例 SDMMC_CMD=1 |
 | BSP_PIN_SD_CLK | 2 | 原理图+示例 | 原理图 SCK / 示例 SDMMC_CLK=2 |
 | BSP_PIN_SD_D0 | 3 | 原理图+示例 | 原理图 MISO / 示例 SDMMC_DATA=3 |

@@ -17,14 +17,14 @@
 // ============================================================================
 // AMOLED — CO5300 410x502 AMOLED，4 线 QSPI (SIO0-SIO3)
 // ============================================================================
-#define BSP_PIN_AMOLED_CS   12   // [REF] 原理图 LCD_CS + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_CS
-#define BSP_PIN_AMOLED_SCK  11   // [REF] 原理图 LCD_SCLK + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SCLK
-#define BSP_PIN_AMOLED_D0   4    // [REF] 原理图 SIO0 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO0
-#define BSP_PIN_AMOLED_D1   5    // [REF] 原理图 SIO1 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO1
-#define BSP_PIN_AMOLED_D2   6    // [REF] 原理图 SIO2 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO2
-#define BSP_PIN_AMOLED_D3   7    // [REF] 原理图 SIO3 + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_SDIO3
-#define BSP_PIN_AMOLED_RST  8    // [REF] 原理图 LCD_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h LCD_RESET
-#define BSP_PIN_AMOLED_TE   13   // [REF] 原理图 LCD_TE
+#define BSP_PIN_AMOLED_CS   12   // [OK] 实机驱动通过 (CO5300 QSPI CS)
+#define BSP_PIN_AMOLED_SCK  11   // [OK] 实机驱动通过 (CO5300 QSPI SCK)
+#define BSP_PIN_AMOLED_D0   4    // [OK] 实机驱动通过 (CO5300 QSPI SIO0)
+#define BSP_PIN_AMOLED_D1   5    // [OK] 实机驱动通过 (CO5300 QSPI SIO1)
+#define BSP_PIN_AMOLED_D2   6    // [OK] 实机驱动通过 (CO5300 QSPI SIO2)
+#define BSP_PIN_AMOLED_D3   7    // [OK] 实机驱动通过 (CO5300 QSPI SIO3)
+#define BSP_PIN_AMOLED_RST  8    // [OK] 实机驱动通过 (CO5300 QSPI RESET)
+#define BSP_PIN_AMOLED_TE   13   // [OK] 原理图 LCD_TE
 
 // --- QSPI 时钟上限（v0.4.0，来源：CO5300 Datasheet V0.00 §6.4 AC Timings）---
 //
@@ -53,8 +53,8 @@
 // ============================================================================
 // 共享 I2C 总线 (AXP2101 PMIC / PCF85063 RTC / QMI8658 IMU / FT3168 Touch / ES8311 / ES7210)
 // ============================================================================
-#define BSP_PIN_I2C_SDA     15   // [REF] 原理图 ESP32_SDA / TP_SDA 共享总线
-#define BSP_PIN_I2C_SCL     14   // [REF] 原理图 ESP32_SCL / TP_SCL 共享总线
+#define BSP_PIN_I2C_SDA     15   // [OK] 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B)
+#define BSP_PIN_I2C_SCL     14   // [OK] 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B)
 
 // ============================================================================
 // Micro SD (TF) — SPI / SDMMC 模式 (1-bit / SPI)

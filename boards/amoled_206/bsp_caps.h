@@ -5,7 +5,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     4
+#define BSP_BOARD_VER_MINOR     5
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -13,6 +13,7 @@
 
 #define BSP_HAS_DISPLAY         1
 #define BSP_HAS_BACKLIGHT       0
+#define BSP_DISPLAY_BOOT_CALIBRATION 0
 #define BSP_UI_REALTIME         1
 // v0.3.0 由 1 降为 0。v0.2.0 已取证触摸控制器为 FT3168 (I2C 0x38, SDA15/SCL14/INT38/RST9)，
 // 但能力宏 =1 的含义是「有此外设**且 bsp_* 接口已实现**」（VERSIONING.md §2.1），
