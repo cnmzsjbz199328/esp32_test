@@ -46,6 +46,8 @@
 #define BSP_PIN_TOUCH_SCL   14   // [REF] 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL
 #define BSP_PIN_TOUCH_INT   38   // [REF] 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT
 #define BSP_PIN_TOUCH_RST   9    // [REF] 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET
+#define BSP_TOUCH_I2C_ADDR  0x38 // [REF] boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3168_DEVICE_ADDRESS=0x38
+#define BSP_FT3168_DEVICE_ID 0x03 // [REF] boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3x68_RD_DEVICE_ID 注释列 FT3168=0x03
 #define BSP_TOUCH_I2C_FREQ_MAX 400000 // [REF] FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps"
 // ⚠️ I2C 地址 0x38 只有官方示例一个来源 —— FT3168 手册通篇未印出从机地址，
 //    只给了 A[6:0] 的传输格式。手册能背书的是速率上限，不是地址。
@@ -55,6 +57,7 @@
 // ============================================================================
 #define BSP_PIN_I2C_SDA     15   // [OK] 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B)
 #define BSP_PIN_I2C_SCL     14   // [OK] 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B)
+#define BSP_I2C_FREQ        400000 // [REF] FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps"
 
 // ============================================================================
 // Micro SD (TF) — SPI / SDMMC 模式 (1-bit / SPI)

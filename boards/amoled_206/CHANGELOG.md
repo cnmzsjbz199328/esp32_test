@@ -1,3 +1,23 @@
+# [0.6.0] - 2026-08-11
+
+补 AMOLED 最小屏幕 UI，并接入 FT3168 Touch 最小轮询链路。
+
+**级别判定**：MINOR（draft 板新增外设接口实现与能力宏 `BSP_HAS_TOUCH` 0→1；无引脚值修正，无 `[REF] -> [OK]` 升级）。
+
+### 变更
+
+- `board.cpp`：`bsp_ui_printf/status/bar` 现在真实写 AMOLED；自检 `[PASS]/[WARN]/[FAIL]` 用绿/黄/红显示，串口镜像保留。
+- `touch.h/.cpp`：新增 `bsp_touch_init/ready/read/raw/monitor`，按官方 Arduino_FT3x68 路径读取 `FingerNum@0x02` 与 `X/Y@0x03..0x06`，触点在屏幕上画青色圆点并输出 `[tp] DOWN/UP` 日志。
+- `selftest.cpp`：新增 `Touch` 与 `TpInt` 自检项。`Touch` 读取 `DeviceID@0xA0` 并与官方源码注释的 FT3168 `0x03` 对比；`TpInt` 先记录 GPIO38 空闲电平，最终仍需触摸时观察低脉冲/状态变化。
+- `bsp_caps.h`：`BSP_HAS_TOUCH` 置 1，新增 `BSP_UI_STATUS_LINE=12`。
+- `bsp_pins.h` / `docs/SOURCES.md`：登记 `BSP_TOUCH_I2C_ADDR=0x38`、`BSP_FT3168_DEVICE_ID=0x03`、`BSP_I2C_FREQ=400000` 的 `[REF]` 来源。
+
+### 未验证 / 遗留
+
+- 本轮尚未烧录实机，Touch 自检行和 `[tp]` 日志仍需采集。
+- 坐标方向、边界、是否镜像、TP_INT 触摸低脉冲都必须靠实机手指/屏幕观察确认；确认前不升级任何触摸相关 `[REF]`。
+- 当前 Waveshare GitHub README 写 Touch 为 CST9220/CST92xx，但 Arduino 示例仍实例化 `Arduino_FT3x68` / `FT3168_DEVICE_ADDRESS`。本工程走 Arduino 示例路径；该来源冲突已记录在 `docs/refs/demo/ft3x68_touch_notes.md`。
+
 # [0.5.0] - 2026-08-11
 
 首次实机烧录通过（MAC: 28:84:85:90:bf:ac / COM13）。完成阶段 0 基础设施修复、阶段 1 芯片指纹/最小自检、阶段 2 I2C 普查、阶段 3 AXP2101 PMIC 验证与阶段 4 AMOLED 点亮。

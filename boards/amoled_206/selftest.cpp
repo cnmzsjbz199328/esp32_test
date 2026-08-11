@@ -1,9 +1,11 @@
 #include <Arduino.h>
 #include <Wire.h>
+#include <string.h>
 #define XPOWERS_CHIP_AXP2101
 #include "XPowersLib.h"
 #include "bsp.h"
 #include "bsp_pins.h"
+#include "touch.h"
 
 static XPowersAXP2101 s_pmic;
 static bool s_pmic_ready = false;
@@ -98,4 +100,45 @@ void test_pmic_enable_rails(void)
     // 开启供电后再次扫描 I2C
     int found_post = i2c_scan_bus(s_i2c_post_scan, sizeof(s_i2c_post_scan));
     bsp_selftest_report(BSP_SELFTEST_PASS, "I2C-PWR", "开轨后扫 %d 器件: %s", found_post, s_i2c_post_scan);
+}
+
+void test_touch(void)
+{
+    if (strstr(s_i2c_post_scan, "38") == NULL && strstr(s_i2c_pre_scan, "38") == NULL) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "FT3168 0x%02X 未扫描到", BSP_TOUCH_I2C_ADDR);
+        return;
+    }
+
+    if (!bsp_touch_init()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "FT3168 0x%02X 初始化/读写失败", BSP_TOUCH_I2C_ADDR);
+        return;
+    }
+
+    const uint8_t id = bsp_touch_device_id();
+    uint8_t raw[7] = {0};
+    if (!bsp_touch_raw(raw)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "FT3168 raw 读失败");
+        return;
+    }
+
+    if (id != BSP_FT3168_DEVICE_ID) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Touch", "id %02X != 期望 %02X", id, BSP_FT3168_DEVICE_ID);
+        return;
+    }
+
+    bsp_selftest_report(BSP_SELFTEST_WARN, "Touch", "FT3168 id%02X raw n%u, 需手指确认坐标",
+                        id, raw[0] & 0x0F);
+}
+
+void test_touch_int(void)
+{
+    if (!bsp_touch_ready()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "TpInt", "Touch 未就绪，跳过");
+        return;
+    }
+
+    const int idle = digitalRead(BSP_PIN_TOUCH_INT);
+    bsp_selftest_report(BSP_SELFTEST_WARN,
+                        "TpInt", "IO%d idle=%d, 触摸时应见低脉冲/状态变化",
+                        BSP_PIN_TOUCH_INT, idle);
 }

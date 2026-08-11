@@ -20,6 +20,7 @@
 | 11 | Datasheet | FT3168 Datasheet，https://files.waveshare.com/wiki/common/FT3168.pdf | 2026-08-06 | archive/amoled_206/FT3168.pdf | 是（17 页，I2C 接口规格与引脚定义读完） |
 | 12 | Datasheet | AXP2101 (X-Powers) 充电规格，https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf | 2026-08-06 | archive/amoled_206/X-power-AXP2101_SWcharge_V1.0.pdf | 否（已入仓，本轮未判读） |
 | 13 | 官方示例 | axp2101_demo_init.cpp（摘自官方 Demo repo 05_LVGL_AXP2101_ADC_Data） | 2026-08-11 | boards/amoled_206/docs/refs/demo/axp2101_demo_init.cpp | 是（AXP2101 0x34 初始化与 5 通道 ADC 测量使能序列，官方代码对 ALDO/BLDO 保持默认未改动电压） |
+| 14 | 官方示例 | Arduino_FT3x68 touch notes（摘自官方 Demo repo Arduino_DriveBus 与 Arduino LVGL 示例） | 2026-08-11 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md | 是（FT3168 地址、DeviceID、坐标寄存器、power mode 与复位时序） |
 
 > 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
 > 7 份 Wiki PDF 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
@@ -29,9 +30,9 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 官方示例 Demo 完整源码仓 | 2026-08-11 已成功抓取 GitHub `waveshareteam/ESP32-S3-Touch-AMOLED-2.06` 仓库 main 分支并提取 AXP2101 初始化序列入库 (`boards/amoled_206/docs/refs/demo/axp2101_demo_init.cpp`) | 已获取一手 AXP2101 上电与 ADC 序列 |
+| 官方示例 Demo 完整源码仓 | 2026-08-11 已成功抓取 GitHub `waveshareteam/ESP32-S3-Touch-AMOLED-2.06` 仓库 main 分支，并提取 AXP2101 初始化序列与 FT3168/Arduino_FT3x68 触摸寄存器摘要入库 | 已获取一手 AXP2101 上电/ADC 序列与 FT3168 Arduino 坐标读取路径 |
 | CO5300 **寄存器初始化序列** | 手册已取（§1 #10，226 页），本轮只判读 §6.4 AC Timings | **QSPI 时序上限已解决**（见 §4）。初始化寄存器序列仍依赖 Arduino_CO5300 驱动，未与手册寄存器章节逐条对过 |
-| FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕 | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表 —— 0x38 与手势中断逻辑仍只有官方示例一个来源 |
+| FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕；官方 Arduino_FT3x68 源码摘要已入库（§1 #14） | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表；0x38 与坐标寄存器来自官方 Arduino 示例源码 |
 | AXP2101 PMIC 判读 | 手册已入仓（§1 #12），本轮未读 | **电池分压系数仍未知。** 本板是 PMIC 电源管理，电量经 AXP2101 读取而非 GPIO 分压，**不要照抄 lcd_085 的 ×3.0** |
 | PCB 板载丝印实物照片 | 无实物 | 外壳与 PCB 丝印标记无法实物核对 |
 | 实物 | 无 | 全表无一 `[OK]`，本板永远停在 v0.x draft |
@@ -56,9 +57,12 @@
 | BSP_PIN_TOUCH_SCL | 14 | 原理图+示例 | 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL |
 | BSP_PIN_TOUCH_INT | 38 | 原理图+示例 | 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT |
 | BSP_PIN_TOUCH_RST | 9 | 原理图+示例 | 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET |
+| BSP_TOUCH_I2C_ADDR | 0x38 | 官方示例 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3168_DEVICE_ADDRESS=0x38 |
+| BSP_FT3168_DEVICE_ID | 0x03 | 官方示例 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3x68_RD_DEVICE_ID 注释列 FT3168=0x03 |
 | BSP_TOUCH_I2C_FREQ_MAX | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
 | BSP_PIN_I2C_SDA | 15 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
 | BSP_PIN_I2C_SCL | 14 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
+| BSP_I2C_FREQ | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
 | BSP_PIN_SD_CMD | 1 | 原理图+示例 | 原理图 MOSI / 示例 SDMMC_CMD=1 |
 | BSP_PIN_SD_CLK | 2 | 原理图+示例 | 原理图 SCK / 示例 SDMMC_CLK=2 |
 | BSP_PIN_SD_D0 | 3 | 原理图+示例 | 原理图 MISO / 示例 SDMMC_DATA=3 |
@@ -98,11 +102,9 @@ v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=
 1. **QSPI 时钟频率未知 (已知缺口)**：官方示例使用 `Arduino_ESP32QSPI`，在 Demo 代码中未显示传入自定义 clock_speed 参数，采用默认配置。无硬件时序标定前，暂不定义 `BSP_AMOLED_QSPI_FREQ`。
 2. **AMOLED 驱动 IC 型号与初始化寄存器序列**：驱动 IC 为 **CO5300**（QSPI 总线，分辨率 410x502）。初始化关键寄存器为：`0x11` (SLPOUT), `0xFE` (0x00 Page Select), `0xC4` (0x80 SPI Mode Ctrl), `0x3A` (0x55 16-bit RGB565 format), `0x53` (0x20 CTRL Display1), `0x63` (0xFF Brightness HBM), `0x29` (DISPON), `0x51` (0xD0 Normal Brightness), `0x58` (0x00 CE off)。
 3. **触摸控制器型号**：触摸控制器为 **FT3168**（I2C 地址 0x38），引脚为 SDA=15, SCL=14, INT=38, RST=9。
-   ⚠️ **`bsp_caps.h` 的 `BSP_HAS_TOUCH` 在 v0.3.0 由 1 降为 0。** v0.2.0 取证后曾写「保留 =1」，
-   那是错的：能力宏 =1 的含义是「有此外设**且 `bsp_*` 接口已实现**」（VERSIONING.md §2.1、
-   BOARD_MATRIX.md 表头），而本板目录下只有 `board.cpp`，没有任何 `bsp_touch_*` 实现。
-   **取证到了型号，不等于有了支持** —— 参见 `touch_lcd_154`：实机三遍确认 0x15 上有芯片，
-   能力宏照样是 0。
+   v0.6.0 起 `bsp_caps.h` 的 `BSP_HAS_TOUCH` 重新置 1：这次不是“有外设就声明能力”，
+   而是 `touch.cpp/.h` 已提供 `bsp_touch_init/ready/read/raw/monitor`。坐标方向、边界与 INT 行为仍需实机手指判读，
+   未经实机日志和肉眼确认前，触摸引脚与寄存器路径仍保持 `[REF]`。
 4. **PMIC 型号与电池分压**：电源管理芯片为 **AXP2101**（I2C 地址 0x34），
    内置 14-bit ADC，可测量 VBUS / VBAT / SYS_V / TS 四路。
    **本板不存在外部 GPIO 电池分压电阻网络**，绝对不定义或套用 0.85 板的 `×3.0` 外部分压系数！
