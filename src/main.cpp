@@ -22,6 +22,9 @@ bool bsp_touch_init(void);
 void bsp_touch_monitor(void);
 void bsp_epaper_154_interactive_test_app(void);
 bool bsp_imu_init(void);
+bool bsp_interactive_test_active(void);
+void bsp_interactive_test_step(void);
+void bsp_interactive_test_show_launcher(void);
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
@@ -154,12 +157,20 @@ void setup()
 #endif
 
     delay(5000);       // 留时间看清自检结果
+#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+    Serial.println("[interactive] tap left half for REC->PLAY, right half for 6-axis IMU/gyro");
+    bsp_interactive_test_show_launcher();
+#endif
 }
 
 void loop()
 {
     ecp_ble_loop();
 #if BSP_UI_REALTIME
+#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+    bsp_interactive_test_step();
+    if (bsp_interactive_test_active()) return;
+#endif
 #if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
 {
 #if BSP_DEMO_BENCH

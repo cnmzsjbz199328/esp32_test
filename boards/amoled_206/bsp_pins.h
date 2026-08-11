@@ -83,16 +83,24 @@
 // ============================================================================
 // 音频 Subsystem (ES8311 DAC + ES7210 ADC + NS4150B PA)
 // ============================================================================
-#define BSP_PIN_I2S_MCLK    16   // [REF] 原理图 I2S_MCLK
-#define BSP_PIN_I2S_SCLK    41   // [REF] 原理图 I2S_SCLK
-#define BSP_PIN_I2S_LRCK    45   // [REF] 原理图 I2S_LRCK
-#define BSP_PIN_I2S_DSDIN   40   // [REF] 原理图 I2S_DSDIN
-#define BSP_PIN_I2S_ASDOUT  42   // [REF] 原理图 I2S_ASDOUT
-#define BSP_PIN_PA_CTRL     46   // [REF] 原理图 PA_CTRL
+// v0.14.0：这一组从 [REF] 升 [OK]，判据是**耳朵和眼睛**，不是自检的返回值。
+//   放音侧（MCLK/SCLK/LRCK/DSDIN/PA_CTRL 五根）：开机听到 523/659/784Hz 三音短音阶。
+//     I2C 上的 chip-id 只证明 0x18 是 ES8311；六根 I2S 线接没接对，
+//     只有喇叭出声能证明 —— 这正是 touch_lcd_154 走过的同一条判据。
+//   录音侧（ASDOUT 一根）：对麦克风说话/轻敲表体时，屏幕底部 MIC peak 明显变化。
+//     ⚠️ peak **非 0 不算数**（底噪与串扰同样非 0），随声音起伏才算。
+// 仍未证明、不要顺手写进文档的：录音回放保真度（没做写卡回放）、
+// MIC1/MIC2 分路（bsp_mic_read() 只取立体声帧的左声道）、音量线性度、功放失真。
+#define BSP_PIN_I2S_MCLK    16   // [OK] 实机听到 1kHz 与启动三音阶，放音链路整体验证
+#define BSP_PIN_I2S_SCLK    41   // [OK] 实机听到 1kHz 与启动三音阶，放音链路整体验证
+#define BSP_PIN_I2S_LRCK    45   // [OK] 实机听到 1kHz 与启动三音阶，放音链路整体验证
+#define BSP_PIN_I2S_DSDIN   40   // [OK] 实机听到 1kHz 与启动三音阶，放音数据线成立
+#define BSP_PIN_I2S_ASDOUT  42   // [OK] 实机说话/轻敲时 MIC peak 明显变化，录音数据线成立
+#define BSP_PIN_PA_CTRL     46   // [OK] 实机听到声音，NS4150B 功放使能成立
 #define BSP_ES8311_ADDR     0x18 // [OK] 实机 ES8311 @0x18 初始化成功且 chip-id=0x8311
 #define BSP_ES8311_CHIP_ID1 0x83 // [OK] 实机 ES8311 REGISTER 0XFD=0x83, 匹配 datasheet default
 #define BSP_ES8311_CHIP_ID2 0x11 // [OK] 实机 ES8311 REGISTER 0XFE=0x11, 匹配 datasheet default
-#define BSP_ES7210_ADDR     0x40 // [OK] 实机 ES7210 @0x40 初始化成功且 I2S peak=7368
+#define BSP_ES7210_ADDR     0x40 // [OK] 实机 ES7210 @0x40 初始化成功，且 peak 随说话/轻敲变化（peak 非 0 本身不构成判据）
 #define BSP_I2S_RATE        16000 // [REF] 官方 ES8311 示例 EXAMPLE_SAMPLE_RATE=16000
 #define BSP_I2S_MCLK_MULT   256 // [REF] ES8311/ES7210 共用 MCLK = 256 * sample_rate
 

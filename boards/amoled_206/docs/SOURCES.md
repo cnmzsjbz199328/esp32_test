@@ -26,6 +26,7 @@
 | 17 | 官方示例 | SD_MMC notes（摘自官方 Demo repo 07_LVGL_SD_Test） | 2026-08-11 | boards/amoled_206/docs/refs/demo/sd_mmc_notes.md | 是（`SD_MMC.setPins(CLK,CMD,D0)` 与 `begin("/sdcard", true)`，确认 1-bit SDMMC 挂载路径） |
 | 18 | Datasheet + 官方示例 | ES8311 Datasheet，https://files.waveshare.com/wiki/common/ES8311.DS.pdf；ES8311 audio notes（摘自官方 Demo repo 08_ES8311） | 2026-08-11 | archive/amoled_206/ES8311.DS.pdf | 是（ES8311 地址、0xFD/0xFE chip-id、16kHz/16-bit I2S 初始化路径） |
 | 19 | Datasheet | ES7210 Datasheet，https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf | 2026-08-11 | archive/amoled_206/ES7210-datasheet.pdf | 部分（11 页产品简介；无 chip-id 寄存器表，ES7210 身份仍靠官方资源点名与 0x40 在线） |
+| 20 | 官方示例 | GravitySphere / Immersive block：`waveshareteam/ESP32-S3-Touch-AMOLED-2.06` `examples/esp-idf/04_Immersive_block/main/main.c` | 2026-08-11 | boards/amoled_206/docs/refs/demo/gravitysphere_notes.md | 是（确认官方重力小球/形状使用 ESP-IDF BSP + LVGL：`bsp_display_start()` 初始化显示，形状为 `lv_obj_t`，运动时在 `bsp_display_lock()` 内 `lv_obj_set_pos()`，脏区与 flush 交给 LVGL/BSP 管线） |
 
 > 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
 > Wiki PDF 与 datasheet 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
@@ -35,7 +36,7 @@
 
 | 类型 | 找过哪些地方 | 影响 |
 |---|---|---|
-| 官方示例 Demo 完整源码仓 | 2026-08-11 已成功抓取 GitHub `waveshareteam/ESP32-S3-Touch-AMOLED-2.06` 仓库 main 分支，并提取 AXP2101 初始化序列与 FT3168/Arduino_FT3x68 触摸寄存器摘要入库 | 已获取一手 AXP2101 上电/ADC 序列与 FT3168 Arduino 坐标读取路径 |
+| 官方示例 Demo 完整源码仓 | 2026-08-11 已成功抓取 GitHub `waveshareteam/ESP32-S3-Touch-AMOLED-2.06` 仓库 main 分支，并提取 AXP2101 初始化序列、FT3168/Arduino_FT3x68 触摸寄存器摘要，以及 `04_Immersive_block` GravitySphere/LVGL 对象移动实现 | 已获取一手 AXP2101 上电/ADC 序列、FT3168 Arduino 坐标读取路径，以及官方重力小球使用 LVGL/BSP 刷新管线的证据 |
 | CO5300 **寄存器初始化序列** | 手册已取（§1 #10，226 页），本轮只判读 §6.4 AC Timings | **QSPI 时序上限已解决**（见 §4）。初始化寄存器序列仍依赖 Arduino_CO5300 驱动，未与手册寄存器章节逐条对过 |
 | FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕；官方 Arduino_FT3x68 源码摘要已入库（§1 #14） | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表；0x38 与坐标寄存器来自官方 Arduino 示例源码 |
 | AXP2101 PMIC 判读 | 手册已入仓（§1 #12），本轮未读 | **电池分压系数仍未知。** 本板是 PMIC 电源管理，电量经 AXP2101 读取而非 GPIO 分压，**不要照抄 lcd_085 的 ×3.0** |
@@ -81,16 +82,16 @@
 | BSP_QMI8658_CHIP_ID | 0x05 | Datasheet+实机 | 实机 WHO_AM_I@0x00=0x05, 匹配 QMI8658C Datasheet Table 23 |
 | BSP_QMI8658_ACC_LSB_PER_G | 4096 | Datasheet+实机 | 实机静止 accel=1037mg, 匹配 QMI8658C Datasheet Table 7: +/-8g = 4096 LSB/g |
 | BSP_QMI8658_GYR_LSB_PER_DPS | 64 | Datasheet | QMI8658C Datasheet CTRL3 +/-512dps = 64 LSB/dps |
-| BSP_PIN_I2S_MCLK | 16 | 原理图 | 原理图 I2S_MCLK |
-| BSP_PIN_I2S_SCLK | 41 | 原理图 | 原理图 I2S_SCLK |
-| BSP_PIN_I2S_LRCK | 45 | 原理图 | 原理图 I2S_LRCK |
-| BSP_PIN_I2S_DSDIN | 40 | 原理图 | 原理图 I2S_DSDIN |
-| BSP_PIN_I2S_ASDOUT | 42 | 原理图 | 原理图 I2S_ASDOUT |
-| BSP_PIN_PA_CTRL | 46 | 原理图 | 原理图 PA_CTRL |
+| BSP_PIN_I2S_MCLK | 16 | 原理图+实机 | 实机听到 1kHz 与启动三音阶，放音链路整体验证 |
+| BSP_PIN_I2S_SCLK | 41 | 原理图+实机 | 实机听到 1kHz 与启动三音阶，放音链路整体验证 |
+| BSP_PIN_I2S_LRCK | 45 | 原理图+实机 | 实机听到 1kHz 与启动三音阶，放音链路整体验证 |
+| BSP_PIN_I2S_DSDIN | 40 | 原理图+实机 | 实机听到 1kHz 与启动三音阶，放音数据线成立 |
+| BSP_PIN_I2S_ASDOUT | 42 | 原理图+实机 | 实机说话/轻敲时 MIC peak 明显变化，录音数据线成立 |
+| BSP_PIN_PA_CTRL | 46 | 原理图+实机 | 实机听到声音，NS4150B 功放使能成立 |
 | BSP_ES8311_ADDR | 0x18 | 官方文档+实机 | 实机 ES8311 @0x18 初始化成功且 chip-id=0x8311 |
 | BSP_ES8311_CHIP_ID1 | 0x83 | Datasheet+实机 | 实机 ES8311 REGISTER 0XFD=0x83, 匹配 datasheet default |
 | BSP_ES8311_CHIP_ID2 | 0x11 | Datasheet+实机 | 实机 ES8311 REGISTER 0XFE=0x11, 匹配 datasheet default |
-| BSP_ES7210_ADDR | 0x40 | 官方文档+实机 | 实机 ES7210 @0x40 初始化成功且 I2S peak=7368 |
+| BSP_ES7210_ADDR | 0x40 | 官方文档+实机 | 实机 ES7210 @0x40 初始化成功，且 peak 随说话/轻敲变化（peak 非 0 本身不构成判据） |
 | BSP_I2S_RATE | 16000 | 官方示例 | 官方 ES8311 示例 EXAMPLE_SAMPLE_RATE=16000 |
 | BSP_I2S_MCLK_MULT | 256 | Datasheet+驱动 | ES8311/ES7210 共用 MCLK = 256 * sample_rate |
 | BSP_PIN_USB_N | 19 | 原理图 | 原理图 USB_N |

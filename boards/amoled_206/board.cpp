@@ -9,6 +9,7 @@ static uint16_t s_ui_line = 0;
 static Arduino_DataBus *s_bus = NULL;
 static Arduino_GFX *s_gfx = NULL;
 static bool s_gfx_ready = false;
+static bool s_amoled_te_ready = false;
 
 static bool amoled_init_gfx(bool verbose);
 static void ui_draw_line(uint16_t line, const char* text);
@@ -117,6 +118,33 @@ void bsp_touch_draw_point(uint16_t x, uint16_t y)
     s_gfx->fillCircle(x, y, 5, CYAN);
 }
 
+Arduino_GFX* bsp_amoled_gfx(void)
+{
+    return s_gfx_ready ? s_gfx : NULL;
+}
+
+// The CO5300 scans its GRAM continuously.  Start moving-object updates on the
+// panel's TE edge so a write cannot begin at an arbitrary scan line.
+bool bsp_amoled_wait_vsync(void)
+{
+    if (!s_amoled_te_ready) return false;
+
+    const uint32_t deadline = micros() + 20000; // one 50/60 Hz frame, bounded
+    while (digitalRead(BSP_PIN_AMOLED_TE) != LOW) {
+        if ((int32_t)(micros() - deadline) >= 0) {
+            s_amoled_te_ready = false; // disconnected/stuck TE must not stall animation
+            return false;
+        }
+    }
+    while (digitalRead(BSP_PIN_AMOLED_TE) == LOW) {
+        if ((int32_t)(micros() - deadline) >= 0) {
+            s_amoled_te_ready = false;
+            return false;
+        }
+    }
+    return true;
+}
+
 void bsp_ui_flush(void)
 {
     Serial.flush();
@@ -196,15 +224,26 @@ static bool amoled_init_gfx(bool verbose)
         0 /* row_offset2 */
     );
 
-    if (!s_gfx->begin(20000000)) {
+    // 40 MHz QSPI halves per-transfer time vs. 20 MHz, shrinking the window
+    // during which the panel scan line can cross an in-progress pixel burst.
+    // If the display shows corruption or init fails, drop back to 20000000.
+#define BSP_AMOLED_QSPI_HZ  40000000
+    if (!s_gfx->begin(BSP_AMOLED_QSPI_HZ)) {
         s_gfx_ready = false;
         if (verbose) {
             Serial.println("[amoled] gfx->begin() failed!");
         }
     } else {
         s_gfx_ready = true;
+        // Arduino_GFX leaves TE disabled in its CO5300 init table.  Enable a
+        // frame TE pulse and make the routed LCD_TE pin available to clients.
+        s_bus->beginWrite();
+        s_bus->writeC8D8(0x35 /* TEON */, 0x00 /* frame pulse */);
+        s_bus->endWrite();
+        pinMode(BSP_PIN_AMOLED_TE, INPUT);
+        s_amoled_te_ready = true;
         if (verbose) {
-            Serial.println("[amoled] gfx->begin() OK (20MHz QSPI)");
+            Serial.println("[amoled] gfx->begin() OK (40MHz QSPI)");
         }
     }
 
@@ -354,25 +393,25 @@ static void ui_draw_test_tile(uint8_t index, const char* tag, const char* name)
 
     const int cols = 3;
     const int tile_w = 100;
-    const int tile_h = 38;
+    const int tile_h = 32;
     const int gap_x = 14;
-    const int gap_y = 8;
+    const int gap_y = 6;
     const int grid_w = cols * tile_w + (cols - 1) * gap_x;
     const int x0 = (s_gfx->width() - grid_w) / 2;
-    const int y0 = 126;
+    const int y0 = 116;
     const int col = index % cols;
-    if (index >= 11) index = 11;
+    if (index >= 14) index = 14;
     const int row = index / cols;
     const int x = x0 + col * (tile_w + gap_x);
     const int y = y0 + row * (tile_h + gap_y);
     const uint16_t color = ui_color_for_tag(tag);
 
-    s_gfx->fillRoundRect(x, y, tile_w, tile_h, 12, UI_PANEL);
-    s_gfx->drawRoundRect(x, y, tile_w, tile_h, 12, color);
-    s_gfx->fillCircle(x + 20, y + 19, 10, color);
+    s_gfx->fillRoundRect(x, y, tile_w, tile_h, 10, UI_PANEL);
+    s_gfx->drawRoundRect(x, y, tile_w, tile_h, 10, color);
+    s_gfx->fillCircle(x + 18, y + 16, 9, color);
     s_gfx->setTextSize(1);
     s_gfx->setTextColor(UI_BG, color);
-    s_gfx->setCursor(x + 17, y + 15);
+    s_gfx->setCursor(x + 15, y + 12);
     s_gfx->print(tag[0]);
 
     char label[10];
@@ -383,7 +422,7 @@ static void ui_draw_test_tile(uint8_t index, const char* tag, const char* name)
     }
     label[n] = '\0';
     s_gfx->setTextColor(UI_FG, UI_PANEL);
-    s_gfx->setCursor(x + 38, y + 14);
+    s_gfx->setCursor(x + 34, y + 12);
     s_gfx->print(label);
     s_gfx->setTextColor(UI_FG, UI_BG);
 }

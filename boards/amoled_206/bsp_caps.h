@@ -5,8 +5,8 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     13
-#define BSP_BOARD_VER_PATCH     0
+#define BSP_BOARD_VER_MINOR     15
+#define BSP_BOARD_VER_PATCH     1
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -17,6 +17,7 @@
 #define BSP_UI_REALTIME         1
 // v0.6.0：补入 FT3168 最小 bsp_touch_* 轮询接口后置 1；v0.7.0 实机确认坐标跟手与 TP_INT。
 #define BSP_HAS_TOUCH           1
+// v0.13.0 置 1（接口已实现）；v0.14.0 实机确认放音听得见、拾音 peak 随声音变化。
 #define BSP_HAS_AUDIO_OUT       1
 #define BSP_HAS_AUDIO_IN        1
 #define BSP_HAS_RGB_LED         0
@@ -26,3 +27,4 @@
 #define BSP_HAS_WIFI            1
 #define BSP_HAS_IMU             1
 #define BSP_UI_STATUS_LINE      12
+#define BSP_AMOLED_INTERACTIVE_TESTS 1
