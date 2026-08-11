@@ -5,105 +5,33 @@
 
 #include "ecosystem_protocol.h"
 
-// Cardputer console for the Ecosystem BLE protocol.
+// Cardputer console for the Ecosystem BLE protocol (Dual-Axis Cyber HUD UI).
 //
-// Two pages.  The scan page lists every ECO node on air and lets the operator
-// pick one; the device page shows that node's identity, capabilities and live
-// state, and sends the v0.2 commands.  Picking a target matters as soon as
-// more than one node is powered: connecting to "whatever the scan saw first"
-// makes per-board verification a coin toss.
+// Modern, zero-radius, max-pixel efficiency control interface:
+// - Scan Page: Top horizontal SVG-style Icon Carousel (X-axis loop) + Below Detail Card with 1px dashed divider.
+// - Device Page: Left vertical action sidebar (Y-axis scroll) + Right telemetry workspace with 1px dashed divider.
 
 namespace {
 
 constexpr size_t MAX_NODES = 8;
 constexpr uint32_t RESPONSE_TIMEOUT_MS = 3000;
 
-// ---------------------------------------------------------------- rendering
-//
-// The screen is a fixed grid of text rows.  Each frame declares what every row
-// should say; only rows whose text or colour actually changed are pushed to
-// the panel.  A state notification every five seconds therefore repaints one
-// 8-pixel band instead of the whole display, which is the difference between
-// an invisible update and a visible blink.
+// RGB565 Colors tailored for Cardputer 2.0" TFT
+constexpr uint16_t COLOR_BG = 0x0000;           // Black #000000
+constexpr uint16_t COLOR_PANEL_BG = 0x0842;     // Dark Navy #050810
+constexpr uint16_t COLOR_BORDER_DASH = 0x31a6;  // Dashed divider #334155
+constexpr uint16_t COLOR_TEXT_WHITE = 0xffff;   // White #ffffff
+constexpr uint16_t COLOR_TEXT_SUB = 0x9513;     // Subtext #94a3b8
+constexpr uint16_t COLOR_TEXT_MUTED = 0x634f;   // Muted #64748b
+constexpr uint16_t COLOR_CYAN = 0x3dfd;         // Cyan #38bdf8
+constexpr uint16_t COLOR_BLUE = 0x2417;         // Blue #2563eb
+constexpr uint16_t COLOR_GREEN = 0x368e;        // Emerald Green #34d399
+constexpr uint16_t COLOR_AMBER = 0xfde0;        // Amber #fbbf24
+constexpr uint16_t COLOR_RED = 0xfbb0;          // Rose Red #f87171
 
-constexpr int ROW_HEIGHT = 8;
-constexpr int COL_WIDTH = 6;
-constexpr int MAX_ROWS = 17;
-constexpr int MAX_COLS = 48;
-
-struct Line {
-    char text[MAX_COLS];
-    uint16_t fg;
-    uint16_t bg;
-};
-
-Line s_want[MAX_ROWS];
-Line s_shown[MAX_ROWS];
-bool s_shown_valid = false;
-int s_rows = 16;
-int s_columns = 40;
-
-// One row tall: pushing a band is cheap and never disturbs the rest of the
-// screen.  A full-screen canvas would work too but repaints everything.
-M5Canvas s_row_canvas(&M5Cardputer.Display);
+// Full screen sprite canvas (240x135) for 100% flicker-free rendering
+M5Canvas s_canvas(&M5Cardputer.Display);
 bool s_canvas_ready = false;
-
-const uint16_t COLOR_TEXT = TFT_WHITE;
-const uint16_t COLOR_BG = TFT_BLACK;
-const uint16_t COLOR_BAR_FG = TFT_WHITE;
-const uint16_t COLOR_BAR_BG = TFT_NAVY;
-const uint16_t COLOR_SEL_FG = TFT_BLACK;
-const uint16_t COLOR_SEL_BG = TFT_WHITE;
-const uint16_t COLOR_DIM = TFT_LIGHTGREY;
-const uint16_t COLOR_OK = TFT_GREEN;
-const uint16_t COLOR_ERR = TFT_RED;
-const uint16_t COLOR_PEND = TFT_YELLOW;
-
-void clear_frame()
-{
-    for (int row = 0; row < MAX_ROWS; ++row) {
-        s_want[row].text[0] = '\0';
-        s_want[row].fg = COLOR_TEXT;
-        s_want[row].bg = COLOR_BG;
-    }
-}
-
-void set_line(int row, uint16_t fg, uint16_t bg, const char* format, ...)
-{
-    if (row < 0 || row >= s_rows) return;
-    va_list args;
-    va_start(args, format);
-    vsnprintf(s_want[row].text, MAX_COLS, format, args);
-    va_end(args);
-    s_want[row].fg = fg;
-    s_want[row].bg = bg;
-}
-
-void flush_frame()
-{
-    for (int row = 0; row < s_rows; ++row) {
-        const Line& want = s_want[row];
-        if (s_shown_valid) {
-            const Line& shown = s_shown[row];
-            if (want.fg == shown.fg && want.bg == shown.bg && strcmp(want.text, shown.text) == 0) continue;
-        }
-        const int y = row * ROW_HEIGHT;
-        if (s_canvas_ready) {
-            s_row_canvas.fillScreen(want.bg);
-            s_row_canvas.setTextColor(want.fg, want.bg);
-            s_row_canvas.setCursor(0, 0);
-            s_row_canvas.print(want.text);
-            s_row_canvas.pushSprite(0, y);
-        } else {
-            M5Cardputer.Display.fillRect(0, y, M5Cardputer.Display.width(), ROW_HEIGHT, want.bg);
-            M5Cardputer.Display.setTextColor(want.fg, want.bg);
-            M5Cardputer.Display.setCursor(0, y);
-            M5Cardputer.Display.print(want.text);
-        }
-        s_shown[row] = want;
-    }
-    s_shown_valid = true;
-}
 
 // ------------------------------------------------------------------- state
 
@@ -114,14 +42,13 @@ struct Node {
     int rssi;
 };
 
-// Written by the NimBLE scan task, read by loop().  The critical section is
-// short enough to stay off the radio's back.
 portMUX_TYPE s_nodes_mux = portMUX_INITIALIZER_UNLOCKED;
 Node s_nodes[MAX_NODES];
 size_t s_node_count = 0;
 volatile bool s_nodes_changed = false;
 
-size_t s_cursor = 0;
+size_t s_cursor = 0;          // Scan page node selection cursor
+size_t s_action_cursor = 0;   // Device page vertical sidebar action cursor
 
 enum class Page { Scan, Device };
 Page s_page = Page::Scan;
@@ -135,9 +62,9 @@ String s_status = "scanning";
 String s_dev_label;
 String s_dev_id;
 String s_dev_caps;
-String s_state_line = "waiting for state";
+String s_state_line = "waiting state";
 String s_last_response;
-uint16_t s_last_response_color = COLOR_TEXT;
+uint16_t s_last_response_color = COLOR_TEXT_WHITE;
 uint16_t s_link_mtu = 0;
 
 String s_pending_op;
@@ -146,14 +73,99 @@ bool s_waiting_for_response = false;
 uint32_t s_request_sent_at = 0;
 volatile bool s_disconnected = false;
 
-// "ECO-lcd_085-DB5110" carries the board type between the first and last dash.
-// Anything that does not follow the scheme falls back to the raw name.
+struct ActionItem {
+    const char* key_label;
+    const char* name;
+    const char* op;
+};
+
+const ActionItem s_actions[] = {
+    {"1", "PING", ecp::OP_PING},
+    {"2", "INFO", ecp::OP_INFO},
+    {"3", "STATE", ecp::OP_STATE_GET},
+    {"4", "MSG", ecp::OP_UI_MESSAGE},
+    {"5", "CLEAR", ecp::OP_DISPLAY_CLEAR},
+    {"6", "RGB", ecp::OP_LED_SET}
+};
+constexpr size_t NUM_ACTIONS = sizeof(s_actions) / sizeof(s_actions[0]);
+
 String short_label(const String& name)
 {
     if (!name.startsWith("ECO-")) return name;
     const int tail = name.lastIndexOf('-');
     if (tail <= 3) return name.substring(4);
     return name.substring(4, tail);
+}
+
+// ------------------------------------------------------------------ drawing helpers
+
+void draw_dashed_hline(int x, int y, int w, uint16_t color)
+{
+    if (!s_canvas_ready) return;
+    for (int i = x; i < x + w; i += 4) {
+        int len = (i + 2 <= x + w) ? 2 : (x + w - i);
+        s_canvas.drawFastHLine(i, y, len, color);
+    }
+}
+
+void draw_dashed_vline(int x, int y, int h, uint16_t color)
+{
+    if (!s_canvas_ready) return;
+    for (int i = y; i < y + h; i += 4) {
+        int len = (i + 2 <= y + h) ? 2 : (y + h - i);
+        s_canvas.drawFastVLine(x, i, len, color);
+    }
+}
+
+void draw_device_icon(int cx, int cy, const String& label, uint16_t color, bool active)
+{
+    if (!s_canvas_ready) return;
+    String l = label;
+    l.toLowerCase();
+
+    if (active) {
+        s_canvas.fillRect(cx - 15, cy - 13, 30, 26, 0x09ad); // Subtle blue fill
+        s_canvas.drawRect(cx - 15, cy - 13, 30, 26, COLOR_CYAN);
+    }
+
+    if (l.indexOf("lcd") >= 0 || l.indexOf("screen") >= 0) {
+        s_canvas.drawRect(cx - 8, cy - 6, 16, 11, color);
+        s_canvas.drawFastHLine(cx - 5, cy + 7, 10, color);
+        s_canvas.drawFastVLine(cx, cy + 5, 2, color);
+    } else if (l.indexOf("epaper") >= 0 || l.indexOf("ink") >= 0) {
+        s_canvas.drawRect(cx - 6, cy - 7, 12, 14, color);
+        s_canvas.drawFastHLine(cx - 3, cy - 2, 6, color);
+        s_canvas.drawFastHLine(cx - 3, cy + 1, 6, color);
+    } else if (l.indexOf("amoled") >= 0 || l.indexOf("led") >= 0 || l.indexOf("light") >= 0) {
+        s_canvas.drawCircle(cx, cy - 1, 5, color);
+        s_canvas.drawFastVLine(cx, cy - 8, 3, color);
+        s_canvas.drawFastVLine(cx, cy + 5, 3, color);
+        s_canvas.drawFastHLine(cx - 8, cy - 1, 3, color);
+        s_canvas.drawFastHLine(cx + 5, cy - 1, 3, color);
+    } else {
+        // Chip / Sensor / Generic Node
+        s_canvas.drawRect(cx - 6, cy - 6, 12, 12, color);
+        s_canvas.drawRect(cx - 2, cy - 2, 4, 4, color);
+        s_canvas.drawFastHLine(cx - 8, cy - 3, 2, color);
+        s_canvas.drawFastHLine(cx - 8, cy + 3, 2, color);
+        s_canvas.drawFastHLine(cx + 6, cy - 3, 2, color);
+        s_canvas.drawFastHLine(cx + 6, cy + 3, 2, color);
+    }
+}
+
+void draw_rssi_meter(int x, int y, int rssi)
+{
+    if (!s_canvas_ready) return;
+    int bars = 1;
+    if (rssi > -60) bars = 4;
+    else if (rssi > -70) bars = 3;
+    else if (rssi > -80) bars = 2;
+
+    for (int i = 0; i < 4; ++i) {
+        int h = 3 + i * 2;
+        uint16_t c = (i < bars) ? COLOR_GREEN : COLOR_BORDER_DASH;
+        s_canvas.fillRect(x + i * 3, y + (9 - h), 2, h, c);
+    }
 }
 
 // ------------------------------------------------------------------ scanning
@@ -185,8 +197,6 @@ class ScanCallbacks final : public NimBLEScanCallbacks {
         }
         portEXIT_CRITICAL(&s_nodes_mux);
 
-        // Every advertisement lands here now that duplicate filtering is off,
-        // so log discoveries only.
         if (is_new) {
             Serial.printf("[ecp] adv %s %s rssi=%d\n", label.c_str(), address.c_str(), advertised->getRSSI());
         }
@@ -204,7 +214,6 @@ void start_scan(bool clear_list)
         s_cursor = 0;
     }
     NimBLEScan* scan = NimBLEDevice::getScan();
-    // start(duration, isContinue, restart): duration 0 scans until stopped.
     if (!scan->isScanning()) scan->start(0, false, false);
 }
 
@@ -241,9 +250,6 @@ bool has_capability(const char* capability)
     return false;
 }
 
-// Returns false when the payload could not be parsed at all.  The reason is
-// kept: "the JSON stopped early" and "the parser ran out of heap" look
-// identical on screen but have nothing to do with each other.
 String s_parse_error;
 
 bool apply_response(const String& response, const char* source)
@@ -255,9 +261,6 @@ bool apply_response(const String& response, const char* source)
         Serial.printf("[ecp] undecodable %s len=%u mtu=%u err=%s heap=%u\n", source,
                       (unsigned)response.length(), (unsigned)s_link_mtu, error.c_str(),
                       (unsigned)ESP.getFreeHeap());
-        // Print the tail as hex.  Interleaved log output from the NimBLE task
-        // makes a raw %s dump look corrupted even when the bytes are fine, and
-        // a stray NUL is invisible either way.
         const int length = response.length();
         Serial.print("[ecp] tail:");
         for (int i = (length > 24 ? length - 24 : 0); i < length; ++i) {
@@ -278,7 +281,6 @@ bool apply_response(const String& response, const char* source)
     const char* code = envelope["code"] | "?";
     JsonObjectConst body = envelope["body"].as<JsonObjectConst>();
     if (!body.isNull() && body["capabilities"].is<JsonArrayConst>()) {
-        // sys.info refreshes what the device page shows about the peer.
         s_dev_id = String(body["id"] | "");
         s_dev_label = String(body["type"] | "");
         set_capabilities(body["capabilities"].as<JsonArrayConst>());
@@ -288,7 +290,7 @@ bool apply_response(const String& response, const char* source)
         s_last_response += " ";
         s_last_response += body["message"].as<const char*>();
     }
-    s_last_response_color = ok ? COLOR_OK : COLOR_ERR;
+    s_last_response_color = ok ? COLOR_GREEN : COLOR_RED;
     s_status = String("done ") + s_pending_op;
     return true;
 }
@@ -301,13 +303,6 @@ void response_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, 
     Serial.printf("[ecp] notify len=%u %s\n", (unsigned)length, response.c_str());
 
     if (apply_response(response, "notification")) return;
-
-    // A notification is capped at the link's ATT MTU and cannot be continued,
-    // so a long response arrives cut off with no error reported anywhere. The
-    // node sets the characteristic value before notifying, though, and a GATT
-    // read *can* continue across MTU boundaries, so the whole payload is still
-    // retrievable. Reading blocks, so hand the work to loop() rather than
-    // doing it inside this callback.
     s_reread_response = true;
 }
 
@@ -317,7 +312,7 @@ String format_state(JsonObjectConst body)
     String line = String("up ") + (body["uptime_ms"] | 0UL) / 1000 + "s";
     if (body["battery"].is<JsonObjectConst>()) {
         JsonObjectConst battery = body["battery"];
-        line += String("  bat ") + (battery["level"] | 0) + "%";
+        line += String(" bat ") + (battery["level"] | 0) + "%";
         line += String(" ") + (battery["mv"] | 0) + "mV";
         if (battery["charging"] | false) line += " chg";
     }
@@ -329,7 +324,6 @@ void state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, boo
     String state;
     state.reserve(length);
     for (size_t i = 0; i < length; ++i) state += static_cast<char>(data[i]);
-    Serial.printf("[ecp] state %s\n", state.c_str());
     JsonDocument document;
     if (deserializeJson(document, state)) return;
     s_state_line = format_state(document["body"].as<JsonObjectConst>());
@@ -349,8 +343,6 @@ void send_command(const char* op, const char* params = nullptr)
     s_request_sent_at = millis();
     s_last_response = "";
     s_status = String("sending ") + op;
-    // Paint the pending state before the blocking write, so the console
-    // acknowledges the keypress instead of appearing to ignore it.
     render();
 
     String request = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + op + "\"";
@@ -359,8 +351,6 @@ void send_command(const char* op, const char* params = nullptr)
         request += params;
     }
     request += "}";
-    // NimBLE's C-string overload needs an explicit length; use std::string to
-    // preserve the JSON payload instead of writing an empty characteristic.
     s_command->writeValue(std::string(request.c_str()), true);
 }
 
@@ -386,14 +376,12 @@ void connect_selected()
 
     NimBLEDevice::getScan()->stop();
 
-    // Optimistic switch: show the device page for the node we are opening
-    // before the connect blocks for a second or two.  The fields fill in as
-    // they arrive rather than the whole console freezing on the scan page.
     s_page = Page::Device;
+    s_action_cursor = 0;
     s_dev_label = target.label;
     s_dev_id = target.address;
     s_dev_caps = "";
-    s_state_line = "waiting for state";
+    s_state_line = "waiting state";
     s_last_response = "";
     s_link_mtu = 0;
     s_waiting_for_response = false;
@@ -425,8 +413,6 @@ void connect_selected()
 
     s_link_mtu = s_client->getMTU();
     const std::string device_info = info->readValue();
-    Serial.printf("[ecp] mtu=%u info len=%u %s\n", (unsigned)s_link_mtu, (unsigned)device_info.size(),
-                  device_info.c_str());
     JsonDocument document;
     if (!deserializeJson(document, device_info)) {
         s_dev_label = String(document["type"] | target.label);
@@ -452,66 +438,144 @@ void render_scan()
     for (size_t i = 0; i < count; ++i) snapshot[i] = s_nodes[i];
     portEXIT_CRITICAL(&s_nodes_mux);
 
-    set_line(0, COLOR_BAR_FG, COLOR_BAR_BG, " ECO CONSOLE%*s%u node%s ", s_columns - 20, "", (unsigned)count,
-             count == 1 ? "" : "s");
+    s_canvas.fillScreen(COLOR_BG);
+
     if (count == 0) {
-        set_line(2, COLOR_DIM, COLOR_BG, "  no ECO nodes on air yet");
+        s_canvas.setTextSize(1);
+        s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+        s_canvas.setCursor(10, 60);
+        s_canvas.print("Scanning BLE ECO Nodes...");
+        return;
     }
-    for (size_t i = 0; i < count && static_cast<int>(i) < s_rows - 4; ++i) {
-        const bool selected = (i == s_cursor);
-        set_line(2 + static_cast<int>(i), selected ? COLOR_SEL_FG : COLOR_TEXT,
-                 selected ? COLOR_SEL_BG : COLOR_BG, "%c %u %-16s %4d dBm ", selected ? '>' : ' ',
-                 (unsigned)(i + 1), snapshot[i].label, snapshot[i].rssi);
+
+    if (s_cursor >= count) s_cursor = 0;
+
+    // --- Top Horizontal Icon Carousel (Y=0 to Y=34) ---
+    constexpr int CAROUSEL_CY = 17;
+    int centers[3] = {40, 120, 200};
+
+    for (int offset = -1; offset <= 1; ++offset) {
+        int idx = (static_cast<int>(s_cursor) + offset + static_cast<int>(count)) % static_cast<int>(count);
+        bool is_active = (offset == 0);
+        uint16_t icon_color = is_active ? COLOR_CYAN : COLOR_TEXT_MUTED;
+        draw_device_icon(centers[offset + 1], CAROUSEL_CY, snapshot[idx].label, icon_color, is_active);
     }
-    set_line(s_rows - 2, COLOR_DIM, COLOR_BG, " %s", s_status.c_str());
-    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, " ;/. move   ENT open   r rescan ");
+
+    // 1px Dashed Horizontal Line Divider at Y=35
+    draw_dashed_hline(0, 35, 240, COLOR_BORDER_DASH);
+
+    // --- Detail Card Below (Y=38 to Y=134) ---
+    const Node& sel = snapshot[s_cursor];
+
+    s_canvas.setTextSize(1);
+    s_canvas.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+    s_canvas.setCursor(4, 40);
+    s_canvas.printf("%s", sel.label);
+
+    draw_rssi_meter(190, 40, sel.rssi);
+    s_canvas.setTextColor(COLOR_GREEN, COLOR_BG);
+    s_canvas.setCursor(205, 40);
+    s_canvas.printf("%d", sel.rssi);
+
+    s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+    s_canvas.setCursor(4, 55);
+    s_canvas.printf("MAC: %s", sel.address);
+
+    s_canvas.setCursor(4, 70);
+    s_canvas.printf("Status: %s", s_status.c_str());
+
+    draw_dashed_hline(0, 118, 240, COLOR_BORDER_DASH);
+
+    s_canvas.setTextColor(COLOR_CYAN, COLOR_BG);
+    s_canvas.setCursor(4, 122);
+    s_canvas.print("PRESS ENTER ");
+    s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+    s_canvas.print("CONNECT | ");
+    s_canvas.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+    s_canvas.print("A/D ROTATE");
 }
 
 void render_device()
 {
-    set_line(0, COLOR_BAR_FG, COLOR_BAR_BG, " %-*s%s ", s_columns - 12, s_dev_label.c_str(), s_dev_id.c_str());
+    s_canvas.fillScreen(COLOR_BG);
 
-    int row = 2;
-    if (s_dev_caps.isEmpty()) {
-        set_line(row++, COLOR_DIM, COLOR_BG, " reading capabilities...");
-    } else {
-        const int width = s_columns - 1;
-        for (int start = 0; start < static_cast<int>(s_dev_caps.length()) && row < s_rows - 5; start += width) {
-            set_line(row++, COLOR_DIM, COLOR_BG, " %s", s_dev_caps.substring(start, start + width).c_str());
+    // --- Left Vertical Action Sidebar (X=0 to X=58) ---
+    constexpr int ITEM_H = 19;
+    constexpr int START_Y = 6;
+
+    for (size_t i = 0; i < NUM_ACTIONS; ++i) {
+        int y = START_Y + i * ITEM_H;
+        bool is_active = (i == s_action_cursor);
+
+        if (is_active) {
+            s_canvas.drawRect(2, y, 54, ITEM_H - 2, COLOR_BLUE);
+            s_canvas.fillRect(3, y + 1, 52, ITEM_H - 4, 0x1275);
+            s_canvas.setTextColor(COLOR_TEXT_WHITE, 0x1275);
+        } else {
+            s_canvas.setTextColor(COLOR_TEXT_MUTED, COLOR_BG);
         }
+
+        s_canvas.setTextSize(1);
+        s_canvas.setCursor(6, y + 4);
+        s_canvas.printf("%s", s_actions[i].name);
+
+        s_canvas.setTextColor(is_active ? COLOR_CYAN : COLOR_BORDER_DASH, is_active ? 0x1275 : COLOR_BG);
+        s_canvas.setCursor(44, y + 4);
+        s_canvas.printf("%s", s_actions[i].key_label);
     }
 
-    set_line(s_rows - 6, COLOR_OK, COLOR_BG, " %s", s_state_line.c_str());
+    // 1px Dashed Vertical Line Divider at X=59
+    draw_dashed_vline(59, 0, 135, COLOR_BORDER_DASH);
+
+    // --- Right Workspace Panel (X=62 to X=239) ---
+    s_canvas.setTextSize(1);
+    s_canvas.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+    s_canvas.setCursor(64, 4);
+    s_canvas.printf("%s", s_dev_label.c_str());
+
+    draw_dashed_hline(60, 16, 180, COLOR_BORDER_DASH);
+
+    s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+    s_canvas.setCursor(64, 22);
+    s_canvas.printf("%s", s_state_line.c_str());
+
+    s_canvas.setCursor(64, 38);
+    s_canvas.printf("Caps: %s", s_dev_caps.isEmpty() ? "reading..." : s_dev_caps.c_str());
+
+    if (s_link_mtu > 0) {
+        s_canvas.setCursor(64, 54);
+        s_canvas.printf("Link MTU: %uB", (unsigned)s_link_mtu);
+    }
+
+    // --- Bottom Response Toast Banner (Y=116 to Y=134) ---
+    draw_dashed_hline(60, 114, 180, COLOR_BORDER_DASH);
 
     if (s_waiting_for_response) {
-        set_line(s_rows - 4, COLOR_PEND, COLOR_BG, " > %s ... %lums", s_pending_op.c_str(),
-                 (unsigned long)(millis() - s_request_sent_at));
+        s_canvas.setTextColor(COLOR_AMBER, COLOR_BG);
+        s_canvas.setCursor(64, 120);
+        s_canvas.printf("> %s ... %lums", s_pending_op.c_str(),
+                         (unsigned long)(millis() - s_request_sent_at));
     } else if (!s_last_response.isEmpty()) {
-        set_line(s_rows - 4, s_last_response_color, COLOR_BG, " %s", s_last_response.c_str());
+        s_canvas.setTextColor(s_last_response_color, COLOR_BG);
+        s_canvas.setCursor(64, 120);
+        s_canvas.printf("%s", s_last_response.c_str());
+    } else {
+        s_canvas.setTextColor(COLOR_TEXT_MUTED, COLOR_BG);
+        s_canvas.setCursor(64, 120);
+        s_canvas.print("Ready | PRESS ` ESC");
     }
-
-    String footer = s_status;
-    if (s_link_mtu) footer += String("   mtu ") + s_link_mtu;
-    set_line(s_rows - 2, COLOR_DIM, COLOR_BG, " %s", footer.c_str());
-    // Abbreviated labels that always fit within the 40-column Cardputer display.
-    // Worst case (display + led): " 1 png 2 inf 3 st 4 msg 5 clr 6 led `bk" = 39 chars.
-    // Verified target: lcd_085 (has led.rgb, longest bar). No substring truncation needed.
-    String actions = " 1 png 2 inf 3 st";
-    if (has_capability(ecp::CAP_DISPLAY)) actions += " 4 msg 5 clr";
-    if (has_capability(ecp::CAP_RGB_LED)) actions += " 6 led";
-    actions += " `bk";
-    set_line(s_rows - 1, COLOR_BAR_FG, COLOR_BAR_BG, "%s", actions.c_str());
 }
 
 void render()
 {
-    clear_frame();
+    if (!s_canvas_ready) return;
+
     if (s_page == Page::Scan) {
         render_scan();
     } else {
         render_device();
     }
-    flush_frame();
+    s_canvas.pushSprite(0, 0);
 }
 
 // -------------------------------------------------------------------- input
@@ -529,11 +593,41 @@ void move_cursor(int delta)
     }
 }
 
+void move_action_cursor(int delta)
+{
+    if (delta < 0) {
+        s_action_cursor = (s_action_cursor == 0) ? NUM_ACTIONS - 1 : s_action_cursor - 1;
+    } else {
+        s_action_cursor = (s_action_cursor + 1) % NUM_ACTIONS;
+    }
+}
+
+void trigger_selected_action()
+{
+    if (s_action_cursor >= NUM_ACTIONS) return;
+    const ActionItem& act = s_actions[s_action_cursor];
+    if (strcmp(act.op, ecp::OP_UI_MESSAGE) == 0) {
+        if (has_capability(ecp::CAP_DISPLAY)) {
+            send_command(ecp::OP_UI_MESSAGE, "\"message\":\"hello from Cardputer\"");
+        }
+    } else if (strcmp(act.op, ecp::OP_DISPLAY_CLEAR) == 0) {
+        if (has_capability(ecp::CAP_DISPLAY)) {
+            send_command(ecp::OP_DISPLAY_CLEAR);
+        }
+    } else if (strcmp(act.op, ecp::OP_LED_SET) == 0) {
+        if (has_capability(ecp::CAP_RGB_LED)) {
+            send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
+        }
+    } else {
+        send_command(act.op);
+    }
+}
+
 void handle_scan_key(char key)
 {
     switch (key) {
-        case ';': case 'w': move_cursor(-1); break;
-        case '.': case 's': move_cursor(1); break;
+        case ';': case 'w': case 'a': move_cursor(-1); break;
+        case '.': case 's': case 'd': move_cursor(1); break;
         case 'r': s_status = "rescanning"; start_scan(true); break;
         default:
             if (key >= '1' && key <= '8') {
@@ -550,22 +644,18 @@ void handle_scan_key(char key)
 void handle_device_key(char key)
 {
     switch (key) {
-        case '1': send_command(ecp::OP_PING); break;
-        case '2': send_command(ecp::OP_INFO); break;
-        case '3': send_command(ecp::OP_STATE_GET); break;
-        case '4':
-            if (has_capability(ecp::CAP_DISPLAY)) {
-                send_command(ecp::OP_UI_MESSAGE, "\"message\":\"hello from Cardputer\"");
+        case ';': case 'w': move_action_cursor(-1); break;
+        case '.': case 's': move_action_cursor(1); break;
+        case '`': disconnect_peer(); break;
+        default:
+            if (key >= '1' && key <= '6') {
+                const size_t index = static_cast<size_t>(key - '1');
+                if (index < NUM_ACTIONS) {
+                    s_action_cursor = index;
+                    trigger_selected_action();
+                }
             }
             break;
-        case '5':
-            if (has_capability(ecp::CAP_DISPLAY)) send_command(ecp::OP_DISPLAY_CLEAR);
-            break;
-        case '6':
-            if (has_capability(ecp::CAP_RGB_LED)) send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
-            break;
-        case '`': disconnect_peer(); break;
-        default: break;
     }
 }
 
@@ -580,7 +670,13 @@ void handle_keys()
             handle_device_key(key);
         }
     }
-    if (keys.enter && s_page == Page::Scan) connect_selected();
+    if (keys.enter) {
+        if (s_page == Page::Scan) {
+            connect_selected();
+        } else {
+            trigger_selected_action();
+        }
+    }
 }
 
 }  // namespace
@@ -590,19 +686,14 @@ void setup()
     auto config = M5.config();
     M5Cardputer.begin(config);
     Serial.begin(115200);
-    M5Cardputer.Display.setTextSize(1);
-    M5Cardputer.Display.fillScreen(COLOR_BG);
-    s_columns = M5Cardputer.Display.width() / COL_WIDTH;
-    if (s_columns > MAX_COLS - 1) s_columns = MAX_COLS - 1;
-    s_rows = M5Cardputer.Display.height() / ROW_HEIGHT;
-    if (s_rows > MAX_ROWS) s_rows = MAX_ROWS;
 
-    s_row_canvas.setColorDepth(8);
-    s_canvas_ready = s_row_canvas.createSprite(M5Cardputer.Display.width(), ROW_HEIGHT) != nullptr;
+    // Initialize 240x135 full screen canvas sprite with 16-bit RGB565 depth
+    s_canvas.setColorDepth(16);
+    s_canvas_ready = s_canvas.createSprite(240, 135) != nullptr;
     if (s_canvas_ready) {
-        s_row_canvas.setTextSize(1);
+        s_canvas.setTextSize(1);
     } else {
-        Serial.println("[ecp] row canvas alloc failed; drawing direct");
+        Serial.println("[ecp] full canvas alloc failed!");
     }
 
     NimBLEDevice::init("ECO-Cardputer");
@@ -610,9 +701,6 @@ void setup()
     NimBLEScan* scan = NimBLEDevice::getScan();
     scan->setScanCallbacks(&s_scan_callbacks, false);
     scan->setActiveScan(true);
-    // With the default duplicate filter a node is reported once and never
-    // again, so RSSI freezes at the first sighting and a node that reboots
-    // mid-session never re-announces itself.
     scan->setDuplicateFilter(false);
     start_scan(true);
     render();
@@ -623,9 +711,13 @@ void loop()
     M5Cardputer.update();
     handle_keys();
 
-    // G0 keeps working as "open the highlighted node" so the console is usable
-    // without the keyboard.
-    if (M5Cardputer.BtnA.wasPressed() && s_page == Page::Scan) connect_selected();
+    if (M5Cardputer.BtnA.wasPressed()) {
+        if (s_page == Page::Scan) {
+            connect_selected();
+        } else {
+            trigger_selected_action();
+        }
+    }
 
     if (s_disconnected) {
         s_disconnected = false;
@@ -643,15 +735,10 @@ void loop()
         s_reread_response = false;
         if (s_response_char) {
             const std::string full = s_response_char->readValue();
-            // strlen() and size() disagreeing means the payload carries an
-            // embedded NUL, which is what turns a complete document into
-            // "IncompleteInput" once it goes through a C string.
-            Serial.printf("[ecp] reread size=%u strlen=%u\n", (unsigned)full.size(),
-                          (unsigned)strlen(full.c_str()));
             if (!apply_response(String(full.data(), full.size()), "reread")) {
                 s_waiting_for_response = false;
                 s_last_response = String("read ") + (unsigned)full.size() + "B: " + s_parse_error;
-                s_last_response_color = COLOR_ERR;
+                s_last_response_color = COLOR_RED;
                 s_status = String("heap ") + ESP.getFreeHeap();
             }
         }
@@ -659,18 +746,15 @@ void loop()
 
     if (s_waiting_for_response && millis() - s_request_sent_at >= RESPONSE_TIMEOUT_MS) {
         s_waiting_for_response = false;
-        Serial.printf("[ecp] timeout rid=%lu\n", (unsigned long)s_pending_rid);
-        s_last_response = String("timeout waiting for ") + s_pending_op;
-        s_last_response_color = COLOR_ERR;
+        s_last_response = String("timeout ") + s_pending_op;
+        s_last_response_color = COLOR_RED;
         s_status = "timeout";
     }
 
     s_nodes_changed = false;
 
-    // Rendering is diffed per row, so calling it often costs nothing when
-    // nothing changed and keeps the pending-request timer ticking.
     static uint32_t s_last_render = 0;
-    if (millis() - s_last_render >= 100) {
+    if (millis() - s_last_render >= 50) {
         s_last_render = millis();
         render();
     }

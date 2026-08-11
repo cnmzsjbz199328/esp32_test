@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardputer 极限像素画幅 UI Demo (Max Pixel Efficiency)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #04060a;
+            --panel-bg: #0b0f19;
+            --panel-border: #1a2332;
+            --accent-cyan: #38bdf8;
+            --accent-blue: #2563eb;
+            --accent-emerald: #34d399;
+            --accent-amber: #fbbf24;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            
+            /* Old style palette */
+            --old-bg: #000000;
+            --old-header-bg: #000080;
+            --old-header-fg: #ffffff;
+            --old-text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .title-group h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-group h1 span.tag {
+            font-size: 0.75rem;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .title-group p {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+
+        .controls-toolbar {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-tab {
+            background: #1e293b;
+            color: var(--text-sub);
+            border: 1px solid #334155;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tab:hover { color: #fff; background: #334155; }
+
+        .btn-tab.active {
+            background: var(--accent-blue);
+            color: #fff;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
+        }
+
+        .scale-selector {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #0f172a;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid #1e293b;
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        .scale-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 4px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .scale-btn.active { background: #334155; color: #fff; }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1100px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+
+        .cardputer-wrapper {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        .cardputer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--panel-border);
+        }
+
+        .screen-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #000000;
+            padding: 24px;
+            border-radius: 12px;
+            border: 1px solid #0f172a;
+            min-height: 320px;
+            position: relative;
+            overflow: auto;
+        }
+
+        .screen-viewport {
+            width: 240px;
+            height: 135px;
+            background-color: #000;
+            box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), 0 0 2px rgba(255, 255, 255, 0.1);
+            position: relative;
+            transform-origin: center center;
+            transition: transform 0.2s ease;
+            user-select: none;
+            overflow: hidden;
+            border-radius: 0px;
+        }
+
+        .scale-1x { transform: scale(1); }
+        .scale-2x { transform: scale(2); margin: 67px 0; }
+        .scale-3x { transform: scale(3); margin: 135px 0; }
+
+        /* ================= OLD ASCII UI ================= */
+        .old-screen {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 8px;
+            line-height: 8px;
+            letter-spacing: 0px;
+            background: var(--old-bg);
+            color: var(--old-text);
+            width: 240px;
+            height: 135px;
+            display: flex;
+            flex-direction: column;
+            white-space: pre;
+        }
+
+        .old-line {
+            height: 8px;
+            width: 240px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        .old-bar { background: var(--old-header-bg); color: var(--old-header-fg); }
+        .old-selected { background: #ffffff; color: #000000; }
+
+        /* ================= ZERO-RADIUS MAX-PIXEL UI (240x135) ================= */
+        .max-pixel-screen {
+            font-family: 'JetBrains Mono', monospace;
+            background: #020408;
+            color: #f8fafc;
+            width: 240px;
+            height: 135px;
+            display: flex;
+            flex-direction: column;
+            padding: 3px 4px;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 1px Dashed Separators - Zero Rounded Corners, Max Space */
+        .dashed-bottom {
+            border-bottom: 1px dashed #334155;
+            padding-bottom: 3px;
+            margin-bottom: 3px;
+        }
+
+        .dashed-right {
+            border-right: 1px dashed #334155;
+            padding-right: 4px;
+            margin-right: 4px;
+        }
+
+        /* Scan View: Top Carousel with Dashed Line Divider */
+        .max-carousel-bar {
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 0 2px;
+        }
+
+        .max-icon-item {
+            width: 32px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.35;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .max-icon-item svg {
+            width: 20px;
+            height: 20px;
+            fill: none;
+            stroke: #94a3b8;
+            stroke-width: 1.8;
+        }
+
+        .max-icon-item.active {
+            opacity: 1;
+            transform: scale(1.15);
+            background: rgba(37, 99, 235, 0.15);
+            border: 1px dashed #3b82f6;
+        }
+
+        .max-icon-item.active svg {
+            stroke: #38bdf8;
+            filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.8));
+        }
+
+        /* Content Area below Carousel */
+        .max-content-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 2px 2px;
+        }
+
+        .max-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .max-title {
+            font-size: 10px;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: 0.3px;
+        }
+
+        .max-tag {
+            font-size: 7px;
+            color: #38bdf8;
+            border: 1px solid #1e3a8a;
+            padding: 0.5px 3px;
+            background: rgba(30, 58, 138, 0.3);
+        }
+
+        .max-rssi {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 8px;
+            color: #34d399;
+            font-weight: 700;
+        }
+
+        .max-rssi-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5px;
+            height: 8px;
+        }
+
+        .max-rssi-bar {
+            width: 2px;
+            background: #1e293b;
+        }
+
+        .max-rssi-bar.active {
+            background: #34d399;
+            box-shadow: 0 0 3px #34d399;
+        }
+
+        .max-desc-text {
+            font-size: 8px;
+            color: #94a3b8;
+            line-height: 1.25;
+            margin-top: 2px;
+        }
+
+        .max-footer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 7px;
+            color: #64748b;
+            border-top: 1px dashed #1e293b;
+            padding-top: 2px;
+        }
+
+        .enter-hint {
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        /* Device Control View: Dashed Left Sidebar */
+        .max-device-layout {
+            display: flex;
+            height: 100%;
+        }
+
+        .max-left-sidebar {
+            width: 58px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .max-act-item {
+            width: 52px;
+            height: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 3px;
+            font-size: 7.5px;
+            color: #64748b;
+            border: 1px solid transparent;
+            cursor: pointer;
+        }
+
+        .max-act-item.active {
+            color: #ffffff;
+            border: 1px dashed #3b82f6;
+            background: rgba(37, 99, 235, 0.2);
+            font-weight: 700;
+        }
+
+        .max-act-num {
+            font-size: 7px;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .max-act-item.active .max-act-num {
+            color: #ffffff;
+        }
+
+        .max-right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-left: 2px;
+        }
+
+        .max-telemetry-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 3px;
+            margin-top: 3px;
+        }
+
+        .max-tele-box {
+            border: 1px dashed #1e293b;
+            padding: 2px 3px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .max-tele-lbl {
+            font-size: 6px;
+            color: #64748b;
+        }
+
+        .max-tele-val {
+            font-size: 8px;
+            font-weight: 700;
+            color: #34d399;
+        }
+
+        .max-toast {
+            border: 1px dashed #059669;
+            background: rgba(5, 150, 105, 0.1);
+            color: #a7f3d0;
+            padding: 2px 4px;
+            font-size: 7.5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .max-toast.pending {
+            border-color: #d97706;
+            background: rgba(217, 119, 6, 0.1);
+            color: #fde68a;
+        }
+
+        /* Analysis Box */
+        .analysis-box {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .analysis-box h2 {
+            font-size: 1.1rem;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .analysis-card {
+            background: #090e1a;
+            border: 1px solid #1e293d;
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .analysis-card h3 { font-size: 0.95rem; color: #f1f5f9; }
+        .analysis-card p { font-size: 0.85rem; color: var(--text-sub); line-height: 1.4; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="title-group">
+            <h1>Cardputer 极限像素画幅 UI Demo <span class="tag">Zero Radius + Dashed Lines</span></h1>
+            <p>去绝大部分圆倒角与宽边距，用 1px 虚线隔离图标与内容区，画幅利用率提升至 95%+</p>
+        </div>
+        <div class="controls-toolbar">
+            <button class="btn-tab active" id="tab-scan" onclick="switchPage('scan')">虚线 Icon 轮播 (Scan)</button>
+            <button class="btn-tab" id="tab-device" onclick="switchPage('device')">虚线边栏控制 (Device)</button>
+            <div class="scale-selector">
+                <span>缩放:</span>
+                <button class="scale-btn" onclick="setScale(1)">1x</button>
+                <button class="scale-btn active" onclick="setScale(2)">2x</button>
+                <button class="scale-btn" onclick="setScale(3)">3x</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="comparison-grid">
+        
+        <!-- LEFT: Old DOS Style -->
+        <div class="cardputer-wrapper">
+            <div class="cardputer-header">
+                <span style="font-size: 0.95rem; font-weight: 600; color:#94a3b8;">旧版文本列表 (Old Text List)</span>
+                <span style="font-size: 0.8rem; color: #64748b;">静态单色网格</span>
+            </div>
+            <div class="screen-container">
+                <div class="screen-viewport scale-2x" id="viewport-old">
+                    <div class="old-screen" id="old-screen-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: Zero-Radius Dashed Max-Pixel UI -->
+        <div class="cardputer-wrapper" style="border-color: rgba(56, 189, 248, 0.5);">
+            <div class="cardputer-header">
+                <span style="font-size: 0.95rem; font-weight: 600; color:var(--accent-cyan);">新版 1px 虚线极限像素 UI (Dashed Zero-Radius)</span>
+                <span style="font-size: 0.8rem; color: var(--accent-emerald);">无圆角/无浪费边距/极致画幅</span>
+            </div>
+            <div class="screen-container">
+                <div class="screen-viewport scale-2x" id="viewport-new">
+                    <div class="max-pixel-screen" id="new-screen-content"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analysis Breakdown -->
+    <div class="analysis-box">
+        <h2>📐 极限像素 (Max-Pixel Efficiency) 设计理由</h2>
+        <div class="analysis-grid">
+            <div class="analysis-card">
+                <h3>✂️ 0px 圆角与极窄 Margins</h3>
+                <p>取消容器的圆倒角 (`border-radius: 0px`) 与内缩边距 (Padding)，使字号从 7.5px 放大到 8.5-10px 依旧舒展，没有任何信息挤压感。</p>
+            </div>
+            <div class="analysis-card">
+                <h3>➖ 1px 虚线 (Dashed Dividers) 隔离</h3>
+                <p>使用 1 像素虚线 (`border: 1px dashed`) 划定顶部 Carousel 区域与左侧 Action 边栏，分割线纤细干练，呈现黑客/工控设备质感。</p>
+            </div>
+            <div class="analysis-card">
+                <h3>⚡ LovyanGFX TFT 渲染极其友好</h3>
+                <p>在 ESP32 硬件端，绘制 1px 虚线 (`drawFastHLine` / `drawFastVLine`) 比绘制多边形圆角矩形 (`fillRoundRect`) 开销更低，显存占用更少，帧率更高。</p>
+            </div>
+            <div class="analysis-card">
+                <h3>🖥️ 240x135 屏幕画幅利用率 95%+</h3>
+                <p>没有废料边框占据像素，无论是文字长度、电池图标还是信号柱都获得了充足的绘图空间。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 'scan';
+        let currentScale = 2;
+        let selectedNodeIndex = 0;
+        let selectedActionIndex = 0;
+        let pendingCommand = null;
+        let lastResponse = "ok sys.info";
+        let lastResponseStatus = "ok";
+
+        const mockNodes = [
+            {
+                id: "lcd_085",
+                name: "LCD Display Node",
+                type: "Core Screen",
+                addr: "24:0A:C4:00:1A:B2",
+                rssi: -54,
+                desc: "0.85\" Color LCD screen node. Supports UI message, backlight control & text rendering.",
+                svg: `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`
+            },
+            {
+                id: "epaper154",
+                name: "E-Paper Screen",
+                type: "Low Power Ink",
+                addr: "24:0A:C4:05:78:CD",
+                rssi: -68,
+                desc: "1.54\" E-Paper display. Ultra low power bi-stable ink panel with full frame refresh.",
+                svg: `<svg viewBox="0 0 24 24"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+            },
+            {
+                id: "amoled_206",
+                name: "AMOLED Light Node",
+                type: "High Contrast",
+                addr: "30:C6:F7:12:34:56",
+                rssi: -72,
+                desc: "2.06\" High brightness AMOLED panel with NeoPixel RGB status lighting strip.",
+                svg: `<svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="4"/></svg>`
+            },
+            {
+                id: "sensor_hub",
+                name: "Sensor Controller",
+                type: "Telemetry Hub",
+                addr: "48:E7:29:88:99:AA",
+                rssi: -81,
+                desc: "Environmental telemetry hub. Collects temp/humidity, IMU motion & battery voltage.",
+                svg: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>`
+            }
+        ];
+
+        const deviceActions = [
+            { key: "1", name: "PING", cmd: "ping" },
+            { key: "2", name: "INFO", cmd: "info" },
+            { key: "3", name: "STATE", cmd: "state.get" },
+            { key: "4", name: "MSG", cmd: "ui.message" },
+            { key: "5", name: "CLEAR", cmd: "display.clear" },
+            { key: "6", name: "RGB", cmd: "led.set" }
+        ];
+
+        let stateTelemetry = { uptime: 142, battery: 85, mv: 3950 };
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (currentPage === 'scan') {
+                if (key === 'a' || key === 'arrowleft' || key === ';') rotateNodeCarousel(-1);
+                else if (key === 'd' || key === 'arrowright' || key === '.') rotateNodeCarousel(1);
+                else if (key === 'enter') openSelectedDevice();
+            } else if (currentPage === 'device') {
+                if (key === 'w' || key === 'arrowup' || key === ';') scrollSidebar(-1);
+                else if (key === 's' || key === 'arrowdown' || key === '.') scrollSidebar(1);
+                else if (key === 'enter') triggerActiveAction();
+                else if (key >= '1' && key <= '6') {
+                    const idx = parseInt(key) - 1;
+                    if (idx < deviceActions.length) {
+                        selectedActionIndex = idx;
+                        triggerActiveAction();
+                    }
+                }
+                else if (key === '`' || key === 'escape') switchPage('scan');
+            }
+        });
+
+        function rotateNodeCarousel(delta) {
+            selectedNodeIndex = (selectedNodeIndex + delta + mockNodes.length) % mockNodes.length;
+            renderScreens();
+        }
+
+        function scrollSidebar(delta) {
+            selectedActionIndex = (selectedActionIndex + delta + deviceActions.length) % deviceActions.length;
+            renderScreens();
+        }
+
+        function openSelectedDevice() {
+            currentPage = 'device';
+            selectedActionIndex = 0;
+            updateTabButtons();
+            renderScreens();
+        }
+
+        function triggerActiveAction() {
+            const act = deviceActions[selectedActionIndex];
+            executeCommand(act.cmd);
+        }
+
+        function executeCommand(cmdName) {
+            if (pendingCommand) return;
+            pendingCommand = cmdName;
+            lastResponseStatus = 'pending';
+            lastResponse = `sending ${cmdName}...`;
+            renderScreens();
+
+            setTimeout(() => {
+                pendingCommand = null;
+                lastResponseStatus = 'ok';
+                lastResponse = `ok ${cmdName} done`;
+                renderScreens();
+            }, 800);
+        }
+
+        function setScale(scale) {
+            currentScale = scale;
+            document.querySelectorAll('.scale-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('viewport-old').className = `screen-viewport scale-${scale}x`;
+            document.getElementById('viewport-new').className = `screen-viewport scale-${scale}x`;
+        }
+
+        function switchPage(page) {
+            currentPage = page;
+            updateTabButtons();
+            renderScreens();
+        }
+
+        function updateTabButtons() {
+            document.getElementById('tab-scan').classList.toggle('active', currentPage === 'scan');
+            document.getElementById('tab-device').classList.toggle('active', currentPage === 'device');
+        }
+
+        function renderScreens() {
+            renderOldScreen();
+            renderNewMaxPixelScreen();
+        }
+
+        function renderOldScreen() {
+            const container = document.getElementById('old-screen-content');
+            let html = "";
+            if (currentPage === 'scan') {
+                html += `<div class="old-line old-bar"> ECO CONSOLE              ${mockNodes.length} nodes </div>`;
+                html += `<div class="old-line"></div>`;
+                mockNodes.forEach((node, i) => {
+                    const isSel = (i === selectedNodeIndex);
+                    const lineText = `${isSel?'>':' '} ${i+1} ${node.id.padEnd(16, ' ')} ${node.rssi.toString().padStart(4, ' ')} dBm `;
+                    html += `<div class="old-line ${isSel ? 'old-selected' : ''}">${escapeHtml(lineText)}</div>`;
+                });
+                for (let i = mockNodes.length + 2; i < 14; i++) html += `<div class="old-line"></div>`;
+                html += `<div class="old-line old-dim"> scanning</div>`;
+                html += `<div class="old-line old-bar"> ;/. move   ENT open   r rescan </div>`;
+            } else {
+                const target = mockNodes[selectedNodeIndex];
+                html += `<div class="old-line old-bar"> ${target.id.padEnd(24, ' ')}${target.addr.substring(0, 10)} </div>`;
+                html += `<div class="old-line"></div>`;
+                html += `<div class="old-line old-dim"> ping,info,state.get,ui.message</div>`;
+                html += `<div class="old-line"></div><div class="old-line"></div>`;
+                html += `<div class="old-line" style="color:#00ff00;"> up ${stateTelemetry.uptime}s  bat ${stateTelemetry.battery}% ${stateTelemetry.mv}mV chg</div>`;
+                html += `<div class="old-line"></div>`;
+                html += `<div class="old-line" style="color:${lastResponseStatus==='pending'?'#ffff00':'#00ff00'};"> ${lastResponse}</div>`;
+                for (let i = 8; i < 14; i++) html += `<div class="old-line"></div>`;
+                html += `<div class="old-line old-dim"> connected   mtu 247</div>`;
+                html += `<div class="old-line old-bar"> 1 png 2 inf 3 st 4 msg 5 clr 6 led \`bk</div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function renderNewMaxPixelScreen() {
+            const container = document.getElementById('new-screen-content');
+            let html = "";
+
+            if (currentPage === 'scan') {
+                // Dashed Horizontal Carousel View
+                html += `<div class="max-carousel-bar dashed-bottom">`;
+
+                const total = mockNodes.length;
+                for (let offset = -1; offset <= 1; offset++) {
+                    const idx = (selectedNodeIndex + offset + total) % total;
+                    const isSel = (offset === 0);
+                    const node = mockNodes[idx];
+                    html += `
+                    <div class="max-icon-item ${isSel ? 'active' : ''}" onclick="selectedNodeIndex=${idx}; renderScreens();">
+                        ${node.svg}
+                    </div>
+                    `;
+                }
+
+                html += `</div>`;
+
+                const current = mockNodes[selectedNodeIndex];
+                const rssiBars = getRssiBars(current.rssi);
+
+                html += `
+                <div class="max-content-card">
+                    <div>
+                        <div class="max-title-row">
+                            <span class="max-title">${current.name}</span>
+                            <span class="max-tag">${current.type}</span>
+                        </div>
+
+                        <div class="max-desc-text">${current.desc}</div>
+                    </div>
+
+                    <div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:7.5px; margin-bottom:2px;">
+                            <span style="color:#64748b;">MAC ${current.addr}</span>
+                            <div class="max-rssi">
+                                <div class="max-rssi-bars">
+                                    <div class="max-rssi-bar ${rssiBars>=1?'active':''}" style="height:4px;"></div>
+                                    <div class="max-rssi-bar ${rssiBars>=2?'active':''}" style="height:6px;"></div>
+                                    <div class="max-rssi-bar ${rssiBars>=3?'active':''}" style="height:8px;"></div>
+                                    <div class="max-rssi-bar ${rssiBars>=4?'active':''}" style="height:10px;"></div>
+                                </div>
+                                <span>${current.rssi}dBm</span>
+                            </div>
+                        </div>
+
+                        <div class="max-footer-row">
+                            <span>PRESS <span class="enter-hint">ENTER ↵</span> CONNECT</span>
+                            <span>A/D ROTATE</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            } else {
+                // Dashed Left Sidebar + Right Workspace Panel
+                const current = mockNodes[selectedNodeIndex];
+
+                html += `
+                <div class="max-device-layout">
+                    <!-- Left Vertical Sidebar with Dashed Right Border -->
+                    <div class="max-left-sidebar dashed-right">
+                `;
+
+                const actTotal = deviceActions.length;
+                for (let offset = -1; offset <= 2; offset++) {
+                    const actIdx = (selectedActionIndex + offset + actTotal) % actTotal;
+                    const isActSel = (offset === 0);
+                    const act = deviceActions[actIdx];
+                    html += `
+                    <div class="max-act-item ${isActSel ? 'active' : ''}" onclick="selectedActionIndex=${actIdx}; triggerActiveAction();">
+                        <span>${act.name}</span>
+                        <span class="max-act-num">${act.key}</span>
+                    </div>
+                    `;
+                }
+
+                html += `
+                    </div>
+
+                    <!-- Right Workspace Panel -->
+                    <div class="max-right-panel">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #1e293b; padding-bottom:2px;">
+                                <span style="font-size:9.5px; font-weight:700; color:#fff;">${current.name}</span>
+                                <span style="font-size:7.5px; color:#34d399; font-weight:700;">BAT ${stateTelemetry.battery}%</span>
+                            </div>
+
+                            <div class="max-telemetry-grid">
+                                <div class="max-tele-box">
+                                    <span class="max-tele-lbl">UPTIME</span>
+                                    <span class="max-tele-val">${stateTelemetry.uptime}s</span>
+                                </div>
+                                <div class="max-tele-box">
+                                    <span class="max-tele-lbl">VOLTAGE</span>
+                                    <span class="max-tele-val">${stateTelemetry.mv}mV</span>
+                                </div>
+                                <div class="max-tele-box">
+                                    <span class="max-tele-lbl">MTU</span>
+                                    <span class="max-tele-val" style="color:#c084fc;">247B</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Response Toast -->
+                        <div class="max-toast ${lastResponseStatus==='pending'?'pending':''}">
+                            <span>${lastResponse}</span>
+                            <span style="font-size:6.5px; opacity:0.8;">[ \` BACK ]</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        function getRssiBars(rssi) {
+            if (rssi > -60) return 4;
+            if (rssi > -70) return 3;
+            if (rssi > -80) return 2;
+            return 1;
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;");
+        }
+
+        renderScreens();
+    </script>
+</body>
+</html>
