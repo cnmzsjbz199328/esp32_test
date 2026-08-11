@@ -76,7 +76,11 @@ volatile bool s_disconnected = false;
 ecp::cardputer::ImuPublisher s_imu_pub;
 ecp::cardputer::TextEntrySession s_text_session;
 bool s_imu_active = false;
+bool s_remote_mode = false;
+uint32_t s_imu_sent_count = 0;
+uint32_t s_imu_drop_count = 0;
 uint8_t s_current_volume = 80;
+
 uint8_t s_current_brightness = 100;
 String s_wifi_ssid_input = "";
 String s_wifi_pass_input = "";
@@ -634,7 +638,9 @@ void render_device_diagnostics()
     s_canvas.setCursor(4, 32);
     s_canvas.printf("Link MTU: %uB", (unsigned)s_link_mtu);
     s_canvas.setCursor(4, 46);
-    s_canvas.printf("IMU Publisher: %s", s_imu_active ? "RUNNING 10Hz" : "OFF");
+    s_canvas.printf("IMU Publisher: %s", s_imu_active ? "10Hz" : "OFF");
+    s_canvas.setCursor(4, 60);
+    s_canvas.printf("IMU Sent/Drop: %u/%u", (unsigned)s_imu_sent_count, (unsigned)s_imu_drop_count);
 }
 
 void render_device()
@@ -673,7 +679,12 @@ void render_device()
     // --- Bottom Response Banner (Y=114 to Y=135) ---
     draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
 
-    if (s_text_session.active()) {
+    if (s_remote_mode) {
+        s_canvas.setTextColor(COLOR_GREEN, COLOR_BG);
+        s_canvas.setCursor(4, 120);
+        s_canvas.print("[REMOTE KEY] Active! Press ` Exit");
+    } else if (s_text_session.active()) {
+
         s_canvas.setTextColor(COLOR_AMBER, COLOR_BG);
         s_canvas.setCursor(4, 120);
         s_canvas.printf("%s: %s_", s_text_session.label(), s_text_session.masked_text().c_str());
@@ -706,6 +717,38 @@ void render()
 
 // ------------------------------------------------------------------ Input Handling
 
+void send_imu_sample(const ecp::cardputer::ImuSample& sample)
+{
+    if (s_waiting_for_response) {
+        s_imu_drop_count++;
+        return;
+    }
+    s_imu_sent_count++;
+    JsonDocument doc;
+    doc["seq"] = sample.seq;
+    doc["ax"] = sample.ax;
+    doc["ay"] = sample.ay;
+    doc["az"] = sample.az;
+    doc["gx"] = sample.gx;
+    doc["gy"] = sample.gy;
+    doc["gz"] = sample.gz;
+
+    send_command_obj(ecp::OP_INPUT_IMU, doc.as<JsonObjectConst>());
+}
+
+void disconnect_peer()
+{
+    if (s_client && s_client->isConnected()) s_client->disconnect();
+    s_command = nullptr;
+    s_response_char = nullptr;
+    s_link_mtu = 0;
+    s_page = Page::Scan;
+    s_status = "scanning";
+    s_imu_active = false;
+    s_remote_mode = false;
+    start_scan(true);
+}
+
 void trigger_selected_action()
 {
     if (s_action_cursor >= NUM_ACTIONS) return;
@@ -723,8 +766,9 @@ void trigger_selected_action()
     } else if (strcmp(act.op, ecp::OP_LED_SET) == 0) {
         send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
     } else if (strcmp(act.op, ecp::OP_INPUT_KEY) == 0) {
-        ecp::cardputer::KeyEvent ev{"action", "press", '\0'};
-        send_key_event(ev);
+        s_remote_mode = !s_remote_mode;
+        s_last_response = String("Remote Key Mode: ") + (s_remote_mode ? "ON" : "OFF");
+        s_last_response_color = COLOR_CYAN;
     } else if (strcmp(act.op, ecp::OP_INPUT_IMU) == 0) {
         s_imu_active = !s_imu_active;
         s_last_response = String("IMU stream: ") + (s_imu_active ? "ON" : "OFF");
@@ -922,4 +966,3 @@ void loop()
     render();
     delay(20);
 }
-

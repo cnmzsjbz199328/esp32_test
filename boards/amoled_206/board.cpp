@@ -43,6 +43,19 @@ void bsp_power_off(void) {}
 bool bsp_button_pressed(bsp_btn_t b) { return false; }
 const char* bsp_button_name(bsp_btn_t b) { return NULL; }
 
+extern "C" {
+void bsp_display_set_brightness(uint8_t brightness)
+{
+    (void)brightness;
+}
+
+void bsp_audio_set_volume(uint8_t volume)
+{
+    (void)volume;
+}
+}  // extern "C"
+
+
 void bsp_ui_init(void)
 {
     if (amoled_init_gfx(false)) {

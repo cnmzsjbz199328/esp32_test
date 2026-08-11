@@ -46,6 +46,17 @@ void bsp_backlight_brightness(uint8_t level)
     ledcWrite(BL_LEDC_CH, level);
 }
 
+extern "C" {
+
+void bsp_display_set_brightness(uint8_t brightness)
+{
+    uint8_t duty = static_cast<uint8_t>((uint32_t)brightness * 255 / 100);
+    bsp_backlight_brightness(duty);
+}
+
+}  // extern "C"
+
+
 bool bsp_button_pressed(bsp_btn_t b)
 {
     switch (b) {

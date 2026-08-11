@@ -10,12 +10,8 @@
 #include "ecosystem_protocol.h"
 #include "nvs_settings.h"
 
-// Weak declarations for optional board hardware APIs
-extern "C" void __attribute__((weak)) bsp_audio_set_volume(int volume) {}
-extern "C" void __attribute__((weak)) bsp_backlight(bool on) {}
-
-
 #if BSP_HAS_BATTERY
+
 uint32_t bsp_battery_mv(void);
 int bsp_battery_level(void);
 bool bsp_charge_raw(void);
@@ -586,9 +582,7 @@ void handle_config_brightness_set(uint32_t rid, JsonDocument& request)
     }
 #if BSP_HAS_DISPLAY
     ecp::settings::set_brightness(static_cast<uint8_t>(bright));
-#if BSP_HAS_BACKLIGHT
-    bsp_backlight(bright > 0);
-#endif
+    bsp_display_set_brightness(static_cast<uint8_t>(bright));
     bsp_ui_printf("[DISP] Brightness set: %d%%\n", bright);
     bsp_ui_flush();
     notify_empty_ok(rid);
@@ -596,6 +590,7 @@ void handle_config_brightness_set(uint32_t rid, JsonDocument& request)
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_BRIGHTNESS_SET);
 #endif
 }
+
 
 
 struct CommandEntry {

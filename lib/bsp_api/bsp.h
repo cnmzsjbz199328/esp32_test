@@ -14,7 +14,10 @@ extern "C" {
 /* ── 板级基础与电源 ───────────────────────────────────────── */
 void        bsp_board_init(void);
 void        bsp_power_off(void);
+void        bsp_audio_set_volume(uint8_t volume);
+void        bsp_display_set_brightness(uint8_t brightness);
 bool        bsp_button_pressed(bsp_btn_t b);  /* 本板没有该键时恒返回 false */
+
 const char* bsp_button_name(bsp_btn_t b);     /* 返回丝印名；没有该键返回 NULL */
 
 /* ── 自检汇报（实现在 lib/bsp_core/selftest.cpp，板级共用） ──
