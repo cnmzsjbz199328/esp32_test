@@ -37,3 +37,13 @@
 #define BSP_HAS_BATTERY         1
 #define BSP_HAS_PWR_LATCH       1
 #define BSP_HAS_WIFI            1
+
+// BLE v0.4 Capabilities (No IMU capability advertised)
+#define BSP_CAP_INPUT_REMOTE_KEY  1
+#define BSP_CAP_INPUT_REMOTE_TEXT 1
+#define BSP_CAP_CONFIG_WIFI       1
+#define BSP_CAP_CONFIG_VOLUME     1
+#define BSP_CAP_CONFIG_BRIGHTNESS 1
+#define BSP_CAP_UI_NAV            1
+#define BSP_CAP_APP_DEMO          1
+
