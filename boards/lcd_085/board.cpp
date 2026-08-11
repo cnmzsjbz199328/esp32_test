@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "bsp.h"
 #include "bsp_pins.h"
+#include "audio.h"
 #include <math.h>
 
 // 背光 PWM
@@ -52,6 +53,11 @@ void bsp_display_set_brightness(uint8_t brightness)
 {
     uint8_t duty = static_cast<uint8_t>((uint32_t)brightness * 255 / 100);
     bsp_backlight_brightness(duty);
+}
+
+void bsp_audio_set_volume(uint8_t volume)
+{
+    ::bsp_audio_set_volume(static_cast<int>(volume));
 }
 
 }  // extern "C"

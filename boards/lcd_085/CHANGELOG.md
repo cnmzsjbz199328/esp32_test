@@ -1,3 +1,23 @@
+# [0.11.1] - 2026-08-11
+
+修复 BLE `config.volume.set` 到板级音量实现之间的 C ABI 桥接。
+
+**级别判定**：PATCH（实现 bug 修复；不改变引脚值、`BSP_HAS_*` 或 v0.4 能力声明）。
+
+### 修复
+
+- `board.cpp` 新增 `bsp_audio_set_volume(uint8_t)` C ABI wrapper，转调既有 `bsp_audio_set_volume(int)`。
+- 目的：共享 BLE 层通过 `bsp.h` 的 C 接口设置音量时，不再落到 weak no-op 默认实现。
+
+### 验证
+
+- `pio run -e lcd_085` 通过。
+
+### 未验证 / 遗留
+
+- 本轮只做编译与 ABI 路径修复；未在实机上复听低/中/高三档音量差异。
+- 既有遗留项（电源锁存电池供电实战、充电检测、BLE 实机回归、四麦 TDM）不因本次修复关闭。
+
 # [0.11.0] - 2026-08-06
 
 重构后的固件**第一次真的在 0.85 实物上跑起来**。这是 FINDINGS.md §A1「当前最大的

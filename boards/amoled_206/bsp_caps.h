@@ -5,8 +5,8 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     15
-#define BSP_BOARD_VER_PATCH     1
+#define BSP_BOARD_VER_MINOR     16
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -35,7 +35,6 @@
 #define BSP_CAP_INPUT_REMOTE_TEXT 1
 #define BSP_CAP_CONFIG_WIFI       1
 #define BSP_CAP_CONFIG_VOLUME     1
-#define BSP_CAP_CONFIG_BRIGHTNESS 1
 #define BSP_CAP_UI_NAV            1
 #define BSP_CAP_APP_DEMO          1
 

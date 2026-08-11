@@ -1,3 +1,31 @@
+# [0.16.0] - 2026-08-11
+
+撤回 `config.brightness` 这个 BLE v0.4 能力声明，直到 AMOLED 亮度真正接入 CO5300/显示驱动 API。
+
+**级别判定**：本应 MAJOR ④（能力声明 1 -> 0），因本板仍为 draft，按 VERSIONING.md §3.1.1 记为 MINOR。
+
+### 撤回
+
+| 参数 | 旧值 | 新值 | 撤回理由 |
+|---|---|---|---|
+| `BSP_CAP_CONFIG_BRIGHTNESS` | 1 | 未定义 | `bsp_display_set_brightness(uint8_t)` 当前只是 ABI 占位，未驱动 AMOLED 亮度 API；继续广告会让 Cardputer 显示一个实际不生效的 Base Settings 项 |
+
+这是推断错，不是来源错：硬件有 AMOLED 显示能力，但 v0.4 能力名描述的是“已实现的固件行为”，不是“板上可能有这个外设”。
+
+### 修复
+
+- `bsp_audio_set_volume(uint8_t)` C ABI wrapper 改为转调既有 `bsp_audio_set_volume(int)`，避免 BLE `config.volume.set` 命中空实现。
+- `bsp_display_set_brightness(uint8_t)` 暂时保留为空占位，但由于能力已撤回，BLE 合法命令会返回 `UNSUPPORTED`。
+
+### 验证
+
+- `pio run -e amoled_206` 通过。
+
+### 未验证 / 遗留
+
+- AMOLED 显示亮度 API 仍未接入；接入并实机确认可见亮度变化前，不得恢复 `BSP_CAP_CONFIG_BRIGHTNESS`。
+- 音量 wrapper 已接到 ES8311 实现，但本轮没有实机复听低/中/高三档音量差异。
+
 # [0.15.1] - 2026-08-11
 
 冻结 AMOLED 水平仪动态小球显示问题；确认 `amoled_206` 基础外设功能测试到此阶段已完成。
