@@ -4,7 +4,7 @@
  * 这是本板唯一的引脚真值来源。新写任何代码都从这里取值，不要再抄文档。
  *
  * 【状态标记】
- *   [OK]     实机烧录验证通过，可直接信任 —— 本板一个都没有，没有实物
+ *   [OK]     实机烧录验证通过，可直接信任
  *   [REF]    来自官方原理图 或 官方示例代码（两者均为一手设计资料）
  *   [DOC]    仅来自 wiki 正文 / 外壳丝印图，未与原理图交叉核对
  *
@@ -42,12 +42,12 @@
 // ============================================================================
 // Touch — FT3168 I2C 电容触摸控制器 (I2C 地址 0x38)
 // ============================================================================
-#define BSP_PIN_TOUCH_SDA   15   // [REF] 原理图 TP_SDA + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SDA
-#define BSP_PIN_TOUCH_SCL   14   // [REF] 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL
-#define BSP_PIN_TOUCH_INT   38   // [REF] 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT
-#define BSP_PIN_TOUCH_RST   9    // [REF] 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET
-#define BSP_TOUCH_I2C_ADDR  0x38 // [REF] boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3168_DEVICE_ADDRESS=0x38
-#define BSP_FT3168_DEVICE_ID 0x03 // [REF] boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3x68_RD_DEVICE_ID 注释列 FT3168=0x03
+#define BSP_PIN_TOUCH_SDA   15   // [OK] 实机 FT3168 0x38 通讯与坐标读取通过 (SDA15)
+#define BSP_PIN_TOUCH_SCL   14   // [OK] 实机 FT3168 0x38 通讯与坐标读取通过 (SCL14)
+#define BSP_PIN_TOUCH_INT   38   // [OK] 实机触摸时 TP_INT 出现低电平/状态变化
+#define BSP_PIN_TOUCH_RST   9    // [OK] 实机 FT3168 reset 后 DeviceID=0x03 且 raw 坐标读取通过
+#define BSP_TOUCH_I2C_ADDR  0x38 // [OK] 实机 I2C 扫描与 FT3168 初始化通过 (0x38)
+#define BSP_FT3168_DEVICE_ID 0x03 // [OK] 实机读取 FT3168 DeviceID@0xA0 = 0x03
 #define BSP_TOUCH_I2C_FREQ_MAX 400000 // [REF] FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps"
 // ⚠️ I2C 地址 0x38 只有官方示例一个来源 —— FT3168 手册通篇未印出从机地址，
 //    只给了 A[6:0] 的传输格式。手册能背书的是速率上限，不是地址。
@@ -62,16 +62,23 @@
 // ============================================================================
 // Micro SD (TF) — SPI / SDMMC 模式 (1-bit / SPI)
 // ============================================================================
-#define BSP_PIN_SD_CMD      1    // [REF] 原理图 MOSI / 示例 SDMMC_CMD=1
-#define BSP_PIN_SD_CLK      2    // [REF] 原理图 SCK / 示例 SDMMC_CLK=2
-#define BSP_PIN_SD_D0       3    // [REF] 原理图 MISO / 示例 SDMMC_DATA=3
-#define BSP_PIN_SD_CS       17   // [REF] 原理图 SD_CS / 示例 SDMMC_CS=17
+#define BSP_PIN_SD_CMD      1    // [OK] 实机 SD_MMC 1-bit SDHC 29818MB rwOK (CMD1)
+#define BSP_PIN_SD_CLK      2    // [OK] 实机 SD_MMC 1-bit SDHC 29818MB rwOK (CLK2)
+#define BSP_PIN_SD_D0       3    // [OK] 实机 SD_MMC 1-bit SDHC 29818MB rwOK (D0)
+#define BSP_PIN_SD_CS       17   // [REF] 原理图 SD_CS / 示例 SDMMC_CS=17，官方 SD_MMC 挂载路径未使用
 
 // ============================================================================
 // 其它外设中断与信号
 // ============================================================================
 #define BSP_PIN_IMU_INT1    21   // [REF] 原理图 QMI_INT1
 #define BSP_PIN_RTC_INT     39   // [REF] 原理图 RTC_INT
+#define BSP_PCF85063_ADDR   0x51 // [REF] 官方 SensorLib PCF85063_SLAVE_ADDRESS
+#define BSP_PCF85063_RAM_REG 0x03 // [REF] 官方 SensorLib PCF85063_RAM_REG
+#define BSP_PCF85063_SEC_REG 0x04 // [REF] 官方 SensorLib PCF85063_SEC_REG
+#define BSP_QMI8658_ADDR    0x6B // [OK] 实机 I2C 扫描与 QMI8658 WHOAMI/raw 读取通过 (0x6B)
+#define BSP_QMI8658_CHIP_ID 0x05 // [OK] 实机 WHO_AM_I@0x00=0x05, 匹配 QMI8658C Datasheet Table 23
+#define BSP_QMI8658_ACC_LSB_PER_G 4096 // [OK] 实机静止 accel=1037mg, 匹配 QMI8658C Datasheet Table 7: +/-8g = 4096 LSB/g
+#define BSP_QMI8658_GYR_LSB_PER_DPS 64 // [REF] QMI8658C Datasheet CTRL3 +/-512dps = 64 LSB/dps
 
 // ============================================================================
 // 音频 Subsystem (ES8311 DAC + ES7210 ADC + NS4150B PA)
@@ -82,6 +89,12 @@
 #define BSP_PIN_I2S_DSDIN   40   // [REF] 原理图 I2S_DSDIN
 #define BSP_PIN_I2S_ASDOUT  42   // [REF] 原理图 I2S_ASDOUT
 #define BSP_PIN_PA_CTRL     46   // [REF] 原理图 PA_CTRL
+#define BSP_ES8311_ADDR     0x18 // [OK] 实机 ES8311 @0x18 初始化成功且 chip-id=0x8311
+#define BSP_ES8311_CHIP_ID1 0x83 // [OK] 实机 ES8311 REGISTER 0XFD=0x83, 匹配 datasheet default
+#define BSP_ES8311_CHIP_ID2 0x11 // [OK] 实机 ES8311 REGISTER 0XFE=0x11, 匹配 datasheet default
+#define BSP_ES7210_ADDR     0x40 // [OK] 实机 ES7210 @0x40 初始化成功且 I2S peak=7368
+#define BSP_I2S_RATE        16000 // [REF] 官方 ES8311 示例 EXAMPLE_SAMPLE_RATE=16000
+#define BSP_I2S_MCLK_MULT   256 // [REF] ES8311/ES7210 共用 MCLK = 256 * sample_rate
 
 // ============================================================================
 // USB / UART / 按键 / 电源

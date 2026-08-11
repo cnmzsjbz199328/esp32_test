@@ -1,3 +1,142 @@
+# [0.13.0] - 2026-08-11
+
+接入 ES8311 放音与 ES7210 麦克风基础链路，并增强 TP_INT 动态采样提示。
+
+**级别判定**：MINOR（draft 板新增 `bsp_audio_*` / `bsp_mic_*` 接口并打开音频能力宏；无引脚值修正）。
+
+### 变更
+
+- `audio.h/.cpp`：新增 ES8311 + I2S 全双工初始化、短音播放、PA_CTRL 使能与 ES8311 chip-id 读取。
+- `mic.cpp`：新增 ES7210 初始化、I2S RX 读取与 peak 电平采样。
+- `selftest.cpp`：新增 `Audio` / `Mic` 自检项；`Audio` 播放 1kHz，`Mic` 采样 peak，二者通过机器链路后仍先报 WARN，等待人工听感/说话确认。
+- `selftest.cpp`：`TpInt` 自检从单点 idle 升级为约 0.9 秒采样窗口，报告 `low/edge` 计数，方便开机时触摸观察中断脚变化。
+- `bsp_caps.h`：版本升为 v0.13.0，`BSP_HAS_AUDIO_OUT/IN` 由 0 置 1。
+- `docs/SOURCES.md` / `archive.json`：归档 ES8311/ES7210 手册与官方 ES8311 示例摘录。
+
+### 未验证 / 遗留
+
+- 已烧录 COM13 实机；ES8311 初始化通过：`[audio] ES8311 ready: 16000 Hz vol75 id8311`，`Audio` 自检为 `[WARN] Audio ES8311 id8311 1k tone, 需听感确认`。
+- ES7210 初始化通过：`[mic] ES7210 ready: MIC1+MIC2, gain=24dB`，`Mic` 自检读到 `peak7368`，但仍需人工说话/轻敲确认 peak 随声音变化。
+- TP_INT 动态采样本轮未触摸，日志为 `low0 edge0`；需要开机自检采样窗口内触摸，或在运行中看 `[tp] DOWN/UP ... int=`。
+- Audio / Mic 需要人工确认：听到 1kHz 与启动短音阶、对麦克风说话/轻敲时 peak 明显变化后，才能升级对应 I2S/PA/ASDOUT/DSDIN 引脚为 `[OK]`。
+- Power key / sleep / power off 仍未做基础外设测试。
+
+# [0.12.0] - 2026-08-11
+
+接入 TF 卡 1-bit SDMMC 基础读写自检。
+
+**级别判定**：MINOR（draft 板新增 `bsp_sd_*` 接口并打开 `BSP_HAS_SDCARD`；无引脚值修正）。
+
+### 变更
+
+- `sdcard.h/.cpp`：新增 `bsp_sd_init/deinit/ready/size_mb/type/rw_check`，按官方 `07_LVGL_SD_Test` 使用 `SD_MMC.setPins(CLK,CMD,D0)` + `begin("/sdcard", true)`。
+- `selftest.cpp`：新增 `SD` 自检项，挂载成功后写入/读回/删除小文件；挂载失败按 WARN 处理，避免“未插卡”误报硬件 FAIL。
+- `bsp_caps.h`：版本升为 v0.12.0，`BSP_HAS_SDCARD` 由 0 置 1。
+- `docs/SOURCES.md`：归档官方 SD_MMC 示例摘录，明确本板 SD 测试路径是 1-bit SDMMC，不使用 `SDMMC_CS`。
+
+### 未验证 / 遗留
+
+- 插入 TF 卡后已重跑 COM13 实机并通过：`[PASS] SD SDHC 29818MB rwOK`。`BSP_PIN_SD_CLK/CMD/D0` 已升为 `[OK]`。
+- `BSP_PIN_SD_CS=17` 仍保持 `[REF]`：官方示例定义该常量，但 `SD_MMC.setPins()` / `begin()` 路径未使用 CS。
+- Audio out / Mic in / power key 仍未做基础外设测试。
+
+# [0.11.0] - 2026-08-11
+
+接入 PCF85063 RTC 最小自检链路。
+
+**级别判定**：MINOR（draft 板新增 RTC 基础寄存器自检；无引脚值修正）。
+
+### 变更
+
+- `selftest.cpp`：新增 `RTC` 自检项，读取 PCF85063 时间寄存器两次，校验 BCD 范围、秒计数跳变与 OS 位。
+- `selftest.cpp`：用 PCF85063 RAM byte 做可逆写读恢复测试，不自动修改真实日期时间。
+- `bsp_caps.h`：版本升为 v0.11.0。
+- `bsp_pins.h` / `docs/SOURCES.md`：登记 PCF85063 地址与 RAM/seconds 寄存器常量的 `[REF]` 来源。
+
+### 未验证 / 遗留
+
+- 已烧录 COM13 实机：`[WARN] RTC 17:09:45 d08 m01 y00 +1s os1 ramOK`；PCF85063 0x51 时间寄存器可读、秒计数前进、RAM byte 可逆写读通过，但 OS 位为 1，说明时间可信度/掉电保持未通过，因此 RTC 整项保持 WARN。
+- RTC 授时准确性、掉电保持、RTC_INT(GPIO39) 闹钟/中断均未测；通过前 PCF85063 相关宏保持 `[REF]`。
+- SD / Audio out / Mic in / power key 仍未做基础外设测试。
+
+# [0.10.0] - 2026-08-11
+
+接入 QMI8658C IMU 最小轮询链路，并扩容 AMOLED 自检仪表盘。
+
+**级别判定**：MINOR（draft 板新增外设接口实现与能力宏 `BSP_HAS_IMU` 0→1；无引脚值修正）。
+
+### 变更
+
+- `imu.h/.cpp`：新增 `bsp_imu_init/ready/read/chip_ids/accel_mg`，读取 QMI8658C `WHO_AM_I@0x00`、加速度/陀螺 raw 数据，并用静止 1g 模长做基础机器判据。
+- `selftest.cpp`：新增 `IMU` 自检项，判定 `WHO_AM_I=0x05`，并报告 `|a|=<N>mg` 与 raw 加速度。
+- `bsp_caps.h`：版本升为 v0.10.0，新增 `BSP_HAS_IMU=1`。
+- `bsp_pins.h` / `docs/SOURCES.md`：登记 QMI8658C 地址、WHOAMI 与量程换算宏的来源；经实机日志确认后地址、WHOAMI 与加速度换算宏升为 `[OK]`。
+- `board.cpp`：AMOLED 自检 tile 压缩到可容纳 4 行项目，为 IMU/RTC/SD 后续项目预留空间。
+
+### 未验证 / 遗留
+
+- 已烧录 COM13 实机并通过：`[PASS] IMU QMI8658 id05 rev7C |a|=1037mg raw 2241,1064,-3421`。
+- IMU_INT(GPIO21) 未测；陀螺动态响应、轴向与屏幕坐标关系也未测，本项只证明身份、寄存器读取和静止重力模长。
+- RTC / SD / Audio out / Mic in / power key 仍未做基础外设测试。
+
+# [0.9.0] - 2026-08-11
+
+继续按圆角手表屏优化 AMOLED 自检仪表盘。
+
+**级别判定**：MINOR（draft 板 UI 行为升级，不改硬件引脚值）。
+
+### 变更
+
+- `board.cpp`：标题区整体下沉，并把屏幕端标题缩短为 `AMOLED` + `vX.Y.Z SELFTEST`；完整 build/version 字符串继续保留在串口日志。
+- `board.cpp`：新增按 y 位置动态计算左右 inset 的圆角几何 helper，作为后续 safe/full-bleed/warped 三层 UI 坐标策略的底层雏形。
+- `board.cpp`：压缩自检 tile 与汇总区高度，底部触摸状态条固定在更稳的可视区域内。
+
+### 未验证 / 遗留
+
+- 需要实机肉眼确认顶部标题已完全避开圆弧遮挡，3×3 状态格与底部触摸条无重叠。
+- 后续首页/launcher 可考虑 full-bleed 图标流或 warped layer；内部文字/按钮页面仍应默认使用 safe content layer。
+- IMU / RTC / SD / Audio out / Mic in / power key 仍未做基础外设测试。
+
+# [0.8.0] - 2026-08-11
+
+把 AMOLED 自检屏从串口日志镜像改成圆角手表屏友好的诊断仪表盘。
+
+**级别判定**：MINOR（draft 板 UI 行为升级，不改硬件引脚值）。
+
+### 变更
+
+- `board.cpp`：屏幕端不再逐行显示完整自检详情；`bsp_ui_printf()` 保留串口完整日志，同时把 `[PASS]/[WARN]/[FAIL]` 自检行语义化渲染成 3×3 状态格。
+- 顶部居中显示板卡/版本，底部用 3 个圆形计数徽章显示 PASS/WARN/FAIL 汇总；触摸实时坐标显示为底部 cyan 状态条。
+- UI 采用更大的圆角安全区，避免把关键文字放进四角裁切区；触摸点仍按原始坐标绘制，保留坐标判据真实性。
+
+### 未验证 / 遗留
+
+- 需要实机肉眼确认新版仪表盘在四角圆弧屏上无遮挡、无重叠、可读性足够。
+- IMU / RTC / SD / Audio out / Mic in / power key 仍未做基础外设测试。
+
+# [0.7.0] - 2026-08-11
+
+FT3168 Touch / TpInt 完成实机人工判读，并修正 AMOLED 最小 UI 的圆角安全区。
+
+**级别判定**：MINOR（draft 板 `[REF] -> [OK]` 升级：触摸引脚、I2C 地址与 DeviceID；同时有小范围 UI 行为修正）。
+
+### 实机验证通过 ([OK])
+
+- **FT3168 Touch (0x38)**：串口启动日志读取 `DeviceID@0xA0 = 0x03`，`[tp] DOWN/UP` 持续输出坐标；肉眼确认青色触点跟手，坐标方向左小右大、上小下大，触摸无花屏/卡死/重启。
+- **TP_INT (GPIO38)**：触摸过程中日志可见 `int=0/1` 状态变化，确认触摸低电平/状态变化成立。
+
+### 变更
+
+- `board.cpp`：AMOLED 最小 UI 新增可视安全区缩进，避开 2.06 寸 AMOLED 四角圆弧倒角导致的文字裁切；触摸点仍按原始坐标绘制，不对坐标判据做偏移。
+- `bsp_pins.h` / `docs/SOURCES.md` / `docs/hardware_config.md` / `docs/BOARD_MATRIX.md`：Touch SDA/SCL/INT/RST、`BSP_TOUCH_I2C_ADDR=0x38`、`BSP_FT3168_DEVICE_ID=0x03` 升级为 `[OK]` 并补实机证据。
+- `bsp_caps.h`：版本升为 v0.7.0。
+
+### 未验证 / 遗留
+
+- `Touch` / `TpInt` 自检行仍保持 WARN 语义：开机自检只能证明芯片应答和空闲电平，坐标跟手与 INT 触摸脉冲仍属于人眼/日志联判项。
+- AMOLED 四角存在圆弧倒角；后续新增 UI 时应沿用安全区，不要把关键文字放在裸坐标四角。
+- IMU / RTC / SD / Audio out / Mic in / power key 仍未做基础外设测试。
+
 # [0.6.0] - 2026-08-11
 
 补 AMOLED 最小屏幕 UI，并接入 FT3168 Touch 最小轮询链路。

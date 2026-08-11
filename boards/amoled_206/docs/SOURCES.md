@@ -21,9 +21,14 @@
 | 12 | Datasheet | AXP2101 (X-Powers) 充电规格，https://files.waveshare.com/wiki/common/X-power-AXP2101_SWcharge_V1.0.pdf | 2026-08-06 | archive/amoled_206/X-power-AXP2101_SWcharge_V1.0.pdf | 否（已入仓，本轮未判读） |
 | 13 | 官方示例 | axp2101_demo_init.cpp（摘自官方 Demo repo 05_LVGL_AXP2101_ADC_Data） | 2026-08-11 | boards/amoled_206/docs/refs/demo/axp2101_demo_init.cpp | 是（AXP2101 0x34 初始化与 5 通道 ADC 测量使能序列，官方代码对 ALDO/BLDO 保持默认未改动电压） |
 | 14 | 官方示例 | Arduino_FT3x68 touch notes（摘自官方 Demo repo Arduino_DriveBus 与 Arduino LVGL 示例） | 2026-08-11 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md | 是（FT3168 地址、DeviceID、坐标寄存器、power mode 与复位时序） |
+| 15 | Datasheet | QMI8658C Datasheet，https://files.waveshare.com/wiki/common/QMI8658C.pdf | 2026-08-11 | archive/amoled_206/QMI8658C.pdf | 是（WHO_AM_I、CTRL1/2/3/7、输出寄存器与 ±8g/±512dps 换算） |
+| 16 | Datasheet + 官方示例 | PCF85063 Datasheet，https://files.waveshare.com/wiki/common/Pcf85063atl1118-NdPQpTGE-loeW7GbZ7.pdf；官方 SensorLib `PCF85063Constants.h` | 2026-08-11 | archive/amoled_206/Pcf85063atl1118-NdPQpTGE-loeW7GbZ7.pdf | 是（RTC I2C 地址、RAM byte、秒/分/时/日/月/年 BCD 寄存器与 OS 位） |
+| 17 | 官方示例 | SD_MMC notes（摘自官方 Demo repo 07_LVGL_SD_Test） | 2026-08-11 | boards/amoled_206/docs/refs/demo/sd_mmc_notes.md | 是（`SD_MMC.setPins(CLK,CMD,D0)` 与 `begin("/sdcard", true)`，确认 1-bit SDMMC 挂载路径） |
+| 18 | Datasheet + 官方示例 | ES8311 Datasheet，https://files.waveshare.com/wiki/common/ES8311.DS.pdf；ES8311 audio notes（摘自官方 Demo repo 08_ES8311） | 2026-08-11 | archive/amoled_206/ES8311.DS.pdf | 是（ES8311 地址、0xFD/0xFE chip-id、16kHz/16-bit I2S 初始化路径） |
+| 19 | Datasheet | ES7210 Datasheet，https://files.waveshare.com/wiki/common/ES7210-datasheet.pdf | 2026-08-11 | archive/amoled_206/ES7210-datasheet.pdf | 部分（11 页产品简介；无 chip-id 寄存器表，ES7210 身份仍靠官方资源点名与 0x40 在线） |
 
 > 原原理图 PDF 入库在 [docs/refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf](refs/ESP32-S3-Touch-AMOLED-2.06-Schematic-V1.0.pdf)。
-> 7 份 Wiki PDF 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
+> Wiki PDF 与 datasheet 原件存放在 `archive/amoled_206/`，清单为 [refs/archive.json](refs/archive.json)。
 > 校验跑 `python tools/harvest_pdf.py --verify amoled_206`。
 
 ## 2. 未能获取的资料
@@ -35,11 +40,11 @@
 | FT3168 **寄存器映射** | 手册已取（§1 #11），通读完毕；官方 Arduino_FT3x68 源码摘要已入库（§1 #14） | 手册给出 I2C 接口规格（≤400 kbps）与引脚定义，但**通篇未印出从机地址**，也没有寄存器表；0x38 与坐标寄存器来自官方 Arduino 示例源码 |
 | AXP2101 PMIC 判读 | 手册已入仓（§1 #12），本轮未读 | **电池分压系数仍未知。** 本板是 PMIC 电源管理，电量经 AXP2101 读取而非 GPIO 分压，**不要照抄 lcd_085 的 ×3.0** |
 | PCB 板载丝印实物照片 | 无实物 | 外壳与 PCB 丝印标记无法实物核对 |
-| 实物 | 无 | 全表无一 `[OK]`，本板永远停在 v0.x draft |
+| 实物 | 2026-08-11 已接入 COM13 / MAC 28:84:85:90:bf:ac，并完成 Touch/TpInt 人工观察 | Touch 坐标跟手、方向正常、TP_INT 触摸低电平/状态变化已确认；圆角遮挡导致 UI 需安全区缩进 |
 
 ## 3. 关键参数来源对照
 
-`[REF]` 在本板指「官方原理图 或 官方示例代码」。本板无实物，无一项 `[OK]`。
+`[REF]` 在本板指「官方原理图 或 官方示例代码」。`[OK]` 必须同时有实机日志和肉眼/测量判据。
 
 | 参数 | 值 | 来源 | 位置 |
 |---|---|---|---|
@@ -53,28 +58,41 @@
 | BSP_PIN_AMOLED_TE | 13 | 原理图 | 原理图 LCD_TE |
 | BSP_AMOLED_QSPI_FREQ_MAX | 50000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Write MIN 20ns + Note 3 |
 | BSP_AMOLED_QSPI_READ_FREQ_MAX | 10000000 | Datasheet | CO5300 Datasheet V0.00 §6.4 TSCYC Read MIN 100ns |
-| BSP_PIN_TOUCH_SDA | 15 | 原理图+示例 | 原理图 TP_SDA + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SDA |
-| BSP_PIN_TOUCH_SCL | 14 | 原理图+示例 | 原理图 TP_SCL + 示例 boards/amoled_206/docs/refs/demo/pin_config.h IIC_SCL |
-| BSP_PIN_TOUCH_INT | 38 | 原理图+示例 | 原理图 TP_INT + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_INT |
-| BSP_PIN_TOUCH_RST | 9 | 原理图+示例 | 原理图 TP_RESET + 示例 boards/amoled_206/docs/refs/demo/pin_config.h TP_RESET |
-| BSP_TOUCH_I2C_ADDR | 0x38 | 官方示例 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3168_DEVICE_ADDRESS=0x38 |
-| BSP_FT3168_DEVICE_ID | 0x03 | 官方示例 | boards/amoled_206/docs/refs/demo/ft3x68_touch_notes.md: FT3x68_RD_DEVICE_ID 注释列 FT3168=0x03 |
+| BSP_PIN_TOUCH_SDA | 15 | 原理图+示例+实机 | 实机 FT3168 0x38 通讯与坐标读取通过 (SDA15) |
+| BSP_PIN_TOUCH_SCL | 14 | 原理图+示例+实机 | 实机 FT3168 0x38 通讯与坐标读取通过 (SCL14) |
+| BSP_PIN_TOUCH_INT | 38 | 原理图+示例+实机 | 实机触摸时 TP_INT 出现低电平/状态变化 |
+| BSP_PIN_TOUCH_RST | 9 | 原理图+示例+实机 | 实机 FT3168 reset 后 DeviceID=0x03 且 raw 坐标读取通过 |
+| BSP_TOUCH_I2C_ADDR | 0x38 | 官方示例+实机 | 实机 I2C 扫描与 FT3168 初始化通过 (0x38) |
+| BSP_FT3168_DEVICE_ID | 0x03 | 官方示例+实机 | 实机读取 FT3168 DeviceID@0xA0 = 0x03 |
 | BSP_TOUCH_I2C_FREQ_MAX | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
 | BSP_PIN_I2C_SDA | 15 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
 | BSP_PIN_I2C_SCL | 14 | 原理图 | 实机 I2C 扫描通过 (0x18/0x34/0x38/0x40/0x51/0x6B) |
 | BSP_I2C_FREQ | 400000 | Datasheet | FT3168 Datasheet: "Serial interfaces: I2C slave, up to 400Kbps" |
-| BSP_PIN_SD_CMD | 1 | 原理图+示例 | 原理图 MOSI / 示例 SDMMC_CMD=1 |
-| BSP_PIN_SD_CLK | 2 | 原理图+示例 | 原理图 SCK / 示例 SDMMC_CLK=2 |
-| BSP_PIN_SD_D0 | 3 | 原理图+示例 | 原理图 MISO / 示例 SDMMC_DATA=3 |
-| BSP_PIN_SD_CS | 17 | 原理图+示例 | 原理图 SD_CS / 示例 SDMMC_CS=17 |
+| BSP_PIN_SD_CMD | 1 | 原理图+示例+实机 | 实机 SD_MMC 1-bit SDHC 29818MB rwOK (CMD1) |
+| BSP_PIN_SD_CLK | 2 | 原理图+示例+实机 | 实机 SD_MMC 1-bit SDHC 29818MB rwOK (CLK2) |
+| BSP_PIN_SD_D0 | 3 | 原理图+示例+实机 | 实机 SD_MMC 1-bit SDHC 29818MB rwOK (D0) |
+| BSP_PIN_SD_CS | 17 | 原理图+示例 | 原理图 SD_CS / 示例 SDMMC_CS=17，官方 SD_MMC 挂载路径未使用 |
 | BSP_PIN_IMU_INT1 | 21 | 原理图 | 原理图 QMI_INT1 |
 | BSP_PIN_RTC_INT | 39 | 原理图 | 原理图 RTC_INT |
+| BSP_PCF85063_ADDR | 0x51 | 官方 SensorLib | 官方 SensorLib PCF85063_SLAVE_ADDRESS |
+| BSP_PCF85063_RAM_REG | 0x03 | 官方 SensorLib | 官方 SensorLib PCF85063_RAM_REG |
+| BSP_PCF85063_SEC_REG | 0x04 | 官方 SensorLib | 官方 SensorLib PCF85063_SEC_REG |
+| BSP_QMI8658_ADDR | 0x6B | 官方文档+实机 | 实机 I2C 扫描与 QMI8658 WHOAMI/raw 读取通过 (0x6B) |
+| BSP_QMI8658_CHIP_ID | 0x05 | Datasheet+实机 | 实机 WHO_AM_I@0x00=0x05, 匹配 QMI8658C Datasheet Table 23 |
+| BSP_QMI8658_ACC_LSB_PER_G | 4096 | Datasheet+实机 | 实机静止 accel=1037mg, 匹配 QMI8658C Datasheet Table 7: +/-8g = 4096 LSB/g |
+| BSP_QMI8658_GYR_LSB_PER_DPS | 64 | Datasheet | QMI8658C Datasheet CTRL3 +/-512dps = 64 LSB/dps |
 | BSP_PIN_I2S_MCLK | 16 | 原理图 | 原理图 I2S_MCLK |
 | BSP_PIN_I2S_SCLK | 41 | 原理图 | 原理图 I2S_SCLK |
 | BSP_PIN_I2S_LRCK | 45 | 原理图 | 原理图 I2S_LRCK |
 | BSP_PIN_I2S_DSDIN | 40 | 原理图 | 原理图 I2S_DSDIN |
 | BSP_PIN_I2S_ASDOUT | 42 | 原理图 | 原理图 I2S_ASDOUT |
 | BSP_PIN_PA_CTRL | 46 | 原理图 | 原理图 PA_CTRL |
+| BSP_ES8311_ADDR | 0x18 | 官方文档+实机 | 实机 ES8311 @0x18 初始化成功且 chip-id=0x8311 |
+| BSP_ES8311_CHIP_ID1 | 0x83 | Datasheet+实机 | 实机 ES8311 REGISTER 0XFD=0x83, 匹配 datasheet default |
+| BSP_ES8311_CHIP_ID2 | 0x11 | Datasheet+实机 | 实机 ES8311 REGISTER 0XFE=0x11, 匹配 datasheet default |
+| BSP_ES7210_ADDR | 0x40 | 官方文档+实机 | 实机 ES7210 @0x40 初始化成功且 I2S peak=7368 |
+| BSP_I2S_RATE | 16000 | 官方示例 | 官方 ES8311 示例 EXAMPLE_SAMPLE_RATE=16000 |
+| BSP_I2S_MCLK_MULT | 256 | Datasheet+驱动 | ES8311/ES7210 共用 MCLK = 256 * sample_rate |
 | BSP_PIN_USB_N | 19 | 原理图 | 原理图 USB_N |
 | BSP_PIN_USB_P | 20 | 原理图 | 原理图 USB_P |
 | BSP_PIN_UART_TX | 43 | 原理图 | 原理图 U0TXD |
@@ -103,8 +121,8 @@ v0.1.0 的 `bsp_pins.h` 中，AMOLED 引脚被错记为 CS=9, SCK=10, D0=11, D1=
 2. **AMOLED 驱动 IC 型号与初始化寄存器序列**：驱动 IC 为 **CO5300**（QSPI 总线，分辨率 410x502）。初始化关键寄存器为：`0x11` (SLPOUT), `0xFE` (0x00 Page Select), `0xC4` (0x80 SPI Mode Ctrl), `0x3A` (0x55 16-bit RGB565 format), `0x53` (0x20 CTRL Display1), `0x63` (0xFF Brightness HBM), `0x29` (DISPON), `0x51` (0xD0 Normal Brightness), `0x58` (0x00 CE off)。
 3. **触摸控制器型号**：触摸控制器为 **FT3168**（I2C 地址 0x38），引脚为 SDA=15, SCL=14, INT=38, RST=9。
    v0.6.0 起 `bsp_caps.h` 的 `BSP_HAS_TOUCH` 重新置 1：这次不是“有外设就声明能力”，
-   而是 `touch.cpp/.h` 已提供 `bsp_touch_init/ready/read/raw/monitor`。坐标方向、边界与 INT 行为仍需实机手指判读，
-   未经实机日志和肉眼确认前，触摸引脚与寄存器路径仍保持 `[REF]`。
+   而是 `touch.cpp/.h` 已提供 `bsp_touch_init/ready/read/raw/monitor`。2026-08-11 实机日志确认 `DeviceID@0xA0=0x03`，
+   触摸 `[tp] DOWN/UP` 坐标随手指变化；肉眼确认左小右大、上小下大、跟手正常，TP_INT 触摸时出现低电平/状态变化。
 4. **PMIC 型号与电池分压**：电源管理芯片为 **AXP2101**（I2C 地址 0x34），
    内置 14-bit ADC，可测量 VBUS / VBAT / SYS_V / TS 四路。
    **本板不存在外部 GPIO 电池分压电阻网络**，绝对不定义或套用 0.85 板的 `×3.0` 外部分压系数！

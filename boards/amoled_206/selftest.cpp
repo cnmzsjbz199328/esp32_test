@@ -6,6 +6,9 @@
 #include "bsp.h"
 #include "bsp_pins.h"
 #include "touch.h"
+#include "imu.h"
+#include "sdcard.h"
+#include "audio.h"
 
 static XPowersAXP2101 s_pmic;
 static bool s_pmic_ready = false;
@@ -138,7 +141,190 @@ void test_touch_int(void)
     }
 
     const int idle = digitalRead(BSP_PIN_TOUCH_INT);
+    uint16_t low = 0;
+    uint16_t edges = 0;
+    int last = idle;
+    const uint32_t until = millis() + 900;
+    while (millis() < until) {
+        const int v = digitalRead(BSP_PIN_TOUCH_INT);
+        if (v == LOW) low++;
+        if (v != last) {
+            edges++;
+            last = v;
+        }
+        delay(2);
+    }
     bsp_selftest_report(BSP_SELFTEST_WARN,
-                        "TpInt", "IO%d idle=%d, 触摸时应见低脉冲/状态变化",
-                        BSP_PIN_TOUCH_INT, idle);
+                        "TpInt", "IO%d idle=%d low%u edge%u, 采样窗内触摸可见变化",
+                        BSP_PIN_TOUCH_INT, idle, low, edges);
+}
+
+void test_imu(void)
+{
+    if (strstr(s_i2c_post_scan, "6B") == NULL && strstr(s_i2c_pre_scan, "6B") == NULL) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "QMI8658 0x%02X 未扫描到", BSP_QMI8658_ADDR);
+        return;
+    }
+
+    if (!bsp_imu_init()) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "QMI8658 0x%02X 初始化失败", BSP_QMI8658_ADDR);
+        return;
+    }
+
+    uint8_t id0 = 0, id1 = 0;
+    if (!bsp_imu_chip_ids(&id0, &id1)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "WHOAMI 读取失败");
+        return;
+    }
+    if (id0 != BSP_QMI8658_CHIP_ID) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "WHOAMI %02X != 期望 %02X",
+                            id0, BSP_QMI8658_CHIP_ID);
+        return;
+    }
+
+    bsp_imu_raw_t raw;
+    if (!bsp_imu_read(&raw)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "IMU", "身份确认但 raw 读失败");
+        return;
+    }
+
+    const uint32_t mg = bsp_imu_accel_mg(16);
+    const bool gravity_ok = (mg >= 850 && mg <= 1150);
+    bsp_selftest_report(gravity_ok ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "IMU", "QMI8658 id%02X rev%02X |a|=%umg raw %d,%d,%d",
+                        id0, id1, (unsigned)mg, raw.ax, raw.ay, raw.az);
+}
+
+static uint8_t bcd_to_u8(uint8_t v)
+{
+    return (uint8_t)(((v >> 4) * 10) + (v & 0x0F));
+}
+
+static bool bcd_in_range(uint8_t v, uint8_t max)
+{
+    return (v & 0x0F) <= 9 && ((v >> 4) & 0x0F) <= 9 && bcd_to_u8(v) <= max;
+}
+
+static bool pcf_read(uint8_t reg, uint8_t* out, size_t len)
+{
+    Wire.begin(BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL, BSP_I2C_FREQ);
+    Wire.beginTransmission(BSP_PCF85063_ADDR);
+    Wire.write(reg);
+    if (Wire.endTransmission(false) != 0) return false;
+    if (Wire.requestFrom((int)BSP_PCF85063_ADDR, (int)len) != (int)len) return false;
+    for (size_t i = 0; i < len; i++) out[i] = Wire.read();
+    return true;
+}
+
+static bool pcf_write_reg(uint8_t reg, uint8_t value)
+{
+    Wire.begin(BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL, BSP_I2C_FREQ);
+    Wire.beginTransmission(BSP_PCF85063_ADDR);
+    Wire.write(reg);
+    Wire.write(value);
+    return Wire.endTransmission() == 0;
+}
+
+void test_rtc(void)
+{
+    if (strstr(s_i2c_post_scan, "51") == NULL && strstr(s_i2c_pre_scan, "51") == NULL) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "RTC", "PCF85063 0x%02X 未扫描到", BSP_PCF85063_ADDR);
+        return;
+    }
+
+    uint8_t a[7] = {0};
+    uint8_t b[7] = {0};
+    if (!pcf_read(BSP_PCF85063_SEC_REG, a, sizeof(a))) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "RTC", "time read-fail");
+        return;
+    }
+    delay(1100);
+    if (!pcf_read(BSP_PCF85063_SEC_REG, b, sizeof(b))) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "RTC", "time read2-fail");
+        return;
+    }
+
+    uint8_t ram_old = 0;
+    uint8_t ram_new = 0;
+    const bool ram_ok = pcf_read(BSP_PCF85063_RAM_REG, &ram_old, 1) &&
+                        pcf_write_reg(BSP_PCF85063_RAM_REG, (uint8_t)(ram_old ^ 0xA5)) &&
+                        pcf_read(BSP_PCF85063_RAM_REG, &ram_new, 1) &&
+                        pcf_write_reg(BSP_PCF85063_RAM_REG, ram_old) &&
+                        ram_new == (uint8_t)(ram_old ^ 0xA5);
+
+    const uint8_t sec_a = a[0] & 0x7F;
+    const uint8_t sec_b = b[0] & 0x7F;
+    const bool os = (a[0] & 0x80) || (b[0] & 0x80);
+    const bool valid = bcd_in_range(sec_a, 59) && bcd_in_range(sec_b, 59) &&
+                       bcd_in_range(a[1] & 0x7F, 59) && bcd_in_range(b[1] & 0x7F, 59) &&
+                       bcd_in_range(a[2] & 0x3F, 23) && bcd_in_range(b[2] & 0x3F, 23) &&
+                       bcd_in_range(a[3] & 0x3F, 31) && bcd_in_range(b[3] & 0x3F, 31) &&
+                       bcd_in_range(a[5] & 0x1F, 12) && bcd_in_range(b[5] & 0x1F, 12) &&
+                       bcd_in_range(a[6], 99) && bcd_in_range(b[6], 99);
+    const uint8_t sa = bcd_to_u8(sec_a);
+    const uint8_t sb = bcd_to_u8(sec_b);
+    const uint8_t delta = (uint8_t)((sb + 60 - sa) % 60);
+
+    Serial.printf("[probe] RTC raw %02X %02X %02X %02X %02X %02X %02X -> %02X %02X %02X %02X %02X %02X %02X delta%u os%d ram%s\n",
+                  a[0], a[1], a[2], a[3], a[4], a[5], a[6],
+                  b[0], b[1], b[2], b[3], b[4], b[5], b[6],
+                  delta, os ? 1 : 0, ram_ok ? "OK" : "BAD");
+
+    if (!valid) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "RTC", "bcd-invalid raw%02X%02X%02X", b[2], b[1], b[0]);
+        return;
+    }
+
+    const bool tick_ok = (delta >= 1 && delta <= 3);
+    bsp_selftest_report((tick_ok && ram_ok && !os) ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "RTC", "%02u:%02u:%02u d%02u m%02u y%02u +%us os%d ram%s",
+                        bcd_to_u8(b[2] & 0x3F), bcd_to_u8(b[1] & 0x7F), sb,
+                        bcd_to_u8(b[3] & 0x3F), bcd_to_u8(b[5] & 0x1F), bcd_to_u8(b[6]),
+                        delta, os ? 1 : 0, ram_ok ? "OK" : "BAD");
+}
+
+void test_sd(void)
+{
+    if (!bsp_sd_init()) {
+        bsp_selftest_report(BSP_SELFTEST_WARN, "SD", "mount failed (no card?)");
+        return;
+    }
+
+    const uint64_t mb = bsp_sd_size_mb();
+    const bool rw = bsp_sd_rw_check();
+    bsp_selftest_report(rw ? BSP_SELFTEST_PASS : BSP_SELFTEST_WARN,
+                        "SD", "%s %lluMB rw%s", bsp_sd_type(),
+                        (unsigned long long)mb, rw ? "OK" : "FAIL");
+    bsp_sd_deinit();
+}
+
+void test_audio(void)
+{
+    uint8_t id1 = 0, id2 = 0;
+    if (!bsp_audio_ready() && !bsp_audio_init(BSP_I2S_RATE, 65)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Audio", "ES8311 init-fail");
+        return;
+    }
+    bsp_audio_chip_id(&id1, &id2);
+    bsp_audio_tone(1000, 350, 28);
+    const bool id_ok = (id1 == BSP_ES8311_CHIP_ID1 && id2 == BSP_ES8311_CHIP_ID2);
+    bsp_selftest_report(id_ok ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
+                        "Audio", "ES8311 id%02X%02X 1k tone, 需听感确认",
+                        id1, id2);
+}
+
+void test_mic(void)
+{
+    if (!bsp_mic_ready() && !bsp_mic_init(24)) {
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "Mic", "ES7210 init-fail");
+        return;
+    }
+    uint16_t peak = 0;
+    for (uint8_t i = 0; i < 12; i++) {
+        const uint16_t p = bsp_mic_peak_level();
+        if (p > peak) peak = p;
+        delay(40);
+    }
+    bsp_selftest_report(peak ? BSP_SELFTEST_WARN : BSP_SELFTEST_FAIL,
+                        "Mic", "ES7210 peak%u, 需说话/敲击确认", peak);
 }
