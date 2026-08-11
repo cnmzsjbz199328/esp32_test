@@ -19,7 +19,12 @@ NimBLECharacteristic* s_response = nullptr;
 NimBLECharacteristic* s_state = nullptr;
 uint32_t s_last_state_notify = 0;
 
+uint32_t s_runner_score = 0;
+int16_t s_racing_speed = 0;
+int16_t s_racing_steer = 0;
+
 String device_id()
+
 {
     const uint64_t mac = ESP.getEfuseMac();
     char id[20];
@@ -58,7 +63,33 @@ void add_capabilities(JsonArray caps)
 #if BSP_HAS_WIFI
     caps.add(ecp::CAP_WIFI);
 #endif
+// BLE v0.4 capability exports
+#if defined(BSP_CAP_INPUT_REMOTE_KEY) && BSP_CAP_INPUT_REMOTE_KEY
+    caps.add(ecp::CAP_INPUT_REMOTE_KEY);
+#endif
+#if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
+    caps.add(ecp::CAP_INPUT_REMOTE_TEXT);
+#endif
+#if defined(BSP_CAP_INPUT_REMOTE_IMU) && BSP_CAP_INPUT_REMOTE_IMU
+    caps.add(ecp::CAP_INPUT_REMOTE_IMU);
+#endif
+#if defined(BSP_CAP_CONFIG_WIFI) && BSP_CAP_CONFIG_WIFI
+    caps.add(ecp::CAP_CONFIG_WIFI);
+#endif
+#if defined(BSP_CAP_CONFIG_VOLUME) && BSP_CAP_CONFIG_VOLUME
+    caps.add(ecp::CAP_CONFIG_VOLUME);
+#endif
+#if defined(BSP_CAP_CONFIG_BRIGHTNESS) && BSP_CAP_CONFIG_BRIGHTNESS
+    caps.add(ecp::CAP_CONFIG_BRIGHTNESS);
+#endif
+#if defined(BSP_CAP_UI_NAV) && BSP_CAP_UI_NAV
+    caps.add(ecp::CAP_UI_NAV);
+#endif
+#if defined(BSP_CAP_APP_DEMO) && BSP_CAP_APP_DEMO
+    caps.add(ecp::CAP_APP_DEMO);
+#endif
 }
+
 
 // The banner form of the version string leads with the board id, which the
 // identity object already carries in `type` right next to it.  Repeating it
@@ -102,7 +133,38 @@ void fill_state(JsonObject state)
     battery["level"] = bsp_battery_level();
     battery["charging"] = bsp_charge_raw();
 #endif
+
+#if BSP_HAS_WIFI
+    ecp::settings::WifiCredentials creds;
+    JsonObject wifi_st = state["wifi"].to<JsonObject>();
+    if (ecp::settings::get_wifi_credentials(creds)) {
+        wifi_st["configured"] = true;
+        wifi_st["ssid"] = creds.ssid;
+    } else {
+        wifi_st["configured"] = false;
+    }
+#endif
+
+#if defined(BSP_CAP_CONFIG_VOLUME) && BSP_CAP_CONFIG_VOLUME
+    JsonObject settings = state["settings"].to<JsonObject>();
+    settings["volume"] = ecp::settings::get_volume();
+#endif
+#if defined(BSP_CAP_CONFIG_BRIGHTNESS) && BSP_CAP_CONFIG_BRIGHTNESS
+    if (!state["settings"].is<JsonObjectConst>()) {
+        state["settings"].to<JsonObject>();
+    }
+    state["settings"]["brightness"] = ecp::settings::get_brightness();
+#endif
+
+
+#if defined(BSP_CAP_APP_DEMO) && BSP_CAP_APP_DEMO
+    JsonObject app = state["app"].to<JsonObject>();
+    app["runner_score"] = s_runner_score;
+    app["racing_speed"] = s_racing_speed;
+    app["racing_steer"] = s_racing_steer;
+#endif
 }
+
 
 String state_payload()
 {
@@ -329,6 +391,11 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
         }
     }
 #if defined(BSP_CAP_INPUT_REMOTE_KEY)
+    if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
+        if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
+            s_runner_score++;
+        }
+    }
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_KEY);
@@ -362,11 +429,17 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_IMU)
+    int16_t ay = request["ay"].as<int16_t>();
+    s_racing_steer = ay / 10;
+    if (s_racing_steer > 45) s_racing_steer = 45;
+    if (s_racing_steer < -45) s_racing_steer = -45;
+    s_racing_speed = 60;
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_IMU);
 #endif
 }
+
 
 void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
 {
