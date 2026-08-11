@@ -22,6 +22,16 @@ constexpr const char* OP_UI_MESSAGE = "ui.message";
 constexpr const char* OP_DISPLAY_CLEAR = "display.clear";
 constexpr const char* OP_LED_SET = "led.set";
 constexpr const char* OP_DEVICE_REBOOT = "device.reboot";
+constexpr const char* OP_DEVICE_POWEROFF = "device.poweroff";
+// BLE v0.4 extensions
+constexpr const char* OP_INPUT_KEY = "input.key";
+constexpr const char* OP_INPUT_TEXT = "input.text";
+constexpr const char* OP_INPUT_IMU = "input.imu";
+constexpr const char* OP_CONFIG_WIFI_SET = "config.wifi.set";
+constexpr const char* OP_CONFIG_WIFI_CLEAR = "config.wifi.clear";
+constexpr const char* OP_CONFIG_VOLUME_SET = "config.volume.set";
+constexpr const char* OP_CONFIG_BRIGHTNESS_SET = "config.brightness.set";
+
 constexpr const char* CODE_OK = "OK";
 constexpr const char* CODE_BAD_REQUEST = "BAD_REQUEST";
 constexpr const char* CODE_UNKNOWN_COMMAND = "UNKNOWN_COMMAND";
@@ -38,4 +48,14 @@ constexpr const char* CAP_SDCARD    = "storage.sd";
 constexpr const char* CAP_BATTERY   = "battery";
 constexpr const char* CAP_IMU       = "imu";
 constexpr const char* CAP_WIFI      = "wifi";
+// BLE v0.4 capability extensions
+constexpr const char* CAP_INPUT_REMOTE_KEY  = "input.remote.key";
+constexpr const char* CAP_INPUT_REMOTE_TEXT = "input.remote.text";
+constexpr const char* CAP_INPUT_REMOTE_IMU  = "input.remote.imu";
+constexpr const char* CAP_CONFIG_WIFI       = "config.wifi";
+constexpr const char* CAP_CONFIG_VOLUME     = "config.volume";
+constexpr const char* CAP_CONFIG_BRIGHTNESS = "config.brightness";
+constexpr const char* CAP_UI_NAV            = "ui.nav";
+constexpr const char* CAP_APP_DEMO          = "app.demo";
 }  // namespace ecp
+

@@ -221,6 +221,44 @@ async def run(args: argparse.Namespace) -> None:
             lambda item: item.get("rid") == 111 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
             "device.reboot missing confirm",
         )
+        await write_and_expect(
+            b'{"v":1,"rid":112,"op":"device.poweroff"}',
+            lambda item: item.get("rid") == 112 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "device.poweroff missing confirm",
+        )
+
+
+        # v0.4 command malformed input checks
+        await write_and_expect(
+            b'{"v":1,"rid":120,"op":"input.key","key":"invalid_key","event":"press"}',
+            lambda item: item.get("rid") == 120 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "input.key invalid key",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":121,"op":"input.text","session":""}',
+            lambda item: item.get("rid") == 121 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "input.text missing session",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":122,"op":"input.imu"}',
+            lambda item: item.get("rid") == 122 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "input.imu missing payload",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":123,"op":"config.wifi.set"}',
+            lambda item: item.get("rid") == 123 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "config.wifi.set missing ssid",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":124,"op":"config.volume.set","volume":150}',
+            lambda item: item.get("rid") == 124 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "config.volume.set out of range",
+        )
+        await write_and_expect(
+            b'{"v":1,"rid":125,"op":"config.brightness.set","brightness":-1}',
+            lambda item: item.get("rid") == 125 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "config.brightness.set out of range",
+        )
         if args.reboot:
             await write_and_expect(
                 b'{"v":1,"rid":112,"op":"device.reboot","confirm":true}',

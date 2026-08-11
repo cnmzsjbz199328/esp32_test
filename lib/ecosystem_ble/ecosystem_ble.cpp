@@ -6,6 +6,7 @@
 
 #include "bsp.h"
 #include "ecosystem_protocol.h"
+#include "nvs_settings.h"
 
 #if BSP_HAS_BATTERY
 uint32_t bsp_battery_mv(void);
@@ -289,6 +290,148 @@ void handle_device_reboot(uint32_t rid, JsonDocument& request)
     esp_restart();
 }
 
+void handle_device_poweroff(uint32_t rid, JsonDocument& request)
+{
+    const bool confirm = request["confirm"] | false;
+    if (!confirm) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "confirm:true required");
+        return;
+    }
+    notify_empty_ok(rid);
+    // Allow NimBLE stack time to transmit the OK notification before shutting down hardware
+    delay(300);
+    bsp_power_off();
+}
+
+
+void handle_input_key(uint32_t rid, JsonDocument& request)
+{
+    const char* key = request["key"] | "";
+    const char* event = request["event"] | "";
+    if (key[0] == '\0' || event[0] == '\0') {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "key and event required");
+        return;
+    }
+    bool valid_key = (strcmp(key, "up") == 0 || strcmp(key, "down") == 0 || strcmp(key, "left") == 0 ||
+                      strcmp(key, "right") == 0 || strcmp(key, "enter") == 0 || strcmp(key, "back") == 0 ||
+                      strcmp(key, "space") == 0 || strcmp(key, "action") == 0 || strcmp(key, "char") == 0);
+    bool valid_event = (strcmp(event, "down") == 0 || strcmp(event, "up") == 0 ||
+                        strcmp(event, "repeat") == 0 || strcmp(event, "press") == 0);
+    if (!valid_key || !valid_event) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "invalid key or event");
+        return;
+    }
+    if (strcmp(key, "char") == 0) {
+        const char* ch = request["char"] | "";
+        if (ch[0] == '\0') {
+            notify_response(rid, false, ecp::CODE_BAD_REQUEST, "char payload required");
+            return;
+        }
+    }
+#if defined(BSP_CAP_INPUT_REMOTE_KEY)
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_KEY);
+#endif
+}
+
+void handle_input_text(uint32_t rid, JsonDocument& request)
+{
+    const char* session = request["session"] | "";
+    const char* text = request["text"] | "";
+    if (session[0] == '\0') {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "session required");
+        return;
+    }
+    if (strlen(text) > 96) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "text exceeds 96 bytes");
+        return;
+    }
+#if defined(BSP_CAP_INPUT_REMOTE_TEXT)
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_TEXT);
+#endif
+}
+
+void handle_input_imu(uint32_t rid, JsonDocument& request)
+{
+    if (!request["seq"].is<uint32_t>() || !request["ax"].is<int>() ||
+        !request["ay"].is<int>() || !request["az"].is<int>()) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "seq, ax, ay, az required");
+        return;
+    }
+#if defined(BSP_CAP_INPUT_REMOTE_IMU)
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_IMU);
+#endif
+}
+
+void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
+{
+    const char* ssid = request["ssid"] | "";
+    const char* pass = request["password"] | "";
+    if (ssid[0] == '\0') {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "ssid required");
+        return;
+    }
+#if BSP_HAS_WIFI
+    ecp::settings::set_wifi_credentials(ssid, pass);
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_WIFI_SET);
+#endif
+}
+
+void handle_config_wifi_clear(uint32_t rid, JsonDocument&)
+{
+#if BSP_HAS_WIFI
+    ecp::settings::clear_wifi_credentials();
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_WIFI_CLEAR);
+#endif
+}
+
+void handle_config_volume_set(uint32_t rid, JsonDocument& request)
+{
+    if (!request["volume"].is<int>()) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "volume 0..100 required");
+        return;
+    }
+    int vol = request["volume"].as<int>();
+    if (vol < 0 || vol > 100) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "volume out of range");
+        return;
+    }
+#if BSP_HAS_AUDIO_OUT
+    ecp::settings::set_volume(static_cast<uint8_t>(vol));
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_VOLUME_SET);
+#endif
+}
+
+void handle_config_brightness_set(uint32_t rid, JsonDocument& request)
+{
+    if (!request["brightness"].is<int>()) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "brightness 0..100 required");
+        return;
+    }
+    int bright = request["brightness"].as<int>();
+    if (bright < 0 || bright > 100) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "brightness out of range");
+        return;
+    }
+#if BSP_HAS_DISPLAY
+    ecp::settings::set_brightness(static_cast<uint8_t>(bright));
+    notify_empty_ok(rid);
+#else
+    notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_BRIGHTNESS_SET);
+#endif
+}
+
 struct CommandEntry {
     const char* op;
     CommandHandler handler;
@@ -301,7 +444,17 @@ const CommandEntry COMMANDS[] = {
     {ecp::OP_DISPLAY_CLEAR, handle_display_clear},
     {ecp::OP_LED_SET, handle_led_set},
     {ecp::OP_DEVICE_REBOOT, handle_device_reboot},
+    {ecp::OP_DEVICE_POWEROFF, handle_device_poweroff},
+    {ecp::OP_INPUT_KEY, handle_input_key},
+
+    {ecp::OP_INPUT_TEXT, handle_input_text},
+    {ecp::OP_INPUT_IMU, handle_input_imu},
+    {ecp::OP_CONFIG_WIFI_SET, handle_config_wifi_set},
+    {ecp::OP_CONFIG_WIFI_CLEAR, handle_config_wifi_clear},
+    {ecp::OP_CONFIG_VOLUME_SET, handle_config_volume_set},
+    {ecp::OP_CONFIG_BRIGHTNESS_SET, handle_config_brightness_set},
 };
+
 
 const CommandEntry* find_command(const char* op)
 {
