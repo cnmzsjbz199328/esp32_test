@@ -89,6 +89,19 @@ const ActionItem s_actions[] = {
 };
 constexpr size_t NUM_ACTIONS = sizeof(s_actions) / sizeof(s_actions[0]);
 
+bool has_capability(const char* capability);
+
+bool action_supported(const ActionItem& act)
+{
+    if (strcmp(act.op, ecp::OP_UI_MESSAGE) == 0 || strcmp(act.op, ecp::OP_DISPLAY_CLEAR) == 0) {
+        return has_capability(ecp::CAP_DISPLAY);
+    }
+    if (strcmp(act.op, ecp::OP_LED_SET) == 0) {
+        return has_capability(ecp::CAP_RGB_LED);
+    }
+    return true;
+}
+
 String short_label(const String& name)
 {
     if (!name.startsWith("ECO-")) return name;
@@ -495,6 +508,80 @@ void render_scan()
     s_canvas.print("A/D ROTATE");
 }
 
+void render_fallback_scan()
+{
+    size_t count;
+    Node snapshot[MAX_NODES];
+    portENTER_CRITICAL(&s_nodes_mux);
+    count = s_node_count;
+    for (size_t i = 0; i < count; ++i) snapshot[i] = s_nodes[i];
+    portEXIT_CRITICAL(&s_nodes_mux);
+
+    M5Cardputer.Display.fillScreen(COLOR_BG);
+    M5Cardputer.Display.setTextSize(1);
+    M5Cardputer.Display.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+    M5Cardputer.Display.setCursor(0, 0);
+    M5Cardputer.Display.printf("ECO CONSOLE %u node%s\n", (unsigned)count, count == 1 ? "" : "s");
+
+    if (count == 0) {
+        M5Cardputer.Display.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+        M5Cardputer.Display.setCursor(0, 24);
+        M5Cardputer.Display.print("Scanning BLE ECO Nodes...");
+        return;
+    }
+
+    if (s_cursor >= count) s_cursor = 0;
+    const size_t rows = count < MAX_NODES ? count : MAX_NODES;
+    for (size_t i = 0; i < rows; ++i) {
+        const bool selected = (i == s_cursor);
+        M5Cardputer.Display.setTextColor(selected ? COLOR_BG : COLOR_TEXT_SUB,
+                                         selected ? COLOR_TEXT_WHITE : COLOR_BG);
+        M5Cardputer.Display.setCursor(0, 16 + static_cast<int>(i) * 10);
+        M5Cardputer.Display.printf("%c %u %-16s %4d", selected ? '>' : ' ', (unsigned)(i + 1),
+                                   snapshot[i].label, snapshot[i].rssi);
+    }
+
+    M5Cardputer.Display.setTextColor(COLOR_CYAN, COLOR_BG);
+    M5Cardputer.Display.setCursor(0, 124);
+    M5Cardputer.Display.print("ENT open  A/D move  r rescan");
+}
+
+void render_fallback_device()
+{
+    M5Cardputer.Display.fillScreen(COLOR_BG);
+    M5Cardputer.Display.setTextSize(1);
+    M5Cardputer.Display.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+    M5Cardputer.Display.setCursor(0, 0);
+    M5Cardputer.Display.printf("%s\n", s_dev_label.c_str());
+
+    M5Cardputer.Display.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+    M5Cardputer.Display.setCursor(0, 12);
+    M5Cardputer.Display.printf("%s\n", s_state_line.c_str());
+    M5Cardputer.Display.setCursor(0, 24);
+    M5Cardputer.Display.printf("Caps: %s\n", s_dev_caps.isEmpty() ? "reading..." : s_dev_caps.c_str());
+
+    for (size_t i = 0; i < NUM_ACTIONS; ++i) {
+        const ActionItem& act = s_actions[i];
+        const bool selected = (i == s_action_cursor);
+        const bool supported = action_supported(act);
+        M5Cardputer.Display.setTextColor(selected ? COLOR_BG : (supported ? COLOR_TEXT_SUB : COLOR_BORDER_DASH),
+                                         selected ? (supported ? COLOR_CYAN : COLOR_RED) : COLOR_BG);
+        M5Cardputer.Display.setCursor(0, 42 + static_cast<int>(i) * 10);
+        M5Cardputer.Display.printf("%c%s %s", selected ? '>' : ' ', act.key_label, act.name);
+    }
+
+    M5Cardputer.Display.setTextColor(s_waiting_for_response ? COLOR_AMBER : s_last_response_color, COLOR_BG);
+    M5Cardputer.Display.setCursor(0, 124);
+    if (s_waiting_for_response) {
+        M5Cardputer.Display.printf("> %s ... %lums", s_pending_op.c_str(),
+                                   (unsigned long)(millis() - s_request_sent_at));
+    } else if (!s_last_response.isEmpty()) {
+        M5Cardputer.Display.print(s_last_response);
+    } else {
+        M5Cardputer.Display.print("Ready  ` back");
+    }
+}
+
 void render_device()
 {
     s_canvas.fillScreen(COLOR_BG);
@@ -506,20 +593,22 @@ void render_device()
     for (size_t i = 0; i < NUM_ACTIONS; ++i) {
         int y = START_Y + i * ITEM_H;
         bool is_active = (i == s_action_cursor);
+        bool is_supported = action_supported(s_actions[i]);
 
         if (is_active) {
-            s_canvas.drawRect(2, y, 54, ITEM_H - 2, COLOR_BLUE);
-            s_canvas.fillRect(3, y + 1, 52, ITEM_H - 4, 0x1275);
-            s_canvas.setTextColor(COLOR_TEXT_WHITE, 0x1275);
+            s_canvas.drawRect(2, y, 54, ITEM_H - 2, is_supported ? COLOR_BLUE : COLOR_RED);
+            s_canvas.fillRect(3, y + 1, 52, ITEM_H - 4, is_supported ? 0x1275 : 0x1800);
+            s_canvas.setTextColor(is_supported ? COLOR_TEXT_WHITE : COLOR_TEXT_SUB, is_supported ? 0x1275 : 0x1800);
         } else {
-            s_canvas.setTextColor(COLOR_TEXT_MUTED, COLOR_BG);
+            s_canvas.setTextColor(is_supported ? COLOR_TEXT_MUTED : COLOR_BORDER_DASH, COLOR_BG);
         }
 
         s_canvas.setTextSize(1);
         s_canvas.setCursor(6, y + 4);
         s_canvas.printf("%s", s_actions[i].name);
 
-        s_canvas.setTextColor(is_active ? COLOR_CYAN : COLOR_BORDER_DASH, is_active ? 0x1275 : COLOR_BG);
+        s_canvas.setTextColor(is_active && is_supported ? COLOR_CYAN : COLOR_BORDER_DASH,
+                              is_active ? (is_supported ? 0x1275 : 0x1800) : COLOR_BG);
         s_canvas.setCursor(44, y + 4);
         s_canvas.printf("%s", s_actions[i].key_label);
     }
@@ -568,7 +657,14 @@ void render_device()
 
 void render()
 {
-    if (!s_canvas_ready) return;
+    if (!s_canvas_ready) {
+        if (s_page == Page::Scan) {
+            render_fallback_scan();
+        } else {
+            render_fallback_device();
+        }
+        return;
+    }
 
     if (s_page == Page::Scan) {
         render_scan();
@@ -606,18 +702,18 @@ void trigger_selected_action()
 {
     if (s_action_cursor >= NUM_ACTIONS) return;
     const ActionItem& act = s_actions[s_action_cursor];
+    if (!action_supported(act)) {
+        s_last_response = String("unsupported ") + act.name;
+        s_last_response_color = COLOR_RED;
+        s_status = "unsupported";
+        return;
+    }
     if (strcmp(act.op, ecp::OP_UI_MESSAGE) == 0) {
-        if (has_capability(ecp::CAP_DISPLAY)) {
-            send_command(ecp::OP_UI_MESSAGE, "\"message\":\"hello from Cardputer\"");
-        }
+        send_command(ecp::OP_UI_MESSAGE, "\"message\":\"hello from Cardputer\"");
     } else if (strcmp(act.op, ecp::OP_DISPLAY_CLEAR) == 0) {
-        if (has_capability(ecp::CAP_DISPLAY)) {
-            send_command(ecp::OP_DISPLAY_CLEAR);
-        }
+        send_command(ecp::OP_DISPLAY_CLEAR);
     } else if (strcmp(act.op, ecp::OP_LED_SET) == 0) {
-        if (has_capability(ecp::CAP_RGB_LED)) {
-            send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
-        }
+        send_command(ecp::OP_LED_SET, "\"r\":0,\"g\":48,\"b\":16");
     } else {
         send_command(act.op);
     }
