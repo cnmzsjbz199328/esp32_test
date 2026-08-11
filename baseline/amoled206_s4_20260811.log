@@ -1,0 +1,37 @@
+Board: Waveshare ESP32-S3-Touch-AMOLED-2.06 (amoled_206)
+Date: 2026-08-11
+Port: COM13
+MAC: 28:84:85:90:bf:ac
+Phase: Phase 4 (AMOLED Display Lighting & 5-Pattern Visual Calibration)
+
+[Serial Output]
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x2b (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420a2c36
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x4bc
+load:0x403c9700,len:0xbd8
+load:0x403cc700,len:0x2a0c
+entry 0x403c98d0
+amoled_206 v0.5.0 (draft) / api 1.0 / built Aug 11 2026
+[amoled] gfx->begin() OK (20MHz QSPI)
+[amoled] 提示：即将运行 5 组屏幕判读图案...
+[pattern 1/5] 全屏 RGB 刷屏
+[pattern 2/5] 四角 20px 方块 + 中心十字
+[pattern 3/5] 四边 2px 边框
+[pattern 4/5] 顶部横向/左侧纵向 RGB 渐变
+[pattern 5/5] 阳性对照 (正中粗白条) -> 阴性对照 (全黑)
+[amoled] 5 组图案演示完成
+[ui] clear
+amoled_206 v0.5.0 (draft) / api 1.0 / built Aug 11 2026
+[PASS] Flash  32.0MB
+[PASS] PSRAM  8386231 B (8.0MB) rw1023KB OK
+[PASS] WiFi   4 APs, RSSI -51
+[PASS] USB    CDC/JTAG serial alive
+[PASS] I2C    预扫 6 器件: 18 34 38 40 51 6B 
+[PASS] PMIC   ID=0x4A VBUS=5035mV VBAT=4120mV SYS=4353mV
+[PASS] I2C-PWR 开轨后扫 6 器件: 18 34 38 40 51 6B 
+7 PASS / 0 WARN / 0 FAIL
+[ecp] advertising name=ECO-amoled_206-858428 service=7e0d0001-7b83-4b74-9d5c-6b5851120001

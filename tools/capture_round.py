@@ -4,6 +4,13 @@ from serial.tools import list_ports
 port = sys.argv[1] if len(sys.argv) > 1 else "COM11"
 secs = float(sys.argv[2]) if len(sys.argv) > 2 else 90.0
 
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding='utf-8', errors='replace')
+    except (AttributeError, ValueError):
+        pass
+
+
 # 本板走 ESP32-S3 内置 USB-Serial-JTAG（esptool 报 "USB mode: USB-Serial/JTAG"）。
 # 四条约束，前四次抓取各踩中一条：
 #  1) HWCDC 只在主机置位 DTR 后才推字节 —— DTR=False 抓到一片空白。
