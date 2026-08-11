@@ -259,6 +259,33 @@ async def run(args: argparse.Namespace) -> None:
             lambda item: item.get("rid") == 125 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
             "config.brightness.set out of range",
         )
+
+        # v0.4 capability-gated valid success path tests
+        if "input.remote.key" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":130,"op":"input.key","key":"action","event":"press"}',
+                lambda item: item.get("rid") == 130 and item.get("ok") is True and item.get("code") == "OK",
+                "input.key valid action",
+            )
+        if "input.remote.text" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":131,"op":"input.text","session":"wifi.ssid","text":"TestAP","final":false}',
+                lambda item: item.get("rid") == 131 and item.get("ok") is True and item.get("code") == "OK",
+                "input.text session step",
+            )
+        if "config.volume" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":132,"op":"config.volume.set","volume":60}',
+                lambda item: item.get("rid") == 132 and item.get("ok") is True and item.get("code") == "OK",
+                "config.volume.set valid",
+            )
+        if "config.brightness" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":133,"op":"config.brightness.set","brightness":80}',
+                lambda item: item.get("rid") == 133 and item.get("ok") is True and item.get("code") == "OK",
+                "config.brightness.set valid",
+            )
+
         if args.reboot:
             await write_and_expect(
                 b'{"v":1,"rid":112,"op":"device.reboot","confirm":true}',

@@ -333,7 +333,7 @@ void state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, boo
 
 void render();
 
-void send_command(const char* op, const char* params = nullptr)
+void send_command_obj(const char* op, JsonObjectConst extra_params = JsonObjectConst())
 {
     if (!s_command || s_waiting_for_response) return;
     s_pending_rid++;
@@ -345,31 +345,64 @@ void send_command(const char* op, const char* params = nullptr)
     s_status = String("sending ") + op;
     render();
 
-    String request = String("{\"v\":1,\"rid\":") + s_pending_rid + ",\"op\":\"" + op + "\"";
-    if (params && params[0] != '\0') {
-        request += ",";
-        request += params;
+    JsonDocument doc;
+    doc["v"] = ecp::PROTOCOL_VERSION;
+    doc["rid"] = s_pending_rid;
+    doc["op"] = op;
+
+    if (!extra_params.isNull()) {
+        for (JsonPairConst kv : extra_params) {
+            doc[kv.key()] = kv.value();
+        }
     }
-    request += "}";
+
+    String request;
+    serializeJson(doc, request);
     s_command->writeValue(std::string(request.c_str()), true);
+}
+
+void send_command(const char* op, const char* json_params_str = nullptr)
+{
+    if (!json_params_str || json_params_str[0] == '\0') {
+        send_command_obj(op);
+        return;
+    }
+    JsonDocument param_doc;
+    String full_json = String("{") + json_params_str + "}";
+    if (!deserializeJson(param_doc, full_json)) {
+        send_command_obj(op, param_doc.as<JsonObjectConst>());
+    } else {
+        send_command_obj(op);
+    }
 }
 
 void send_key_event(const ecp::cardputer::KeyEvent& ev)
 {
-    String params = String("\"key\":\"") + ev.key + "\",\"event\":\"" + ev.event + "\"";
+    JsonDocument doc;
+    doc["key"] = ev.key;
+    doc["event"] = ev.event;
     if (strcmp(ev.key, "char") == 0 && ev.char_val != '\0') {
-        params += String(",\"char\":\"") + ev.char_val + "\"";
+        char ch_buf[2] = {ev.char_val, '\0'};
+        doc["char"] = ch_buf;
     }
-    send_command(ecp::OP_INPUT_KEY, params.c_str());
+    send_command_obj(ecp::OP_INPUT_KEY, doc.as<JsonObjectConst>());
 }
 
 void send_imu_sample(const ecp::cardputer::ImuSample& sample)
 {
-    String params = String("\"seq\":") + sample.seq +
-                    ",\"ax\":" + sample.ax + ",\"ay\":" + sample.ay + ",\"az\":" + sample.az +
-                    ",\"gx\":" + sample.gx + ",\"gy\":" + sample.gy + ",\"gz\":" + sample.gz;
-    send_command(ecp::OP_INPUT_IMU, params.c_str());
+    if (s_waiting_for_response) return; // Non-blocking skip for 10Hz stream
+    JsonDocument doc;
+    doc["seq"] = sample.seq;
+    doc["ax"] = sample.ax;
+    doc["ay"] = sample.ay;
+    doc["az"] = sample.az;
+    doc["gx"] = sample.gx;
+    doc["gy"] = sample.gy;
+    doc["gz"] = sample.gz;
+
+    send_command_obj(ecp::OP_INPUT_IMU, doc.as<JsonObjectConst>());
 }
+
 
 void disconnect_peer()
 {
@@ -725,8 +758,10 @@ void trigger_settings_action(char c, bool is_enter)
         idx++;
         if (s_settings_cursor == idx) { // Apply
             if (is_enter && !s_wifi_ssid_input.isEmpty()) {
-                String params = String("\"ssid\":\"") + s_wifi_ssid_input + "\",\"password\":\"" + s_wifi_pass_input + "\"";
-                send_command(ecp::OP_CONFIG_WIFI_SET, params.c_str());
+                JsonDocument doc;
+                doc["ssid"] = s_wifi_ssid_input;
+                doc["password"] = s_wifi_pass_input;
+                send_command_obj(ecp::OP_CONFIG_WIFI_SET, doc.as<JsonObjectConst>());
             }
             return;
         }
@@ -741,8 +776,9 @@ void trigger_settings_action(char c, bool is_enter)
                 s_current_volume = (s_current_volume <= 90) ? s_current_volume + 10 : 100;
             }
             if (is_enter || c == 'a' || c == 'd' || c == ',' || c == '/') {
-                String params = String("\"volume\":") + s_current_volume;
-                send_command(ecp::OP_CONFIG_VOLUME_SET, params.c_str());
+                JsonDocument doc;
+                doc["volume"] = s_current_volume;
+                send_command_obj(ecp::OP_CONFIG_VOLUME_SET, doc.as<JsonObjectConst>());
             }
             return;
         }
@@ -757,8 +793,9 @@ void trigger_settings_action(char c, bool is_enter)
                 s_current_brightness = (s_current_brightness <= 90) ? s_current_brightness + 10 : 100;
             }
             if (is_enter || c == 'a' || c == 'd' || c == ',' || c == '/') {
-                String params = String("\"brightness\":") + s_current_brightness;
-                send_command(ecp::OP_CONFIG_BRIGHTNESS_SET, params.c_str());
+                JsonDocument doc;
+                doc["brightness"] = s_current_brightness;
+                send_command_obj(ecp::OP_CONFIG_BRIGHTNESS_SET, doc.as<JsonObjectConst>());
             }
             return;
         }
@@ -795,6 +832,12 @@ void handle_device_key(char c, bool is_enter, bool is_backspace)
             s_action_cursor = (s_action_cursor + 1) % NUM_ACTIONS;
         } else if (is_enter) {
             trigger_selected_action();
+        } else {
+            // Map physical key to semantic event and publish to node
+            ecp::cardputer::KeyEvent ev;
+            if (ecp::cardputer::map_cardputer_key(c, is_enter, ev)) {
+                send_key_event(ev);
+            }
         }
     } else if (s_device_tab == DeviceTab::Settings) {
         if (c == ';' || c == 'w') {
@@ -855,6 +898,14 @@ void loop()
     M5Cardputer.update();
     handle_keys();
 
+    // Response timeout check to prevent permanent lockup
+    if (s_waiting_for_response && (millis() - s_request_sent_at > RESPONSE_TIMEOUT_MS)) {
+        s_waiting_for_response = false;
+        s_last_response = "ERR TIMEOUT";
+        s_last_response_color = COLOR_RED;
+        s_status = "timeout";
+    }
+
     if (s_disconnected) {
         s_disconnected = false;
         disconnect_peer();
@@ -871,3 +922,4 @@ void loop()
     render();
     delay(20);
 }
+

@@ -4,9 +4,16 @@
 #include <ArduinoJson.h>
 #include <NimBLEDevice.h>
 
+#include <WiFi.h>
+
 #include "bsp.h"
 #include "ecosystem_protocol.h"
 #include "nvs_settings.h"
+
+// Weak declarations for optional board hardware APIs
+extern "C" void __attribute__((weak)) bsp_audio_set_volume(int volume) {}
+extern "C" void __attribute__((weak)) bsp_backlight(bool on) {}
+
 
 #if BSP_HAS_BATTERY
 uint32_t bsp_battery_mv(void);
@@ -24,8 +31,11 @@ int16_t s_racing_speed = 0;
 int16_t s_racing_steer = 0;
 uint32_t s_epaper_page = 1;
 
+String s_temp_wifi_ssid;
+String s_temp_wifi_pass;
 
 String device_id()
+
 
 {
     const uint64_t mac = ESP.getEfuseMac();
@@ -142,10 +152,18 @@ void fill_state(JsonObject state)
     if (ecp::settings::get_wifi_credentials(creds)) {
         wifi_st["configured"] = true;
         wifi_st["ssid"] = creds.ssid;
+        bool connected = (WiFi.status() == WL_CONNECTED);
+        wifi_st["connected"] = connected;
+        if (connected) {
+            wifi_st["ip"] = WiFi.localIP().toString();
+            wifi_st["rssi"] = WiFi.RSSI();
+        }
     } else {
         wifi_st["configured"] = false;
+        wifi_st["connected"] = false;
     }
 #endif
+
 
 #if defined(BSP_CAP_CONFIG_VOLUME) && BSP_CAP_CONFIG_VOLUME
     JsonObject settings = state["settings"].to<JsonObject>();
@@ -398,15 +416,26 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
     if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
         if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
             s_runner_score++;
+#if BSP_HAS_DISPLAY
+            bsp_ui_printf("[RUNNER] JUMP! Score: %u\n", s_runner_score);
+            bsp_ui_flush();
+#endif
         }
     } else if (strcmp(key, "left") == 0) {
         if (s_epaper_page > 1) s_epaper_page--;
+#if BSP_HAS_DISPLAY
+        bsp_ui_printf("[PAGE] Screen Page %u\n", s_epaper_page);
+        bsp_ui_flush();
+#endif
     } else if (strcmp(key, "right") == 0) {
         s_epaper_page++;
+#if BSP_HAS_DISPLAY
+        bsp_ui_printf("[PAGE] Screen Page %u\n", s_epaper_page);
+        bsp_ui_flush();
+#endif
     }
     notify_empty_ok(rid);
 #else
-
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_KEY);
 #endif
 }
@@ -424,6 +453,31 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_TEXT)
+    const bool final = request["final"] | false;
+    if (strcmp(session, "wifi.ssid") == 0) {
+        s_temp_wifi_ssid = text;
+    } else if (strcmp(session, "wifi.password") == 0) {
+        s_temp_wifi_pass = text;
+    }
+#if BSP_HAS_DISPLAY
+    if (strcmp(session, "wifi.password") == 0) {
+        bsp_ui_printf("[TEXT] %s: *****\n", session);
+    } else {
+        bsp_ui_printf("[TEXT] %s: %s\n", session, text);
+    }
+    bsp_ui_flush();
+#endif
+
+    if (final && session[0] != '\0') {
+        if (strncmp(session, "wifi.", 5) == 0 && !s_temp_wifi_ssid.isEmpty()) {
+#if BSP_HAS_WIFI
+            ecp::settings::set_wifi_credentials(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
+            WiFi.mode(WIFI_STA);
+            WiFi.begin(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
+            Serial.printf("[ecp] Text session final. Triggered WiFi connect to %s\n", s_temp_wifi_ssid.c_str());
+#endif
+        }
+    }
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_TEXT);
@@ -443,12 +497,19 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
     if (s_racing_steer > 45) s_racing_steer = 45;
     if (s_racing_steer < -45) s_racing_steer = -45;
     s_racing_speed = 60;
+#if BSP_HAS_DISPLAY
+    static uint32_t last_imu_ui = 0;
+    if (millis() - last_imu_ui > 500) {
+        last_imu_ui = millis();
+        bsp_ui_printf("[RACING] Steer:%ddeg Spd:%d\n", s_racing_steer, s_racing_speed);
+        bsp_ui_flush();
+    }
+#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_IMU);
 #endif
 }
-
 
 void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
 {
@@ -460,6 +521,13 @@ void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
     }
 #if BSP_HAS_WIFI
     ecp::settings::set_wifi_credentials(ssid, pass);
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(ssid, pass);
+    Serial.printf("[ecp] WiFi config set. Connecting to SSID: %s\n", ssid);
+#if BSP_HAS_DISPLAY
+    bsp_ui_printf("[WIFI] Connecting to %s...\n", ssid);
+    bsp_ui_flush();
+#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_WIFI_SET);
@@ -470,6 +538,11 @@ void handle_config_wifi_clear(uint32_t rid, JsonDocument&)
 {
 #if BSP_HAS_WIFI
     ecp::settings::clear_wifi_credentials();
+    WiFi.disconnect(true, true);
+#if BSP_HAS_DISPLAY
+    bsp_ui_printf("[WIFI] Configuration cleared\n");
+    bsp_ui_flush();
+#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_WIFI_CLEAR);
@@ -489,6 +562,11 @@ void handle_config_volume_set(uint32_t rid, JsonDocument& request)
     }
 #if BSP_HAS_AUDIO_OUT
     ecp::settings::set_volume(static_cast<uint8_t>(vol));
+    bsp_audio_set_volume(vol);
+#if BSP_HAS_DISPLAY
+    bsp_ui_printf("[AUDIO] Volume set: %d%%\n", vol);
+    bsp_ui_flush();
+#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_VOLUME_SET);
@@ -508,11 +586,17 @@ void handle_config_brightness_set(uint32_t rid, JsonDocument& request)
     }
 #if BSP_HAS_DISPLAY
     ecp::settings::set_brightness(static_cast<uint8_t>(bright));
+#if BSP_HAS_BACKLIGHT
+    bsp_backlight(bright > 0);
+#endif
+    bsp_ui_printf("[DISP] Brightness set: %d%%\n", bright);
+    bsp_ui_flush();
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_BRIGHTNESS_SET);
 #endif
 }
+
 
 struct CommandEntry {
     const char* op;
