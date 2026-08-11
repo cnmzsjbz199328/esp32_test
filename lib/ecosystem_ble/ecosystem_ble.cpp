@@ -22,6 +22,8 @@ uint32_t s_last_state_notify = 0;
 uint32_t s_runner_score = 0;
 int16_t s_racing_speed = 0;
 int16_t s_racing_steer = 0;
+uint32_t s_epaper_page = 1;
+
 
 String device_id()
 
@@ -162,7 +164,9 @@ void fill_state(JsonObject state)
     app["runner_score"] = s_runner_score;
     app["racing_speed"] = s_racing_speed;
     app["racing_steer"] = s_racing_steer;
+    app["page"] = s_epaper_page;
 #endif
+
 }
 
 
@@ -395,9 +399,14 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
         if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
             s_runner_score++;
         }
+    } else if (strcmp(key, "left") == 0) {
+        if (s_epaper_page > 1) s_epaper_page--;
+    } else if (strcmp(key, "right") == 0) {
+        s_epaper_page++;
     }
     notify_empty_ok(rid);
 #else
+
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_KEY);
 #endif
 }
