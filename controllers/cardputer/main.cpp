@@ -394,7 +394,11 @@ void send_key_event(const ecp::cardputer::KeyEvent& ev)
 
 void send_imu_sample(const ecp::cardputer::ImuSample& sample)
 {
-    if (s_waiting_for_response) return; // Non-blocking skip for 10Hz stream
+    if (s_waiting_for_response) {
+        s_imu_drop_count++;
+        return;
+    }
+    s_imu_sent_count++;
     JsonDocument doc;
     doc["seq"] = sample.seq;
     doc["ax"] = sample.ax;
@@ -417,6 +421,7 @@ void disconnect_peer()
     s_page = Page::Scan;
     s_status = "scanning";
     s_imu_active = false;
+    s_remote_mode = false;
     start_scan(true);
 }
 
@@ -716,38 +721,6 @@ void render()
 }
 
 // ------------------------------------------------------------------ Input Handling
-
-void send_imu_sample(const ecp::cardputer::ImuSample& sample)
-{
-    if (s_waiting_for_response) {
-        s_imu_drop_count++;
-        return;
-    }
-    s_imu_sent_count++;
-    JsonDocument doc;
-    doc["seq"] = sample.seq;
-    doc["ax"] = sample.ax;
-    doc["ay"] = sample.ay;
-    doc["az"] = sample.az;
-    doc["gx"] = sample.gx;
-    doc["gy"] = sample.gy;
-    doc["gz"] = sample.gz;
-
-    send_command_obj(ecp::OP_INPUT_IMU, doc.as<JsonObjectConst>());
-}
-
-void disconnect_peer()
-{
-    if (s_client && s_client->isConnected()) s_client->disconnect();
-    s_command = nullptr;
-    s_response_char = nullptr;
-    s_link_mtu = 0;
-    s_page = Page::Scan;
-    s_status = "scanning";
-    s_imu_active = false;
-    s_remote_mode = false;
-    start_scan(true);
-}
 
 void trigger_selected_action()
 {

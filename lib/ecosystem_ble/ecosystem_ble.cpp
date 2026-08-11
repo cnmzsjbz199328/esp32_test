@@ -408,7 +408,7 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
             return;
         }
     }
-#if defined(BSP_CAP_INPUT_REMOTE_KEY)
+#if defined(BSP_CAP_INPUT_REMOTE_KEY) && BSP_CAP_INPUT_REMOTE_KEY
     if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
         if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
             s_runner_score++;
@@ -448,7 +448,7 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "text exceeds 96 bytes");
         return;
     }
-#if defined(BSP_CAP_INPUT_REMOTE_TEXT)
+#if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
     const bool final = request["final"] | false;
     if (strcmp(session, "wifi.ssid") == 0) {
         s_temp_wifi_ssid = text;
@@ -487,7 +487,7 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "seq, ax, ay, az required");
         return;
     }
-#if defined(BSP_CAP_INPUT_REMOTE_IMU)
+#if defined(BSP_CAP_INPUT_REMOTE_IMU) && BSP_CAP_INPUT_REMOTE_IMU
     int16_t ay = request["ay"].as<int16_t>();
     s_racing_steer = ay / 10;
     if (s_racing_steer > 45) s_racing_steer = 45;
@@ -515,7 +515,7 @@ void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "ssid required");
         return;
     }
-#if BSP_HAS_WIFI
+#if defined(BSP_CAP_CONFIG_WIFI) && BSP_CAP_CONFIG_WIFI
     ecp::settings::set_wifi_credentials(ssid, pass);
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, pass);
@@ -532,7 +532,7 @@ void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
 
 void handle_config_wifi_clear(uint32_t rid, JsonDocument&)
 {
-#if BSP_HAS_WIFI
+#if defined(BSP_CAP_CONFIG_WIFI) && BSP_CAP_CONFIG_WIFI
     ecp::settings::clear_wifi_credentials();
     WiFi.disconnect(true, true);
 #if BSP_HAS_DISPLAY
@@ -556,7 +556,7 @@ void handle_config_volume_set(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "volume out of range");
         return;
     }
-#if BSP_HAS_AUDIO_OUT
+#if defined(BSP_CAP_CONFIG_VOLUME) && BSP_CAP_CONFIG_VOLUME
     ecp::settings::set_volume(static_cast<uint8_t>(vol));
     bsp_audio_set_volume(vol);
 #if BSP_HAS_DISPLAY
@@ -580,11 +580,13 @@ void handle_config_brightness_set(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "brightness out of range");
         return;
     }
-#if BSP_HAS_DISPLAY
+#if defined(BSP_CAP_CONFIG_BRIGHTNESS) && BSP_CAP_CONFIG_BRIGHTNESS
     ecp::settings::set_brightness(static_cast<uint8_t>(bright));
     bsp_display_set_brightness(static_cast<uint8_t>(bright));
+#if BSP_HAS_DISPLAY
     bsp_ui_printf("[DISP] Brightness set: %d%%\n", bright);
     bsp_ui_flush();
+#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_CONFIG_BRIGHTNESS_SET);

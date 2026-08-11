@@ -4,6 +4,7 @@
 #include "Arduino_GFX_Library.h"
 #include "bsp.h"
 #include "bsp_pins.h"
+#include "audio.h"
 
 static uint16_t s_ui_line = 0;
 static Arduino_DataBus *s_bus = NULL;
@@ -46,12 +47,14 @@ const char* bsp_button_name(bsp_btn_t b) { return NULL; }
 extern "C" {
 void bsp_display_set_brightness(uint8_t brightness)
 {
+    // CO5300 brightness control is not wired yet; do not advertise
+    // BSP_CAP_CONFIG_BRIGHTNESS until this drives the panel API.
     (void)brightness;
 }
 
 void bsp_audio_set_volume(uint8_t volume)
 {
-    (void)volume;
+    ::bsp_audio_set_volume(static_cast<int>(volume));
 }
 }  // extern "C"
 

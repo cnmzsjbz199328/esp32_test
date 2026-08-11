@@ -260,12 +260,20 @@ async def run(args: argparse.Namespace) -> None:
             "config.brightness.set out of range",
         )
 
-        # v0.4 capability-gated valid success path tests
+        # v0.4 capability-gated valid command tests.  Unsupported valid
+        # commands must return UNSUPPORTED after the malformed cases above
+        # have proven BAD_REQUEST wins for invalid payloads.
         if "input.remote.key" in info["capabilities"]:
             await write_and_expect(
                 b'{"v":1,"rid":130,"op":"input.key","key":"action","event":"press"}',
                 lambda item: item.get("rid") == 130 and item.get("ok") is True and item.get("code") == "OK",
                 "input.key valid action",
+            )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":130,"op":"input.key","key":"action","event":"press"}',
+                lambda item: item.get("rid") == 130 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "input.key unsupported",
             )
         if "input.remote.text" in info["capabilities"]:
             await write_and_expect(
@@ -273,17 +281,53 @@ async def run(args: argparse.Namespace) -> None:
                 lambda item: item.get("rid") == 131 and item.get("ok") is True and item.get("code") == "OK",
                 "input.text session step",
             )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":131,"op":"input.text","session":"wifi.ssid","text":"TestAP","final":false}',
+                lambda item: item.get("rid") == 131 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "input.text unsupported",
+            )
+        if "input.remote.imu" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":134,"op":"input.imu","seq":1,"ax":0,"ay":0,"az":1000,"gx":0,"gy":0,"gz":0}',
+                lambda item: item.get("rid") == 134 and item.get("ok") is True and item.get("code") == "OK",
+                "input.imu valid sample",
+            )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":134,"op":"input.imu","seq":1,"ax":0,"ay":0,"az":1000,"gx":0,"gy":0,"gz":0}',
+                lambda item: item.get("rid") == 134 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "input.imu unsupported",
+            )
+        if "config.wifi" not in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":135,"op":"config.wifi.set","ssid":"RegressionAP","password":"not-a-secret"}',
+                lambda item: item.get("rid") == 135 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "config.wifi.set unsupported",
+            )
         if "config.volume" in info["capabilities"]:
             await write_and_expect(
                 b'{"v":1,"rid":132,"op":"config.volume.set","volume":60}',
                 lambda item: item.get("rid") == 132 and item.get("ok") is True and item.get("code") == "OK",
                 "config.volume.set valid",
             )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":132,"op":"config.volume.set","volume":60}',
+                lambda item: item.get("rid") == 132 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "config.volume.set unsupported",
+            )
         if "config.brightness" in info["capabilities"]:
             await write_and_expect(
                 b'{"v":1,"rid":133,"op":"config.brightness.set","brightness":80}',
                 lambda item: item.get("rid") == 133 and item.get("ok") is True and item.get("code") == "OK",
                 "config.brightness.set valid",
+            )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":133,"op":"config.brightness.set","brightness":80}',
+                lambda item: item.get("rid") == 133 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "config.brightness.set unsupported",
             )
 
         if args.reboot:
