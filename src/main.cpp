@@ -172,10 +172,17 @@ void setup()
     return;
 #endif
 
+#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+    bsp_selftest_set_silent(true);
+#endif
     bsp_selftest_begin();
     bsp_selftest_board_specific();
-    bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
+    bsp_selftest_summary();      // Keep "N PASS / M WARN / K FAIL" as the regression anchor.
+#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+    bsp_selftest_set_silent(false);
+#else
     bsp_ui_flush();
+#endif
     /* BLE init with retry – up to 3 attempts with exponential backoff.
      * BLE is the primary communication channel; running without it
      * means the device is unreachable. Log clearly so field diagnosis
@@ -204,10 +211,11 @@ void setup()
     Serial.println("[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）");
 #endif
 
-    delay(5000);       // 留时间看清自检结果
 #if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
     Serial.println("[interactive] tap left half for REC->PLAY, right half for 6-axis IMU/gyro");
     bsp_interactive_test_show_launcher();
+#else
+    delay(5000);       // Leave time to read the visible self-test results.
 #endif
 }
 

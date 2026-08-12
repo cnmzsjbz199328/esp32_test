@@ -14,10 +14,16 @@
 static int s_pass = 0;
 static int s_warn = 0;
 static int s_fail = 0;
+static bool s_silent = false;
 
 void bsp_selftest_begin(void)
 {
     s_pass = s_warn = s_fail = 0;
+}
+
+void bsp_selftest_set_silent(bool silent)
+{
+    s_silent = silent;
 }
 
 void bsp_selftest_report(bsp_selftest_result_t r, const char* name, const char* fmt, ...)
@@ -35,7 +41,11 @@ void bsp_selftest_report(bsp_selftest_result_t r, const char* name, const char* 
     vsnprintf(detail, sizeof(detail), fmt, args);
     va_end(args);
 
-    bsp_ui_printf("[%s] %-6s %s\n", tag, name, detail);
+    if (s_silent) {
+        Serial.printf("[%s] %-6s %s\n", tag, name, detail);
+    } else {
+        bsp_ui_printf("[%s] %-6s %s\n", tag, name, detail);
+    }
 }
 
 int bsp_selftest_count(bsp_selftest_result_t r)
@@ -49,7 +59,11 @@ int bsp_selftest_count(bsp_selftest_result_t r)
 
 void bsp_selftest_summary(void)
 {
-    bsp_ui_printf("%d PASS / %d WARN / %d FAIL\n", s_pass, s_warn, s_fail);
+    if (s_silent) {
+        Serial.printf("%d PASS / %d WARN / %d FAIL\n", s_pass, s_warn, s_fail);
+    } else {
+        bsp_ui_printf("%d PASS / %d WARN / %d FAIL\n", s_pass, s_warn, s_fail);
+    }
 }
 
 /* ===========================================================================

@@ -58,6 +58,7 @@ const char* bsp_button_name(bsp_btn_t b);
  * 而那一行正是 EVALUATION.md B2 的判读依据。
  */
 void bsp_selftest_begin(void);
+void bsp_selftest_set_silent(bool silent);
 void bsp_selftest_report(bsp_selftest_result_t r, const char* name, const char* fmt, ...);
 void bsp_selftest_summary(void);   /* 打印汇总行 */
 int  bsp_selftest_count(bsp_selftest_result_t r);
