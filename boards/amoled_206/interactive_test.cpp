@@ -356,14 +356,14 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
     s_need_redraw = true;
 }
 
-extern "C" void bsp_remote_text_event(const char* session, const char* text)
+extern "C" void bsp_remote_text_event(const char* session, const char* text, bool final)
 {
     if (strcmp(session, "wifi.ssid") == 0) {
         s_wifi_ssid = text;
         s_ui_page = AmoledUIPage::WifiModal;
         s_need_redraw = true;
     } else if (strcmp(session, "wifi.password") == 0) {
-        s_wifi_pass = text;
+        s_wifi_pass = final ? "" : text;
         s_ui_page = AmoledUIPage::WifiModal;
         s_need_redraw = true;
     }

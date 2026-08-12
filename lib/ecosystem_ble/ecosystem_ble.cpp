@@ -21,7 +21,7 @@ bool bsp_charge_raw(void);
 
 extern "C" {
 __attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
-__attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text) {}
+__attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text, bool final) {}
 __attribute__((weak)) void bsp_app_state_json(JsonObject& app) {}
 }
 
@@ -463,8 +463,8 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
     }
 #if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
     auto& appState = AppState::getInstance();
-    bsp_remote_text_event(session, text);
     const bool final = request["final"] | false;
+    bsp_remote_text_event(session, text, final);
     if (strcmp(session, "wifi.ssid") == 0) {
         appState.temp_wifi_ssid = text;
     } else if (strcmp(session, "wifi.password") == 0) {
@@ -487,6 +487,7 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
             WiFi.begin(appState.temp_wifi_ssid.c_str(), appState.temp_wifi_pass.c_str());
             LOG_I("ECP", "text session final, WiFi connect to %s", appState.temp_wifi_ssid.c_str());
 #endif
+            appState.temp_wifi_pass = "";
         }
     }
     notify_empty_ok(rid);
