@@ -285,6 +285,18 @@ async def run(args: argparse.Namespace) -> None:
                 lambda item: item.get("rid") == 130 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
                 "input.key unsupported",
             )
+        if "input.remote.key" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":133,"op":"input.key","key":"backspace","event":"press"}',
+                lambda item: item.get("rid") == 133 and item.get("ok") is True and item.get("code") == "OK",
+                "input.key valid backspace",
+            )
+        else:
+            await write_and_expect(
+                b'{"v":1,"rid":133,"op":"input.key","key":"backspace","event":"press"}',
+                lambda item: item.get("rid") == 133 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
+                "input.key backspace unsupported",
+            )
         if "input.remote.text" in info["capabilities"]:
             await write_and_expect(
                 b'{"v":1,"rid":131,"op":"input.text","session":"wifi.ssid","text":"TestAP","final":false}',
