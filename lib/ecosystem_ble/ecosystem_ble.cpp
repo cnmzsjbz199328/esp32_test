@@ -362,6 +362,12 @@ void handle_led_set(uint32_t rid, JsonDocument& request)
 #endif
 }
 
+/* Packs BSP_BOARD_VER_{MAJOR,MINOR,PATCH} (see bsp_version.h) into the
+ * same 0xMMmmpp00 layout OTA clients compare fw_version against. */
+#define FIRMWARE_VERSION \
+    ((uint32_t)(BSP_BOARD_VER_MAJOR) << 24 | (uint32_t)(BSP_BOARD_VER_MINOR) << 16 | \
+     (uint32_t)(BSP_BOARD_VER_PATCH) << 8)
+
 void handle_ota_version_check(uint32_t rid, JsonDocument& request)
 {
     /* OTA pre-flight check: verify the proposed firmware version

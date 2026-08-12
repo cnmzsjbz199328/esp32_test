@@ -39,10 +39,80 @@ static const uint8_t  UI_SAFE_Y   = 58;
 static const uint8_t  UI_CORNER_R = 78;
 static uint8_t s_ui_test_count = 0;
 
-void bsp_board_init(void) {}
-void bsp_power_off(void) {}
-bool bsp_button_pressed(bsp_btn_t b) { return false; }
-const char* bsp_button_name(bsp_btn_t b) { return NULL; }
+#define XPOWERS_CHIP_AXP2101
+#include "XPowersLib.h"
+
+static XPowersAXP2101 s_pmic;
+static bool s_pmic_inited = false;
+
+void bsp_board_init(void)
+{
+    pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
+    pinMode(BSP_PIN_SYS_OUT, INPUT_PULLUP);
+    Wire.begin(BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL);
+    if (s_pmic.begin(Wire, AXP2101_SLAVE_ADDRESS, BSP_PIN_I2C_SDA, BSP_PIN_I2C_SCL)) {
+        s_pmic_inited = true;
+        // Sequence per official demo (docs/refs/demo/axp2101_demo_init.cpp):
+        // ack/clear PEK IRQ status before anything else, or the PMIC's
+        // own power-on-key watchdog can read the boot as unacknowledged
+        // and cut system power again.
+        s_pmic.disableIRQ(XPOWERS_AXP2101_ALL_IRQ);
+        s_pmic.setChargeTargetVoltage(XPOWERS_AXP2101_CHG_VOL_4V2);
+        s_pmic.clearIrqStatus();
+        s_pmic.enableIRQ(XPOWERS_AXP2101_PKEY_SHORT_IRQ);
+
+        s_pmic.enableTemperatureMeasure();
+        s_pmic.enableBattDetection();
+        s_pmic.enableVbusVoltageMeasure();
+        s_pmic.enableBattVoltageMeasure();
+        s_pmic.enableSystemVoltageMeasure();
+    }
+}
+
+void bsp_power_off(void)
+{
+    if (s_pmic_inited) {
+        s_pmic.shutdown();
+    }
+}
+
+bool bsp_button_pressed(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT:
+            return digitalRead(BSP_PIN_BTN_BOOT) == LOW;
+        case BSP_BTN_PWR:
+            if (s_pmic_inited) {
+                // BSP_PIN_SYS_OUT (bsp_pins.h) is documented as "PWR key / PMIC
+                // IRQ/STATUS 关联" — it's the PMIC's shared open-drain IRQ/status
+                // line, not a debounced dedicated button pin. With the PMIC live,
+                // reading it as a level double-counts the same PEK event
+                // isPekeyShortPressIrq() already reports, and can stay asserted
+                // independent of that flag's own clear — which is what made the
+                // app's long-press-to-shutdown logic fire a couple seconds into
+                // every boot. Only isPekeyShortPressIrq() is used once the PMIC
+                // is up; it's read-and-cleared here so it behaves as an edge, not
+                // a sticky level.
+                bool pressed = s_pmic.isPekeyShortPressIrq();
+                if (pressed) {
+                    s_pmic.clearIrqStatus();
+                }
+                return pressed;
+            }
+            return digitalRead(BSP_PIN_SYS_OUT) == LOW;
+        default:
+            return false;
+    }
+}
+
+const char* bsp_button_name(bsp_btn_t b)
+{
+    switch (b) {
+        case BSP_BTN_BOOT: return "BOOT";
+        case BSP_BTN_PWR:  return "PWR";
+        default:           return NULL;
+    }
+}
 
 extern "C" {
 void bsp_display_set_brightness(uint8_t brightness)

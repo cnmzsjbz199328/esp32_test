@@ -15,3 +15,8 @@ boards/*/wifi_secret.h
 
 # 本地实机 flash 备份。可用于恢复出厂固件，但不属于源码交付物。
 backup_*.bin
+
+# 临时参考资料（如 GitHub 仓库克隆）
+temp/
+tmp/
+

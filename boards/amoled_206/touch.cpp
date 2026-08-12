@@ -159,11 +159,6 @@ void bsp_touch_monitor(void)
 
     bsp_touch_point_t p;
     const bool down = bsp_touch_read(&p);
-    if (down) {
-        bsp_touch_draw_point(p.x, p.y);
-        bsp_ui_status(BSP_UI_STATUS_LINE + 1, "TP %3u,%3u n%u g%02X i%d",
-                      p.x, p.y, p.points, p.gesture, digitalRead(BSP_PIN_TOUCH_INT));
-    }
 
     if (down != was_down) {
         was_down = down;

@@ -1,11 +1,138 @@
+Cardputer × AMOLED_206 蓝牙通信改动审查
+范围：master 分支未提交改动（对比 HEAD，HEAD=d2d184f）中涉及蓝牙输入通道的部分：controllers/cardputer/main.cpp、lib/ecosystem_ble/ecosystem_ble.cpp、boards/amoled_206/interactive_test.cpp、boards/amoled_206/touch.cpp、docs/BLE_INPUT_AND_UI_ROADMAP.md（v2.0 架构转向：Cardputer 从"多功能控制台"收缩为"纯输入透传设备"）。 方法：逐行读取 diff 与改动后全文，并下钻到本仓库 vendored 的 esp-nimble-cpp / NimBLE-Arduino 源码（.pio/libdeps/*/NimBLE-Arduino/src）核实 BLE 写入语义，而非停留在应用层假设。 为什么先做这两块板：这两块是"控制器"与"旗舰下位机"的组合，样式和输入契约在这里定型后，其余四块板（touch_lcd_154、lcd_085、epaper_154、geek）会直接复用同一套协议与 Cardputer 固件，所以这里的缺陷是会被复制六份的缺陷。
 
-This directory is intended for PlatformIO Test Runner and project tests.
+一、审查发现
+按严重程度排列，每条给出证据、复现路径与影响面。
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+🔴 F1 — WiFi 密码在 AMOLED 屏幕上以明文显示
+文件：boards/amoled_206/interactive_test.cpp:342-348（bsp_remote_text_event），渲染点在 :178、:211（WifiModal）
 
-More information about PlatformIO Unit Testing:
-- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+extern "C" void bsp_remote_text_event(const char* session, const char* text)
+{
+    if (strcmp(session, "wifi.ssid") == 0 || strcmp(session, "wifi.password") == 0) {
+        s_wifi_ssid = text;               // ← ssid 和 password 两个会话都写进同一个变量
+        s_ui_page = AmoledUIPage::WifiModal;
+        s_need_redraw = true;
+    }
+}
+...
+text(20, 100, s_wifi_ssid.c_str(), CYAN, 2);   // WifiModal 里标注为 "SSID Field:" 的那一行
+ecosystem_ble.cpp:434-461（handle_input_text，协议共享层）对每一次按键都会调用 bsp_remote_text_event(session, text)，不分 SSID 还是密码会话，也不等 final 标志。AMOLED 这边的弱符号实现把两个会话都塞进 s_wifi_ssid，于是：用户在 Cardputer 上切到密码字段输入时，AMOLED 屏幕上标着 "SSID Field:" 的那一行会实时显示密码明文（2 倍字号），且提交后这个变量不会清空，下次打开 WiFi 设置页仍残留。
+
+对照本次一并修改的 demo.html（约 1071-1075 行）——这是 roadmap v2.0 里"Phase 0 必须先获批的 HTML 原型"——原型里 SSID 和密码是两个独立的、密码字段带 type="password" 掩码的输入框。固件实现偏离了已获批的原型，同时也违反 roadmap 自己写的规则（"Password text must never appear in ... 显示"）。
+
+影响：真实密码泄露到屏幕，任何在场的人都能看到；不是理论风险，是这次改动直接引入的回归。
+
+🔴 F2 — Cardputer 断开连接的 UI 提示与实际行为不一致
+文件：controllers/cardputer/main.cpp:432（提示文案）vs :452（实际拦截逻辑）
+
+// render_pass_through()
+s_canvas.print("ESC / ` DISCONNECT");     // 屏幕上明确写了 ESC 也能断开
+
+// handle_device_key()
+if (c == '`' || is_backspace) {           // 只拦截了反引号和退格，没有 ESC
+    disconnect_peer();
+    return;
+}
+keyboard_publisher.cpp:32-34 里 ESC（char 27）和反引号被同等映射为语义键 "back"：
+
+case '`': case 27: // ESC or Backtick
+    out_ev.key = "back";
+    return true;
+handle_device_key 只在到达 map_cardputer_key 之前特判了字面量反引号，ESC 会绕过这个特判，直接被编码成 input.key {key:"back"} 发给下位机。结果：用户按 ESC，以为断开了，实际连接还在，而且一个 back 事件被转发出去，可能让下位机的导航状态发生用户没预料到的跳转（比如 AMOLED 上从子菜单退回上一级）。demo.html:975 的原型同样写着 "Esc DISCONNECT"，说明这不是笔误，是设计意图没有被正确落地。
+
+影响：用户操作与设备状态脱节，且会向下位机误发导航事件，是这次"纯透传"架构里最基础的交互契约（一个物理按键=一个可预期动作）被破坏的例子。
+
+🟠 F3 — 命令特征值的 GATT 属性声明与实际写入方式不匹配
+文件：lib/ecosystem_ble/ecosystem_ble.cpp:681（服务端声明）vs controllers/cardputer/main.cpp:235（客户端写入）
+
+// 服务端（下位机）
+NimBLECharacteristic* command = service->createCharacteristic(ecp::COMMAND_UUID, NIMBLE_PROPERTY::WRITE);
+
+// 客户端（Cardputer）—— 本次改动把 true 改成了 false
+s_command->writeValue(std::string(request.c_str()), false);
+true → false 把每一条 input.key / input.imu 命令从 Write Request（需要 ACK）改成了 Write Command（Write Without Response），这是为纯输入透传做低延迟优化的合理方向。但我下钻到本仓库 vendored 的 NimBLE 源码核实了两端行为：
+
+客户端 NimBLERemoteValueAttribute::writeValue()（.pio/libdeps/cardputer/NimBLE-Arduino/src/NimBLERemoteValueAttribute.cpp:40-42）在 response=false 时不检查目标特征值是否声明了 WRITE_NR，直接发 ble_gattc_write_no_rsp_flat。
+服务端 ble_att_svr_rx_write_no_rsp()（.pio/libdeps/amoled_206/.../ble_att_svr.c:2358-2393）同样不校验收到写入的属性句柄是否声明了 WRITE_NR，直接调用和 Write Request 相同的 ble_att_svr_write_handle()。
+结论：在本仓库这一对私有客户端+服务端实现下，功能能跑，但纯属两边都没做规范校验的巧合。这违反了 BLE Core Spec 对特征值属性声明的约定——command 特征值对外广播的只是 WRITE（需要响应），任何标准/第三方 BLE 主机（手机 App、nRF Connect、未来可能加入生态的其他控制器）在做服务发现时会认为该特征不支持 Write Without Response，从而不会以这种方式写入，导致这些客户端要么退化成走 Write Request（失去低延迟收益），要么在某些严格实现的库里直接拒绝这样写。这是个"现在能跑、换个客户端就会出问题"的隐患。
+
+同时，send_command_obj()（main.cpp:216-236）完全丢弃了 writeValue() 的返回值。旧版本"等待响应+3 秒超时"的节流机制被整体移除后（RESPONSE_TIMEOUT_MS 常量现在也是死代码，见 F5），如果 NimBLE host 侧发送队列在"连续按键 + 10Hz IMU 同时突发"时耗尽（writeValue 会返回 false），数据会在没有任何提示、没有重试的情况下直接消失——s_imu_drop_count 这个计数器现在只在旧的"等响应"分支里才会增长（该分支已被删除，见 main.cpp:250-263 现状），实际上永远不会再自增。
+
+影响：协议合规性问题 + 现有丢包统计已经失效但没人会发现，因为它现在恒为 0。
+
+🟠 F4 — action 键在协议文档、Cardputer 固件、下位机固件之间三方不一致
+文件：docs/BLE_INPUT_AND_UI_ROADMAP.md §2.2 vs controllers/cardputer/keyboard_publisher.cpp:35-37 vs lib/ecosystem_ble/ecosystem_ble.cpp:400-402,419-422 vs boards/amoled_206/interactive_test.cpp（bsp_remote_key_event，:285-341）
+
+新版 roadmap v2.0 §2.2 明确把标准键集合收窄为 up/down/left/right/enter/back/space/char，不再包含 action。
+但 keyboard_publisher.cpp 仍把物理键 z/k 映射成语义键 "action"。
+ecosystem_ble.cpp::handle_input_key 仍接受 "action" 为合法键，并触发一个遗留的全局计数器 s_runner_score++（:419-422）。
+interactive_test.cpp 里 AMOLED 新写的本地状态机（Home/Settings/RunnerApp/...）完全不处理 "action"——按 z/k 键在 AMOLED 上会被静默吞掉，没有任何反应。
+三处对同一个键的存在与否互相矛盾：文档说没有，Cardputer 还在发，下位机协议层还在接但新 UI 不响应。
+
+影响：不是崩溃级问题，但会让"标准蓝牙键盘等价"原则（roadmap §0.2：Cardputer 换成任意标准蓝牙键盘，UI 表现必须一致）站不住脚——因为 action 这个语义键根本没有被任何下位机 UI 真正实现过，它的存在只是历史遗留。
+
+🟡 F5 — 死代码：透传架构改动后遗留的未使用符号
+文件：controllers/cardputer/main.cpp
+
+符号	位置	状态
+s_response_char	:53, :269, :328	赋值后从未被读取（response_notify/state_notify 整体已删除）
+RESPONSE_TIMEOUT_MS	:15	无任何引用
+#include "text_entry.h"	:9	TextEntrySession（WiFi 文本输入）已从 Cardputer UI 移除，未见其他用途
+影响：不影响功能，但会误导后来者以为响应订阅/文本会话逻辑还活着；text_entry.cpp/.h 是否整体废弃需要一并决定（可能仍被其他 controller 复用，需要确认后再删）。
+
+🟡 F6 — 协议层遗留状态与下位机真实 UI 状态脱节
+文件：lib/ecosystem_ble/ecosystem_ble.cpp:392-432（handle_input_key）
+
+s_runner_score、s_epaper_page 是协议共享层里的两个全局计数器，在 F4 提到的 "action"/"space"/"left"/"right" 分支里自增/自减，与 interactive_test.cpp 里 AMOLED 自己维护的 s_home_focus、s_ui_page（新写的、真实驱动屏幕内容的状态）完全是两套账。如果有人通过 state.get 里的 app 字段去读取"当前页面/分数"，看到的是这套遗留计数器，不是屏幕上实际显示的内容。
+
+影响：中低优先级，但会在后续板卡（尤其 epaper_154，roadmap 里明确要用 state.app.page 做"非可视 BLE 证据"）接入时造成"BLE 报的状态"和"屏幕显示的状态"对不上的验收误判。
+
+二、修复方案
+#	发现	修复动作	涉及文件	复杂度/风险
+F1	密码明文显示	拆成 s_wifi_ssid / s_wifi_pass 两个独立变量，bsp_remote_text_event 按 session 名称分别赋值；WifiModal 密码行改为等长 * 掩码（参考 demo.html 已经实现的两栏样式）；final==true 提交后清空临时密码变量，减少明文在 RAM 里的驻留时间	boards/amoled_206/interactive_test.cpp	低，纯局部改动，无协议改动
+F2	ESC 断开失效	在 handle_device_key 里，于 map_cardputer_key 之前显式拦截 c == 27（ESC）走本地 disconnect_peer()，与反引号同等对待，不再放行到语义键转发	controllers/cardputer/main.cpp	低，几行判断
+F3	特征值属性/写入语义不匹配	1) 服务端 command 特征值属性改为 NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR，使声明与实际 wire 行为一致，同时保留 Write Request 兼容未来第三方客户端；2) 客户端 send_command_obj 检查 writeValue() 返回值，失败时更新一个"发送失败计数"（复用/重做 s_imu_drop_count 的语义，覆盖所有命令而不仅是 IMU），并在连续失败若干次后于 UI 上给出可见提示，而不是完全静默	lib/ecosystem_ble/ecosystem_ble.cpp（特征值声明）、controllers/cardputer/main.cpp（send_command_obj/send_key_event/send_imu_sample）	中，涉及协议行为，需要重新走一次连接+高频输入回归
+F4	action 键三方不一致	二选一，推荐 (b)：从 keyboard_publisher.cpp 移除 action 映射，ecosystem_ble.cpp::handle_input_key 同步删除对应的遗留分支；space/enter 已能表达"确认/动作"语义，没必要保留一个文档已经废弃、没有任何下位机真正实现过的键。若产品上确实需要保留 action 区分"确认"与"次要动作"，则走 (a)：把它写回 roadmap §2.2 的按键表，并要求 amoled_206 等下位机显式处理	controllers/cardputer/keyboard_publisher.cpp、lib/ecosystem_ble/ecosystem_ble.cpp、docs/BLE_INPUT_AND_UI_ROADMAP.md	低，纯裁剪；需要先拍板 (a)/(b)
+F5	死代码	删除 s_response_char、RESPONSE_TIMEOUT_MS、#include "text_entry.h"；确认 text_entry.cpp/.h 无其他调用方后一并删除整个模块，否则保留但补一行说明它当前未被任何 controller 使用	controllers/cardputer/main.cpp（+ 可能 controllers/cardputer/text_entry.*）	低
+F6	协议层状态与真实 UI 脱节	把 s_runner_score/s_epaper_page 的更新逻辑从共享协议层移出；state.get 的 app 字段改为调用类似 bsp_remote_key_event 的弱符号（例如 bsp_app_state_json()）向各板卡取真实页面/分数，取不到就返回空，而不是共享层自己维护一份和屏幕对不上的账	lib/ecosystem_ble/ecosystem_ble.cpp（+ 各板卡新增弱符号实现，本次只需 amoled_206）	中，涉及协议层对外字段语义变化，需要检查 tools/ble_protocol_regression.py 是否依赖旧字段名
+建议顺序：F1、F2 是用户可直接观察到的正确性/安全问题，优先修；F3 是本次架构切换（Write Request → Write Without Response）引入的协议合规隐患，第二优先，且应该在把这套"纯透传"模式推广到其余四块板之前解决，否则六块板都要重复踩坑；F4/F5/F6 是清理性质，可以和 F3 一起提交，但不阻塞 F1/F2 上线。
+
+三、验收标准
+协议/传输层（跨板通用，先于其余板卡铺开前必须过）
+AC-1 用 BLE 抓包工具（nRF Sniffer 或 btsnoop）确认 command 特征值的 GATT 声明同时包含 Write 与 Write Without Response 属性位。
+AC-2 用第三方 BLE 中心工具（如 nRF Connect）连接下位机，能够以 Write Without Response 方式成功写入 command 特征值并被下位机处理（不依赖本仓库自研客户端的"宽容"实现）。
+AC-3 连续 60 秒同时进行「10Hz IMU 流 + 连续按键」的高负载测试，若发生底层丢包，Cardputer 侧必须有可观察的计数增长（UI 或串口），不允许静默消失；tools/ble_protocol_regression.py 补充 v0.4 input.key/input.text/input.imu 的 BAD_REQUEST/UNSUPPORTED/成功三态用例，全部通过。
+Cardputer（纯输入透传）
+AC-4 已连接状态下，按 ESC 与按反引号 ` 效果一致：立即触发本地 disconnect_peer()，界面切回 Scan 页，串口日志出现断开记录；且这一按键不产生任何转发给下位机的 input.key 事件（可用 nRF Sniffer 核对：断开前最后一条上行包不是 key:"back"）。
+AC-5 UI 上关于按键行为的文字提示（render_pass_through 里的 "ESC / ` DISCONNECT"）与实际代码行为、以及 demo.html 原型三者一致。
+AC-6 死代码清理后固件仍正常编译、连接、转发按键与 IMU，行为无回归（s_response_char/RESPONSE_TIMEOUT_MS/text_entry.h 移除不改变可观察行为）。
+AMOLED_206
+AC-7 通过 Cardputer 输入 WiFi 密码全过程中，AMOLED 屏幕上任何时刻都只显示掩码字符，不出现密码明文；提交（final:true）后重新打开 WiFi 设置页，SSID 字段显示正确的 SSID，不受此前密码输入内容污染；对串口日志做人工审查确认没有明文密码被打印（ecosystem_ble.cpp:454-459 现有的 ***** 打印逻辑需要保持有效）。
+AC-8 「标准输入等价原则」验收：分别用 (a) Cardputer、(b) 任意标准 BLE 键盘/HID 模拟器操作 AMOLED 的 Home → Settings → WifiModal/TouchTest/SysInfoModal → 返回 全流程，两种输入源产生完全相同的页面状态迁移序列，按 demo.html 原型逐页对照。
+AC-9 action 键的处理方案定案后，keyboard_publisher.cpp、ecosystem_ble.cpp、docs/BLE_INPUT_AND_UI_ROADMAP.md、demo.html 四处保持一致——文档写了就必须真的有下位机实现，文档没写就不能再从 Cardputer 发出去。
+AC-10 state.get 返回的 app 字段（若被使用）与 AMOLED 屏幕当前实际显示的页面/焦点一致，不再引用 F6 中提到的遗留全局计数器。
+本报告基于当前工作区未提交改动生成，未做任何代码修改；F1–F6 均为只读审查中通过读代码 + 核实 vendored NimBLE 源码得出的具体证据，未依赖运行时抓包（AC-1/AC-2/AC-7 部分需要实机验证后才能勾选完成）。
+
+四、修复验证结果（2026-08-12 复查）
+对照三个修复提交逐条核实：156f04f（F1）、dcca0e5（F2/F3/F5）、2d72734（F4/F6）。方法同上——读改动后全文，不假设 commit message 等于修复完整。
+
+| # | 验收项 | 结论 | 证据 |
+|---|---|---|---|
+| F1/AC-7 | 密码不再明文显示 | ✅ 达标，但实现路径与方案偏离 | interactive_test.cpp 拆出 `s_wifi_pass`，UI 用等长 `*` 掩码；清空时机改成"按 back / 重新进入 WifiModal 时清空"，而不是原方案要求的"`final==true` 提交后清空"——因为 `bsp_remote_text_event(session, text)` 这个弱符号签名本来就没有把 ecosystem_ble.cpp:467 已经算出来的 `final` 传进来，密码在提交成功后仍会在 RAM 里驻留到用户手动退出。另外 `AppState::temp_wifi_pass`（ecosystem_ble.cpp:471）在 WiFi 连接尝试后从未清空，是同一问题在协议层的另一处残留 |
+| F2/AC-4,AC-5 | ESC 断开 | ✅ 达标 | main.cpp:450 `if (c == '\`' \|\| c == 27 \|\| is_backspace)` 已把 ESC 与反引号同等处理，走本地 `disconnect_peer()`，不再转发 `key:"back"` |
+| F3/AC-1 | GATT 属性声明与实际写入方式一致 | ✅ 达标 | ecosystem_ble.cpp:708 `NIMBLE_PROPERTY::WRITE \| NIMBLE_PROPERTY::WRITE_NR`，两种写入方式都被声明 |
+| F3/AC-3 前半 | 丢包必须有可观察的计数增长 | 🟡 部分达标 | main.cpp:232-234 失败时 `s_imu_drop_count++` 并 `Serial.println`，但 `s_imu_drop_count` 全文只在这两处出现（自增 + 声明），从未在任何 `render_*()` 里画到屏幕上——UI 上完全看不到丢包提示，只能扒串口日志，与方案里"连续失败若干次后于 UI 上给出可见提示"的要求有差距 |
+| F3/AC-3 后半 | tools/ble_protocol_regression.py 补充 v0.4 三态用例 | ❌ 未做 | 三个修复 commit 均未触碰 tools/ 目录；现有脚本里 input.key/text/imu 只有 BAD_REQUEST 分支（约:233-249行），没有针对新 GATT 属性的 Write-Without-Response 成功路径用例，也没有覆盖 `action` 键被拒绝后应返回 BAD_REQUEST 的回归用例 |
+| F4/AC-9 | action 键三方一致 | ✅ 达标 | keyboard_publisher.cpp 已删除 `z`/`k` → `action` 映射；ecosystem_ble.cpp:handle_input_key 的合法键集合同步去掉 `"action"`；docs/BLE_INPUT_AND_UI_ROADMAP.md v2.0 与 demo.html 都未再出现该语义键（demo.html 里的 `action:` 字段是菜单项路由用的 JS 属性名，与 BLE 语义键无关，不构成不一致） |
+| F6/AC-10 | state.app 与真实 UI 一致 | ✅ 达标 | ecosystem_ble.cpp:184 改为调用 `bsp_app_state_json(app)`；amoled_206 侧实现（interactive_test.cpp:14-17）直接回填 `s_ui_page`/`s_home_focus`，不再有独立的 `runner_score`/`epaper_page` 影子状态；`AppState` 里对应字段已删除（app_state.h） |
+| 新增回归 | dcca0e5 顺带做的架构收敛（Device Actions/Settings/Diagnostics 三个 tab、response/state notify 订阅整体移除）引入了新的死代码 | 🟡 需清理 | `s_pending_op`、`s_waiting_for_response`、`s_request_sent_at`（main.cpp:58,60,61）三个变量现在都只剩声明，赋值/读取分支已随旧 Device Tab 一起被删掉，全文各出现 1 次——这正是 F5 试图消灭的那类问题，在同一个 commit 里又产生了一份新的 |
+
+五、下一步优化建议
+按优先级排列，前两条建议在合入其余四块板固件之前完成，避免和 F3 当初"六块板都要重复踩坑"的顾虑一样被复制。
+
+1. 【中】补齐 tools/ble_protocol_regression.py 的 v0.4 用例（对应 AC-3 后半）：至少加入 (a) `input.key` 携带已废弃的 `"action"` 应收到 `BAD_REQUEST`；(b) 一次通过 Write Without Response 的 `input.key`/`input.text`/`input.imu` 成功路径断言 `ok:true`；(c) 用不支持对应 capability 的板卡固件跑一遍确认返回 `UNSUPPORTED`。这是唯一一个在文档里承诺、代码里没有落地的验收项。
+2. 【中】把 `s_imu_drop_count` 接上 UI：在 `render_pass_through()`（或类似的常驻状态栏）里显示丢包计数，或至少在连续失败达到阈值（如连续 5 次）时闪烁/变色提示，兑现 F3 修复方案里"UI 上给出可见提示"这一半，而不是只有串口能看到。
+3. 【低】清理 dcca0e5 自己引入的新死代码：删除 `s_pending_op`/`s_waiting_for_response`/`s_request_sent_at`（main.cpp:58,60,61），或者如果这三个变量是为未来恢复"等待响应"模式预留的占位，请在代码里补一行注释说明，否则下一次读代码的人会把它们当作还在工作的状态机。
+4. 【低】明确密码在 RAM 中的清空时机（呼应 F1 遗留问题）：给 `bsp_remote_text_event` 的弱符号签名加一个 `bool final` 参数（ecosystem_ble.cpp 里已经算出这个值，只是没往下传），让各板卡能在提交完成的那一刻清空自己持有的明文密码变量；同时清空 `AppState::temp_wifi_pass`（ecosystem_ble.cpp WiFi 连接尝试之后），而不是让它常驻到下次开机。这个签名一旦确定，后续四块板接入 WiFi 配网时可以直接复用，不用每块板各自发明一套"何时清空"的逻辑。
+5. 【提交习惯，非阻塞】dcca0e5 把"修 ESC 断开这几行判断"（原评估：低风险）和"移除 Device Tab / 响应订阅等大范围架构收敛"（roadmap v2.0 Phase 2 已批准的范围）捆在同一个 commit 里，导致一次 diff 里出现 519 行变更、45 个符号增删。功能上目前看下来是对的，但如果之后要回滚 F2 这一类小修复，会连带回滚掉整个 Phase 2 重构。建议后续同类"缺陷修复 + 已批准架构变更"同时进行时拆成两个 commit。

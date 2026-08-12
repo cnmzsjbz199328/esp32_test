@@ -3,27 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cardputer 极限像素画幅 UI Demo (Max Pixel Efficiency)</title>
+    <title>多设备 UI 评审台 (Multi-Device UI Review Bench)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #04060a;
-            --panel-bg: #0b0f19;
-            --panel-border: #1a2332;
+            --bg-dark: #07090e;
+            --panel-bg: #0d111a;
+            --panel-border: rgba(255, 255, 255, 0.08);
             --accent-cyan: #38bdf8;
-            --accent-blue: #2563eb;
-            --accent-emerald: #34d399;
-            --accent-amber: #fbbf24;
+            --accent-indigo: #6366f1;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
-            
-            /* Old style palette */
-            --old-bg: #000000;
-            --old-header-bg: #000080;
-            --old-header-fg: #ffffff;
-            --old-text: #ffffff;
+            --text-muted: #64748b;
         }
 
         * {
@@ -43,24 +39,27 @@
             gap: 24px;
         }
 
+        /* Header */
         header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             background: var(--panel-bg);
             border: 1px solid var(--panel-border);
-            padding: 16px 24px;
-            border-radius: 12px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            padding: 18px 24px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(12px);
         }
 
         .title-group h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
+            font-size: 1.35rem;
+            font-weight: 800;
             color: #fff;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
+            letter-spacing: -0.02em;
         }
 
         .title-group h1 span.tag {
@@ -68,57 +67,113 @@
             background: rgba(56, 189, 248, 0.15);
             color: var(--accent-cyan);
             border: 1px solid rgba(56, 189, 248, 0.3);
-            padding: 2px 8px;
+            padding: 3px 10px;
             border-radius: 9999px;
             font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
         }
 
         .title-group p {
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             color: var(--text-sub);
             margin-top: 4px;
         }
 
-        .controls-toolbar {
+        .device-selector-bar {
             display: flex;
-            gap: 12px;
-            align-items: center;
+            gap: 8px;
+            background: #05070c;
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid var(--panel-border);
+            overflow-x: auto;
         }
 
-        .btn-tab {
-            background: #1e293b;
+        .device-btn {
+            background: transparent;
             color: var(--text-sub);
-            border: 1px solid #334155;
-            padding: 8px 16px;
+            border: 1px solid transparent;
+            padding: 8px 14px;
             border-radius: 8px;
             cursor: pointer;
             font-size: 0.85rem;
             font-weight: 600;
             transition: all 0.2s ease;
-        }
-
-        .btn-tab:hover { color: #fff; background: #334155; }
-
-        .btn-tab.active {
-            background: var(--accent-blue);
-            color: #fff;
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 12px rgba(37, 99, 235, 0.4);
-        }
-
-        .scale-selector {
             display: flex;
             align-items: center;
             gap: 6px;
-            background: #0f172a;
-            padding: 4px;
-            border-radius: 8px;
-            border: 1px solid #1e293b;
-            font-size: 0.8rem;
-            color: var(--text-sub);
+            white-space: nowrap;
         }
 
-        .scale-btn {
+        .device-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .device-btn.active {
+            background: var(--accent-indigo);
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Layout Grid */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stage-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 16px;
+        }
+
+        .stage-title-area h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stage-title-area p {
+            font-size: 0.82rem;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .zoom-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #05070c;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--panel-border);
+        }
+
+        .zoom-btn {
             background: transparent;
             border: none;
             color: var(--text-sub);
@@ -126,749 +181,1352 @@
             border-radius: 4px;
             cursor: pointer;
             font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
         }
 
-        .scale-btn.active { background: #334155; color: #fff; }
+        .zoom-btn.active {
+            background: #1e293b;
+            color: #fff;
+        }
 
-        .comparison-grid {
+        /* Screen Bezel & Display Viewport */
+        .viewport-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #030407;
+            padding: 40px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 440px;
+            position: relative;
+            overflow: auto;
+        }
+
+        .hardware-bezel {
+            background: #121620;
+            padding: 16px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+            border: 2px solid #232d42;
+            transition: all 0.3s ease;
+        }
+
+        .hardware-screen {
+            background: #000;
+            overflow: hidden;
+            position: relative;
+            user-select: none;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.9);
+            transform-origin: center center;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Zoom Scalers */
+        .scale-1x { transform: scale(1); }
+        .scale-2x { transform: scale(1.6); margin: 60px; }
+        .scale-3x { transform: scale(2.2); margin: 120px; }
+
+        /* Keypad Controller Overlay */
+        .controller-panel {
+            background: #090d16;
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .controller-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-sub);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .key-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+
+        .key-btn {
+            background: #161e2e;
+            border: 1px solid #28354d;
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .key-btn:hover {
+            background: #25334c;
+            border-color: var(--accent-cyan);
+            color: #fff;
+        }
+
+        .key-btn:active, .key-btn.active {
+            background: var(--accent-cyan);
+            color: #000;
+            transform: translateY(1px);
+            box-shadow: none;
+        }
+
+        /* Sidebar Panels */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
             gap: 24px;
         }
 
-        @media (max-width: 1100px) {
-            .comparison-grid { grid-template-columns: 1fr; }
-        }
-
-        .cardputer-wrapper {
+        .panel-box {
             background: var(--panel-bg);
             border: 1px solid var(--panel-border);
             border-radius: 16px;
             padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            gap: 14px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
 
-        .cardputer-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 12px;
-            border-bottom: 1px solid var(--panel-border);
-        }
-
-        .screen-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #000000;
-            padding: 24px;
-            border-radius: 12px;
-            border: 1px solid #0f172a;
-            min-height: 320px;
-            position: relative;
-            overflow: auto;
-        }
-
-        .screen-viewport {
-            width: 240px;
-            height: 135px;
-            background-color: #000;
-            box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), 0 0 2px rgba(255, 255, 255, 0.1);
-            position: relative;
-            transform-origin: center center;
-            transition: transform 0.2s ease;
-            user-select: none;
-            overflow: hidden;
-            border-radius: 0px;
-        }
-
-        .scale-1x { transform: scale(1); }
-        .scale-2x { transform: scale(2); margin: 67px 0; }
-        .scale-3x { transform: scale(3); margin: 135px 0; }
-
-        /* ================= OLD ASCII UI ================= */
-        .old-screen {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 8px;
-            line-height: 8px;
-            letter-spacing: 0px;
-            background: var(--old-bg);
-            color: var(--old-text);
-            width: 240px;
-            height: 135px;
-            display: flex;
-            flex-direction: column;
-            white-space: pre;
-        }
-
-        .old-line {
-            height: 8px;
-            width: 240px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-        }
-
-        .old-bar { background: var(--old-header-bg); color: var(--old-header-fg); }
-        .old-selected { background: #ffffff; color: #000000; }
-
-        /* ================= ZERO-RADIUS MAX-PIXEL UI (240x135) ================= */
-        .max-pixel-screen {
-            font-family: 'JetBrains Mono', monospace;
-            background: #020408;
-            color: #f8fafc;
-            width: 240px;
-            height: 135px;
-            display: flex;
-            flex-direction: column;
-            padding: 3px 4px;
-            box-sizing: border-box;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* 1px Dashed Separators - Zero Rounded Corners, Max Space */
-        .dashed-bottom {
-            border-bottom: 1px dashed #334155;
-            padding-bottom: 3px;
-            margin-bottom: 3px;
-        }
-
-        .dashed-right {
-            border-right: 1px dashed #334155;
-            padding-right: 4px;
-            margin-right: 4px;
-        }
-
-        /* Scan View: Top Carousel with Dashed Line Divider */
-        .max-carousel-bar {
-            height: 34px;
-            display: flex;
-            align-items: center;
-            justify-content: space-around;
-            padding: 0 2px;
-        }
-
-        .max-icon-item {
-            width: 32px;
-            height: 28px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0.35;
-            transition: all 0.15s ease;
-            cursor: pointer;
-        }
-
-        .max-icon-item svg {
-            width: 20px;
-            height: 20px;
-            fill: none;
-            stroke: #94a3b8;
-            stroke-width: 1.8;
-        }
-
-        .max-icon-item.active {
-            opacity: 1;
-            transform: scale(1.15);
-            background: rgba(37, 99, 235, 0.15);
-            border: 1px dashed #3b82f6;
-        }
-
-        .max-icon-item.active svg {
-            stroke: #38bdf8;
-            filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.8));
-        }
-
-        /* Content Area below Carousel */
-        .max-content-card {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 2px 2px;
-        }
-
-        .max-title-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .max-title {
-            font-size: 10px;
+        .panel-box h3 {
+            font-size: 0.95rem;
             font-weight: 700;
-            color: #f8fafc;
-            letter-spacing: 0.3px;
-        }
-
-        .max-tag {
-            font-size: 7px;
-            color: #38bdf8;
-            border: 1px solid #1e3a8a;
-            padding: 0.5px 3px;
-            background: rgba(30, 58, 138, 0.3);
-        }
-
-        .max-rssi {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            font-size: 8px;
-            color: #34d399;
-            font-weight: 700;
-        }
-
-        .max-rssi-bars {
-            display: flex;
-            align-items: flex-end;
-            gap: 1.5px;
-            height: 8px;
-        }
-
-        .max-rssi-bar {
-            width: 2px;
-            background: #1e293b;
-        }
-
-        .max-rssi-bar.active {
-            background: #34d399;
-            box-shadow: 0 0 3px #34d399;
-        }
-
-        .max-desc-text {
-            font-size: 8px;
-            color: #94a3b8;
-            line-height: 1.25;
-            margin-top: 2px;
-        }
-
-        .max-footer-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 7px;
-            color: #64748b;
-            border-top: 1px dashed #1e293b;
-            padding-top: 2px;
-        }
-
-        .enter-hint {
-            color: #38bdf8;
-            font-weight: 700;
-        }
-
-        /* Device Control View: Dashed Left Sidebar */
-        .max-device-layout {
-            display: flex;
-            height: 100%;
-        }
-
-        .max-left-sidebar {
-            width: 58px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-around;
-            align-items: center;
-        }
-
-        .max-act-item {
-            width: 52px;
-            height: 17px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 3px;
-            font-size: 7.5px;
-            color: #64748b;
-            border: 1px solid transparent;
-            cursor: pointer;
-        }
-
-        .max-act-item.active {
-            color: #ffffff;
-            border: 1px dashed #3b82f6;
-            background: rgba(37, 99, 235, 0.2);
-            font-weight: 700;
-        }
-
-        .max-act-num {
-            font-size: 7px;
-            color: #38bdf8;
-            font-weight: 700;
-        }
-
-        .max-act-item.active .max-act-num {
-            color: #ffffff;
-        }
-
-        .max-right-panel {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding-left: 2px;
-        }
-
-        .max-telemetry-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 3px;
-            margin-top: 3px;
-        }
-
-        .max-tele-box {
-            border: 1px dashed #1e293b;
-            padding: 2px 3px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .max-tele-lbl {
-            font-size: 6px;
-            color: #64748b;
-        }
-
-        .max-tele-val {
-            font-size: 8px;
-            font-weight: 700;
-            color: #34d399;
-        }
-
-        .max-toast {
-            border: 1px dashed #059669;
-            background: rgba(5, 150, 105, 0.1);
-            color: #a7f3d0;
-            padding: 2px 4px;
-            font-size: 7.5px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .max-toast.pending {
-            border-color: #d97706;
-            background: rgba(217, 119, 6, 0.1);
-            color: #fde68a;
-        }
-
-        /* Analysis Box */
-        .analysis-box {
-            background: var(--panel-bg);
-            border: 1px solid var(--panel-border);
-            border-radius: 16px;
-            padding: 24px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .analysis-box h2 {
-            font-size: 1.1rem;
-            color: var(--accent-cyan);
+            color: #fff;
             display: flex;
             align-items: center;
             gap: 8px;
         }
 
-        .analysis-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
+        .protocol-inspector {
+            background: #04060a;
+            border: 1px solid #1a2332;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: #34d399;
+            height: 180px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            line-height: 1.5;
         }
 
-        .analysis-card {
-            background: #090e1a;
-            border: 1px solid #1e293d;
-            border-radius: 10px;
-            padding: 16px;
+        .doc-section {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            line-height: 1.6;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 10px;
         }
 
-        .analysis-card h3 { font-size: 0.95rem; color: #f1f5f9; }
-        .analysis-card p { font-size: 0.85rem; color: var(--text-sub); line-height: 1.4; }
+        .doc-section ul {
+            padding-left: 20px;
+        }
+
+        .doc-section li {
+            margin-bottom: 4px;
+        }
+
+        .doc-badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .badge-cyan { background: rgba(56, 189, 248, 0.2); color: var(--accent-cyan); }
+        .badge-amber { background: rgba(245, 158, 11, 0.2); color: var(--accent-amber); }
+        .badge-rose { background: rgba(244, 63, 94, 0.2); color: var(--accent-rose); }
+        .badge-emerald { background: rgba(16, 185, 129, 0.2); color: var(--accent-emerald); }
+
+        /* Cardputer Cyber HUD Exact Firmware Aesthetic */
+        .cardputer-cyber-viewport {
+            width: 240px;
+            height: 135px;
+            background: #000000;
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4px 6px;
+            box-sizing: border-box;
+        }
+
+        .cyber-dashed-line {
+            border-bottom: 1px dashed #31a6;
+            margin: 3px 0;
+        }
+
+        .cyber-carousel {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            height: 32px;
+        }
+
+        .cyber-icon-box {
+            width: 32px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid transparent;
+            border-radius: 2px;
+        }
+
+        .cyber-icon-box.active {
+            background: #09ad;
+            border-color: #38bdf8;
+            box-shadow: 0 0 6px rgba(56, 189, 248, 0.5);
+        }
+
+        .rssi-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 10px;
+        }
+
+        .rssi-bar {
+            width: 2px;
+            background: #31a6;
+        }
+
+        .rssi-bar.active {
+            background: #10b981;
+        }
+
+        /* Viewports for AMOLED and others */
+        .amoled-viewport {
+            width: 240px;
+            height: 296px;
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            background: #000;
+        }
+
+        .status-bar {
+            height: 22px;
+            background: #090c14;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 10px;
+            color: #94a3b8;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .amoled-content {
+            flex: 1;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .app-card {
+            background: #111827;
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .app-card.focused {
+            border-color: var(--accent-cyan);
+            background: #1e293b;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+        }
+
+        .app-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: var(--accent-indigo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .app-info {
+            flex: 1;
+        }
+
+        .app-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #f3f4f6;
+        }
+
+        .app-desc {
+            font-size: 9px;
+            color: #9ca3af;
+        }
+
+        /* Touch 154, LCD 085, EPD, Geek */
+        .epaper-viewport {
+            width: 200px;
+            height: 200px;
+            background: #e2e8f0;
+            color: #0f172a;
+            font-family: serif;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid #cbd5e1;
+        }
+
+        .epaper-header {
+            border-bottom: 2px solid #0f172a;
+            padding-bottom: 4px;
+            font-weight: bold;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .lcd085-viewport {
+            width: 128px;
+            height: 128px;
+            background: #050b14;
+            color: #38bdf8;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px;
+            font-size: 9px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .lcd-row {
+            padding: 3px 4px;
+            border-radius: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .lcd-row.focused {
+            background: #38bdf8;
+            color: #000;
+            font-weight: bold;
+        }
+
+        .geek-viewport {
+            width: 128px;
+            height: 64px;
+            background: #000;
+            color: #fbbf24;
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px 6px;
+            font-size: 9px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .touch154-viewport {
+            width: 240px;
+            height: 240px;
+            background: #090d16;
+            color: #fff;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Tom Boot Intro Screen & Hardware Diagnostic Styles */
+        .tom-boot-container {
+            width: 240px;
+            height: 296px;
+            background: radial-gradient(circle at 50% 40%, #0f172a 0%, #030712 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 16px;
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .tom-boot-bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+            background-size: 16px 16px;
+            pointer-events: none;
+        }
+
+        .tom-boot-scanline {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, transparent);
+            box-shadow: 0 0 10px #38bdf8;
+            animation: scanSweep 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes scanSweep {
+            0% { top: 2%; opacity: 0.2; }
+            100% { top: 96%; opacity: 0.95; }
+        }
+
+        .tom-logo-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-top: 36px;
+            z-index: 2;
+        }
+
+        .tom-logo-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.4);
+            margin-bottom: 12px;
+            animation: logoPulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(56, 189, 248, 0.5); }
+            50% { transform: scale(1.06); box-shadow: 0 0 32px rgba(99, 102, 241, 0.85); }
+        }
+
+        .tom-logo-title {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        .tom-sub-title {
+            font-size: 8.5px;
+            color: #94a3b8;
+            letter-spacing: 0.18em;
+            margin-top: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+
+        .tom-diag-status {
+            z-index: 2;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 8.5px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #cbd5e1;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+        }
+
+        .tom-diag-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #38bdf8;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+
+        .tom-progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #1e293b;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .tom-progress-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #38bdf8, #10b981);
+            animation: bootProgress 1.8s ease-in-out forwards;
+        }
+
+        @keyframes bootProgress {
+            0% { width: 0%; }
+            35% { width: 40%; }
+            75% { width: 85%; }
+            100% { width: 100%; }
+        }
+
+        .hw-status-pill {
+            display: inline-block;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 8px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hw-status-pill.pass {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
     </style>
 </head>
 <body>
 
     <header>
         <div class="title-group">
-            <h1>Cardputer 极限像素画幅 UI Demo <span class="tag">Zero Radius + Dashed Lines</span></h1>
-            <p>去绝大部分圆倒角与宽边距，用 1px 虚线隔离图标与内容区，画幅利用率提升至 95%+</p>
+            <h1>多设备 UI 评审台 <span class="tag">v2.2 Cyber HUD Restored</span></h1>
+            <p>还原 Cardputer 固件原汁原味的 3-Icon Carousel 矢量图标、虚线分隔符与绿信号条样式</p>
         </div>
-        <div class="controls-toolbar">
-            <button class="btn-tab active" id="tab-scan" onclick="switchPage('scan')">虚线 Icon 轮播 (Scan)</button>
-            <button class="btn-tab" id="tab-device" onclick="switchPage('device')">虚线边栏控制 (Device)</button>
-            <div class="scale-selector">
-                <span>缩放:</span>
-                <button class="scale-btn" onclick="setScale(1)">1x</button>
-                <button class="scale-btn active" onclick="setScale(2)">2x</button>
-                <button class="scale-btn" onclick="setScale(3)">3x</button>
-            </div>
+        <div class="device-selector-bar">
+            <button class="device-btn active" onclick="selectDevice('amoled_206')">📱 amoled_206</button>
+            <button class="device-btn" onclick="selectDevice('cardputer')">⌨️ cardputer</button>
+            <button class="device-btn" onclick="selectDevice('touch_lcd_154')">📱 touch_lcd_154</button>
+            <button class="device-btn" onclick="selectDevice('lcd_085')">📺 lcd_085</button>
+            <button class="device-btn" onclick="selectDevice('epaper_154')">📄 epaper_154</button>
+            <button class="device-btn" onclick="selectDevice('geek')">📟 geek</button>
         </div>
     </header>
 
-    <div class="comparison-grid">
-        
-        <!-- LEFT: Old DOS Style -->
-        <div class="cardputer-wrapper">
-            <div class="cardputer-header">
-                <span style="font-size: 0.95rem; font-weight: 600; color:#94a3b8;">旧版文本列表 (Old Text List)</span>
-                <span style="font-size: 0.8rem; color: #64748b;">静态单色网格</span>
+    <div class="workspace-grid">
+        <!-- Main Stage -->
+        <div class="stage-card">
+            <div class="stage-header">
+                <div class="stage-title-area">
+                    <h2 id="stage-title">📱 amoled_206 (240 × 296 AMOLED 触控屏)</h2>
+                    <p id="stage-subtitle">下位机 UI 标杆：严格遵循 首页应用入口 -> 设置中心 -> 嵌套子设置/关于页 的标准移动设备层级</p>
+                </div>
+                <div class="zoom-controls">
+                    <button class="zoom-btn" onclick="setZoom('scale-1x')">1x</button>
+                    <button class="zoom-btn active" onclick="setZoom('scale-2x')">2x</button>
+                    <button class="zoom-btn" onclick="setZoom('scale-3x')">3x</button>
+                </div>
             </div>
-            <div class="screen-container">
-                <div class="screen-viewport scale-2x" id="viewport-old">
-                    <div class="old-screen" id="old-screen-content"></div>
+
+            <!-- Display Viewport Bezel -->
+            <div class="viewport-wrapper">
+                <div class="hardware-bezel">
+                    <div id="screen-viewport" class="hardware-screen scale-2x">
+                        <!-- Dynamic Screen Content -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Virtual D-Pad & Keypad Controller -->
+            <div class="controller-panel">
+                <div class="controller-title">
+                    <span>虚拟按键 / 物理键盘同步控制</span>
+                    <span>Direct Key Binding Active</span>
+                </div>
+                <div class="key-grid">
+                    <button class="key-btn" onclick="sendInput('up')">▲ Up (↑)</button>
+                    <button class="key-btn" onclick="sendInput('down')">▼ Down (↓)</button>
+                    <button class="key-btn" onclick="sendInput('left')">◄ Left (←)</button>
+                    <button class="key-btn" onclick="sendInput('right')">► Right (→)</button>
+                    <button class="key-btn" style="background:#2563eb; color:#fff" onclick="sendInput('enter')">↵ Enter</button>
+                    <button class="key-btn" style="background:#dc2626; color:#fff" onclick="sendInput('back')">⎋ Esc/Back</button>
+                </div>
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button class="key-btn" style="flex:1; background:linear-gradient(135deg, #6366f1 0%, #0ea5e9 100%); color:#fff; border:none;" onclick="playTomIntro()">⚡ 播放 Tom 专属开场</button>
+                    <button class="key-btn" style="flex:1; background:linear-gradient(135deg, #059669 0%, #10b981 100%); color:#fff; border:none;" onclick="openHWDiagnostics()">🔬 查看设置-硬件诊断</button>
                 </div>
             </div>
         </div>
 
-        <!-- RIGHT: Zero-Radius Dashed Max-Pixel UI -->
-        <div class="cardputer-wrapper" style="border-color: rgba(56, 189, 248, 0.5);">
-            <div class="cardputer-header">
-                <span style="font-size: 0.95rem; font-weight: 600; color:var(--accent-cyan);">新版 1px 虚线极限像素 UI (Dashed Zero-Radius)</span>
-                <span style="font-size: 0.8rem; color: var(--accent-emerald);">无圆角/无浪费边距/极致画幅</span>
+        <!-- Sidebar: Protocol Inspector & Design Notes -->
+        <div class="sidebar">
+            <div class="panel-box">
+                <h3>📡 BLE Protocol Payload Output</h3>
+                <p style="font-size: 0.8rem; color: var(--text-sub);">Cardputer 转发至下位机的标准输入契约事件：</p>
+                <div id="protocol-output" class="protocol-inspector">// BLE input payload log initialized...</div>
             </div>
-            <div class="screen-container">
-                <div class="screen-viewport scale-2x" id="viewport-new">
-                    <div class="max-pixel-screen" id="new-screen-content"></div>
+
+            <div class="panel-box">
+                <h3>📋 Tom OS & Cyber HUD 极简设计规范</h3>
+                <div class="doc-section">
+                    <p><strong>1. 专属开场与隐式基础检测：</strong></p>
+                    <p>开机不再刷老派的终端日志文本，而是直接展示 <span class="doc-badge badge-cyan">Tom 专属 Cyber 开场动画</span>。PSRAM, Display, Touch, IMU, RTC, BLE, Battery, SDCard 基础自检全量在后台隐式执行。</p>
+
+                    <p><strong>2. 按需调阅硬件诊断 (About Device)：</strong></p>
+                    <p>开机界面保持极简与干净。用户若需排查硬件，可进入 <span class="doc-badge badge-emerald">设置 -> 关于本机与硬件诊断</span> 随时查看 10/10 基础硬件测试表，并支持一键重新检测。</p>
+
+                    <p><strong>3. Cardputer 3-Icon 设备 Carousel：</strong></p>
+                    <p>保留 C++ 固件矢量画法、<span class="doc-badge badge-amber">绿柱 RSSI 信号计</span> 与 <span class="doc-badge badge-cyan">虚线分隔符</span>，保障 BLE 交互规范一致性。</p>
                 </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- Analysis Breakdown -->
-    <div class="analysis-box">
-        <h2>📐 极限像素 (Max-Pixel Efficiency) 设计理由</h2>
-        <div class="analysis-grid">
-            <div class="analysis-card">
-                <h3>✂️ 0px 圆角与极窄 Margins</h3>
-                <p>取消容器的圆倒角 (`border-radius: 0px`) 与内缩边距 (Padding)，使字号从 7.5px 放大到 8.5-10px 依旧舒展，没有任何信息挤压感。</p>
-            </div>
-            <div class="analysis-card">
-                <h3>➖ 1px 虚线 (Dashed Dividers) 隔离</h3>
-                <p>使用 1 像素虚线 (`border: 1px dashed`) 划定顶部 Carousel 区域与左侧 Action 边栏，分割线纤细干练，呈现黑客/工控设备质感。</p>
-            </div>
-            <div class="analysis-card">
-                <h3>⚡ LovyanGFX TFT 渲染极其友好</h3>
-                <p>在 ESP32 硬件端，绘制 1px 虚线 (`drawFastHLine` / `drawFastVLine`) 比绘制多边形圆角矩形 (`fillRoundRect`) 开销更低，显存占用更少，帧率更高。</p>
-            </div>
-            <div class="analysis-card">
-                <h3>🖥️ 240x135 屏幕画幅利用率 95%+</h3>
-                <p>没有废料边框占据像素，无论是文字长度、电池图标还是信号柱都获得了充足的绘图空间。</p>
             </div>
         </div>
     </div>
 
     <script>
-        let currentPage = 'scan';
-        let currentScale = 2;
-        let selectedNodeIndex = 0;
-        let selectedActionIndex = 0;
-        let pendingCommand = null;
-        let lastResponse = "ok sys.info";
-        let lastResponseStatus = "ok";
+        // Global App State
+        let currentDevice = 'amoled_206';
+        let currentZoom = 'scale-2x';
 
-        const mockNodes = [
-            {
-                id: "lcd_085",
-                name: "LCD Display Node",
-                type: "Core Screen",
-                addr: "24:0A:C4:00:1A:B2",
-                rssi: -54,
-                desc: "0.85\" Color LCD screen node. Supports UI message, backlight control & text rendering.",
-                svg: `<svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`
+        // State storage for devices
+        const deviceState = {
+            amoled_206: {
+                page: 'intro', // intro, home, settings, wifi_modal, sysinfo_modal, runner_app, racing_app, note_app
+                focus: 0,
+                brightness: 80,
+                volume: 50,
+                wifiSSID: 'HomeNet_5G',
+                wifiStatus: 'Connected',
+                isScanningHW: false,
+                homeItems: [
+                    { title: '⚙️ 本机设置', desc: 'WiFi / 亮度 / 音量 / 关于与检测', page: 'settings' },
+                    { title: '🏃 跑酷小游戏', desc: 'Enter/Space 控制跳跃', page: 'runner_app' },
+                    { title: '🏎️ 体感赛车 Demo', desc: 'Cardputer IMU 倾斜转向', page: 'racing_app' },
+                    { title: '📝 记事本 App', desc: '外接键盘文本输入测试', page: 'note_app' }
+                ],
+                settingsItems: [
+                    { title: '📶 WiFi 配网', desc: '配置 SSID 与密码 (input.text)', action: 'wifi' },
+                    { title: '🔆 屏幕亮度', desc: '◄/► 调节 (0-100%)', action: 'brightness' },
+                    { title: '🔊 系统音量', desc: '◄/► 调节 (0-100%)', action: 'volume' },
+                    { title: 'ℹ️ 关于本机与硬件诊断', desc: 'Tom OS / 基础硬件检测表 / BLE契约', action: 'sysinfo' }
+                ]
             },
-            {
-                id: "epaper154",
-                name: "E-Paper Screen",
-                type: "Low Power Ink",
-                addr: "24:0A:C4:05:78:CD",
-                rssi: -68,
-                desc: "1.54\" E-Paper display. Ultra low power bi-stable ink panel with full frame refresh.",
-                svg: `<svg viewBox="0 0 24 24"><path d="M14 2H6v20h12V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`
+            cardputer: {
+                page: 'scanner', // scanner, connected
+                focus: 0,
+                devices: [
+                    { name: 'amoled_206', type: 'amoled', mac: '34:85:18:AF:7C:12', rssi: -42, bars: 4 },
+                    { name: 'touch_lcd_154', type: 'lcd', mac: '24:0AC:45:11:8A', rssi: -65, bars: 3 },
+                    { name: 'epaper_154', type: 'epaper', mac: '58:CF:79:04:1E:9B', rssi: -78, bars: 2 }
+                ]
             },
-            {
-                id: "amoled_206",
-                name: "AMOLED Light Node",
-                type: "High Contrast",
-                addr: "30:C6:F7:12:34:56",
-                rssi: -72,
-                desc: "2.06\" High brightness AMOLED panel with NeoPixel RGB status lighting strip.",
-                svg: `<svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><circle cx="12" cy="12" r="4"/></svg>`
+            touch_lcd_154: {
+                page: 'home',
+                focus: 0,
+                homeItems: ['⚙️ 本机设置', '🏃 跑酷游戏', '🏎️ 体感赛车'],
+                settingsItems: ['📶 WiFi 管理', '🔆 亮度设置', '🔊 音量设置', 'ℹ️ 关于本机']
             },
-            {
-                id: "sensor_hub",
-                name: "Sensor Controller",
-                type: "Telemetry Hub",
-                addr: "48:E7:29:88:99:AA",
-                rssi: -81,
-                desc: "Environmental telemetry hub. Collects temp/humidity, IMU motion & battery voltage.",
-                svg: `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>`
+            lcd_085: {
+                page: 'home',
+                focus: 0,
+                homeItems: ['1. ⚙️ 本机设置', '2. 🏃 跑酷游戏', '3. ℹ️ 设备状态'],
+                settingsItems: ['1. WiFi 配网', '2. 音量调节', '3. RGB LED', '4. 关于本机']
+            },
+            epaper_154: {
+                page: 'home',
+                focus: 0,
+                homeItems: ['⚙️ 本机设置', '📖 电子书阅读器', 'ℹ️ 系统信息'],
+                settingsItems: ['📶 WiFi 设置', '🔄 刷新模式', 'ℹ️ 关于面板']
+            },
+            geek: {
+                page: 'home',
+                focus: 0,
+                homeItems: ['[1] ⚙️ 设置中心', '[2] 📊 系统状态'],
+                settingsItems: ['WiFi: HomeNet', 'CPU: 240MHz', 'Caps: KEY|TEXT']
             }
-        ];
+        };
 
-        const deviceActions = [
-            { key: "1", name: "PING", cmd: "ping" },
-            { key: "2", name: "INFO", cmd: "info" },
-            { key: "3", name: "STATE", cmd: "state.get" },
-            { key: "4", name: "MSG", cmd: "ui.message" },
-            { key: "5", name: "CLEAR", cmd: "display.clear" },
-            { key: "6", name: "RGB", cmd: "led.set" }
-        ];
+        // Render Functions
+        function render() {
+            const viewport = document.getElementById('screen-viewport');
+            viewport.className = `hardware-screen ${currentZoom}`;
 
-        let stateTelemetry = { uptime: 142, battery: 85, mv: 3950 };
+            if (currentDevice === 'amoled_206') {
+                renderAMOLED(viewport);
+            } else if (currentDevice === 'cardputer') {
+                renderCardputerCyber(viewport);
+            } else if (currentDevice === 'touch_lcd_154') {
+                renderTouch154(viewport);
+            } else if (currentDevice === 'lcd_085') {
+                renderLCD085(viewport);
+            } else if (currentDevice === 'epaper_154') {
+                renderEPaper154(viewport);
+            } else if (currentDevice === 'geek') {
+                renderGeek(viewport);
+            }
+        }
 
-        document.addEventListener('keydown', (e) => {
-            const key = e.key.toLowerCase();
-            if (currentPage === 'scan') {
-                if (key === 'a' || key === 'arrowleft' || key === ';') rotateNodeCarousel(-1);
-                else if (key === 'd' || key === 'arrowright' || key === '.') rotateNodeCarousel(1);
-                else if (key === 'enter') openSelectedDevice();
-            } else if (currentPage === 'device') {
-                if (key === 'w' || key === 'arrowup' || key === ';') scrollSidebar(-1);
-                else if (key === 's' || key === 'arrowdown' || key === '.') scrollSidebar(1);
-                else if (key === 'enter') triggerActiveAction();
-                else if (key >= '1' && key <= '6') {
-                    const idx = parseInt(key) - 1;
-                    if (idx < deviceActions.length) {
-                        selectedActionIndex = idx;
-                        triggerActiveAction();
+        // Cardputer Exact C++ Firmware Visual Style (3-Icon Carousel, Dashed Divider, Green RSSI Meter)
+        function renderCardputerCyber(container) {
+            const state = deviceState.cardputer;
+            container.style.width = '240px';
+            container.style.height = '135px';
+
+            const selNode = state.devices[state.focus];
+
+            if (state.page === 'scanner') {
+                // Vector icon generator matching C++ draw_device_icon
+                const getIconSvg = (type, isFocused) => {
+                    const col = isFocused ? '#38bdf8' : '#64748b';
+                    if (type === 'amoled') {
+                        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="23"/><line x1="1" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="23" y2="12"/></svg>`;
+                    } else if (type === 'lcd') {
+                        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="1"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>`;
+                    } else {
+                        return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/></svg>`;
+                    }
+                };
+
+                let carouselIcons = state.devices.map((d, idx) => `
+                    <div class="cyber-icon-box ${idx === state.focus ? 'active' : ''}">
+                        ${getIconSvg(d.type, idx === state.focus)}
+                    </div>
+                `).join('');
+
+                // RSSI Bar Meter matching draw_rssi_meter
+                let rssiBars = '';
+                for (let i = 1; i <= 4; i++) {
+                    const active = i <= selNode.bars ? 'active' : '';
+                    rssiBars += `<div class="rssi-bar ${active}" style="height:${i * 3}px;"></div>`;
+                }
+
+                container.innerHTML = `
+                    <div class="cardputer-cyber-viewport">
+                        <!-- Top 3-Icon Carousel Bar -->
+                        <div class="cyber-carousel">
+                            ${carouselIcons}
+                        </div>
+                        <div class="cyber-dashed-line"></div>
+                        
+                        <!-- Selected Device Info -->
+                        <div style="flex:1; display:flex; flex-direction:column; justify-content:space-around; font-size:10px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <span style="color:#ffffff; font-weight:bold;">${selNode.name}</span>
+                                <div style="display:flex; align-items:center; gap:4px;">
+                                    <div class="rssi-bars">${rssiBars}</div>
+                                    <span style="color:#10b981; font-size:9px;">${selNode.rssi}dBm</span>
+                                </div>
+                            </div>
+                            <div style="color:#9513; font-size:9px;">MAC: ${selNode.mac}</div>
+                            <div style="color:#9513; font-size:9px;">Status: scanning BLEECO...</div>
+                        </div>
+
+                        <div class="cyber-dashed-line"></div>
+                        <!-- Footer Hints -->
+                        <div style="font-size:8px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#38bdf8;">ENTER <span style="color:#94a3b8;">CONNECT</span></span>
+                            <span style="color:#ffffff;">▲/▼ ROTATE</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="cardputer-cyber-viewport">
+                        <!-- Connected Header -->
+                        <div style="font-size:9px; display:flex; justify-content:space-between; color:#38bdf8; font-weight:bold;">
+                            <span>[${selNode.name}]</span>
+                            <span style="color:#10b981;">MTU:247B CONNECTED</span>
+                        </div>
+                        <div class="cyber-dashed-line"></div>
+
+                        <!-- Pure Input Pass-Through Mode Status -->
+                        <div style="flex:1; display:flex; flex-direction:column; justify-content:center; gap:4px; font-size:9px;">
+                            <div style="color:#10b981; font-weight:bold; display:flex; align-items:center; gap:4px;">
+                                <span class="status-dot"></span> INPUT PASS-THROUGH ACTIVE
+                            </div>
+                            <div style="color:#94a3b8; font-size:8px; line-height:1.3;">
+                                • KEY: Forwarding ↑↓←→ Enter Esc<br>
+                                • IMU: 10Hz Tilt Streaming Standby<br>
+                                • TEXT: Session Idle
+                            </div>
+                        </div>
+
+                        <div class="cyber-dashed-line"></div>
+                        <!-- Footer Hints -->
+                        <div style="font-size:8px; display:flex; justify-content:space-between; color:#64748b;">
+                            <span style="color:#f43f5e;">Esc DISCONNECT</span>
+                            <span>Direct Forward Mode</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAMOLED(container) {
+            const state = deviceState.amoled_206;
+            container.style.width = '240px';
+            container.style.height = '296px';
+
+            if (state.page === 'intro') {
+                container.innerHTML = `
+                    <div class="tom-boot-container">
+                        <div class="tom-boot-bg-grid"></div>
+                        <div class="tom-boot-scanline"></div>
+                        
+                        <div class="tom-logo-area">
+                            <div class="tom-logo-badge">T</div>
+                            <div class="tom-logo-title">Tom</div>
+                            <div class="tom-sub-title">HARDWARE ENGINE v2.0</div>
+                        </div>
+
+                        <div class="tom-diag-status">
+                            <div class="tom-diag-header">
+                                <span>⚡ HW SELF-CHECK</span>
+                                <span class="hw-status-pill pass">PASSED (10/10)</span>
+                            </div>
+                            <div style="font-size:7.5px; color:#94a3b8; line-height:1.3;">
+                                • Silent Background Diagnostic OK<br>
+                                • PSRAM/Touch/IMU/RTC/BLE Ready
+                            </div>
+                            <div class="tom-progress-bar">
+                                <div class="tom-progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'home') {
+                let itemsHtml = state.homeItems.map((item, idx) => `
+                    <div class="app-card ${idx === state.focus ? 'focused' : ''}" onclick="selectAMOLEDHome(${idx})">
+                        <div class="app-icon">${item.title.substring(0, 2)}</div>
+                        <div class="app-info">
+                            <div class="app-title">${item.title}</div>
+                            <div class="app-desc">${item.desc}</div>
+                        </div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>10:42 AM</span>
+                            <span>📶 ${state.wifiSSID} | 🔋 98%</span>
+                        </div>
+                        <div class="amoled-content">
+                            <div style="font-size: 10px; font-weight:700; color:var(--text-sub); margin-bottom:2px;">下位机应用首页 (Home)</div>
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'settings') {
+                let itemsHtml = state.settingsItems.map((item, idx) => {
+                    let extraVal = '';
+                    if (item.action === 'brightness') extraVal = `: ${state.brightness}%`;
+                    if (item.action === 'volume') extraVal = `: ${state.volume}%`;
+                    return `
+                    <div class="app-card ${idx === state.focus ? 'focused' : ''}" onclick="selectAMOLEDSettings(${idx})">
+                        <div class="app-info">
+                            <div class="app-title">${item.title}${extraVal}</div>
+                            <div class="app-desc">${item.desc}</div>
+                        </div>
+                    </div>
+                `}).join('');
+
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>⚙️ 本机设置中心</span>
+                            <span>[Esc] 返回首页</span>
+                        </div>
+                        <div class="amoled-content">
+                            ${itemsHtml}
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'wifi_modal') {
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>📶 WiFi 配网会话</span>
+                            <span>[Esc] 取消</span>
+                        </div>
+                        <div class="amoled-content" style="padding:16px;">
+                            <div style="font-size:10px; color:var(--accent-amber); margin-bottom:6px;">下位机发起 input.text 输入:</div>
+                            <div style="font-size:11px; color:#fff; margin-bottom:4px;">WiFi SSID:</div>
+                            <input type="text" value="${state.wifiSSID}" style="width:100%; background:#1e293b; border:1px solid var(--accent-cyan); color:#fff; padding:6px; border-radius:4px; font-family:'JetBrains Mono'; font-size:11px; margin-bottom:10px;" readonly />
+                            <div style="font-size:11px; color:#fff; margin-bottom:4px;">WiFi 密码 (Password):</div>
+                            <input type="password" value="secret123" style="width:100%; background:#1e293b; border:1px solid var(--accent-cyan); color:#fff; padding:6px; border-radius:4px; font-family:'JetBrains Mono'; font-size:11px;" readonly />
+                            <div style="font-size:9px; color:var(--text-sub); margin-top:12px;">Enter 提交输入并连接 WiFi</div>
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'sysinfo_modal') {
+                const scanBtnText = state.isScanningHW ? '⏳ 正在扫描 I2C/SPI/BLE 硬件...' : '🔄 重新触发基础硬件检测';
+                const statusColor = state.isScanningHW ? '#f59e0b' : '#10b981';
+
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>ℹ️ 关于本机与硬件诊断</span>
+                            <span>[Esc] 返回</span>
+                        </div>
+                        <div class="amoled-content" style="padding:8px; font-size:9px; line-height:1.4; color:var(--text-sub);">
+                            <div style="background:#111827; border:1px solid #1e293b; border-radius:6px; padding:6px 8px; margin-bottom:6px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1f2937; padding-bottom:3px; margin-bottom:3px;">
+                                    <strong style="color:#fff; font-size:10px;">Tom System OS</strong>
+                                    <span class="hw-status-pill pass">v2.0-Refactor</span>
+                                </div>
+                                <div><strong style="color:#f3f4f6;">主控芯片:</strong> ESP32-S3 Dual-Core 240MHz</div>
+                                <div><strong style="color:#f3f4f6;">屏幕显示:</strong> 240 × 296 AMOLED (RM690B0)</div>
+                            </div>
+
+                            <div style="font-size:8.5px; font-weight:700; color:var(--accent-cyan); margin-bottom:4px; display:flex; justify-content:space-between; align-items:center;">
+                                <span>🔬 基础硬件检测表 (HW Self-Test)</span>
+                                <span style="color:${statusColor};">${state.isScanningHW ? 'SCANNING...' : '10/10 PASS'}</span>
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:3px; font-family:'JetBrains Mono', monospace; font-size:7.8px;">
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• PSRAM (8MB Octal)</span> <span style="color:#10b981;">[OK 8MB]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• AMOLED Display</span> <span style="color:#10b981;">[OK 240x296]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• Touch IC (CST816D)</span> <span style="color:#10b981;">[OK 0x15]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• IMU 6-Axis (QMI8658)</span> <span style="color:#10b981;">[OK 0x6B]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• RTC Clock (BM8563)</span> <span style="color:#10b981;">[OK 0x51]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• BLE Host (NimBLE)</span> <span style="color:#10b981;">[OK Active]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• Battery / ADC</span> <span style="color:#10b981;">[4.15V 98%]</span>
+                                </div>
+                                <div style="display:flex; justify-content:space-between; background:#0b1120; padding:2px 5px; border-radius:3px; border-left:2px solid #10b981;">
+                                    <span>• SD Storage (SPI)</span> <span style="color:#10b981;">[32GB FAT32]</span>
+                                </div>
+                            </div>
+
+                            <button onclick="retestHardware()" style="margin-top:5px; width:100%; padding:4px; background:#1e293b; border:1px solid var(--accent-cyan); color:var(--accent-cyan); border-radius:4px; font-family:'JetBrains Mono'; font-size:8px; cursor:pointer;">
+                                ${scanBtnText}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'runner_app') {
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>🏃 跑酷小游戏</span>
+                            <span>[Esc] 退出</span>
+                        </div>
+                        <div class="amoled-content" style="align-items:center; justify-content:center; text-align:center;">
+                            <div style="font-size: 32px; margin-bottom: 12px;">🏃</div>
+                            <div style="font-size: 13px; font-weight:bold; color:var(--accent-cyan);">按 Space / Enter / ▲ 跳跃</div>
+                            <div style="font-size: 10px; color:var(--text-sub); margin-top:8px;">下位机本地独立运行的应用</div>
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'racing_app') {
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>🏎️ 体感赛车 Demo</span>
+                            <span>[Esc] 退出</span>
+                        </div>
+                        <div class="amoled-content" style="align-items:center; justify-content:center; text-align:center;">
+                            <div style="font-size: 32px; margin-bottom: 12px;">🏎️</div>
+                            <div style="font-size: 12px; font-weight:bold; color:var(--accent-emerald);">接受 Cardputer IMU 倾斜流</div>
+                            <div style="font-size: 10px; color:var(--text-sub); margin-top:8px;">◄ ◄ ◄ 转向中 ► ► ►</div>
+                        </div>
+                    </div>
+                `;
+            } else if (state.page === 'note_app') {
+                container.innerHTML = `
+                    <div class="amoled-viewport">
+                        <div class="status-bar">
+                            <span>📝 记事本 App</span>
+                            <span>[Esc] 退出</span>
+                        </div>
+                        <div class="amoled-content" style="padding:12px;">
+                            <div style="font-size:10px; color:var(--text-sub); margin-bottom:6px;">键盘打字测试:</div>
+                            <textarea style="width:100%; height:160px; background:#111827; border:1px solid #374151; color:#fff; padding:8px; border-radius:6px; font-family:'Inter'; font-size:11px;" placeholder="外接蓝牙键盘输入的文字将实时呈现在下位机屏幕上..."></textarea>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTouch154(container) {
+            container.style.width = '240px';
+            container.style.height = '240px';
+            const state = deviceState.touch_lcd_154;
+
+            if (state.page === 'home') {
+                let list = state.homeItems.map((it, idx) => `
+                    <div class="app-card ${idx === state.focus ? 'focused' : ''}">
+                        <div class="app-title">${it}</div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="touch154-viewport">
+                        <div style="font-size:11px; font-weight:bold; color:var(--accent-indigo)">touch_lcd_154 (Home Launcher)</div>
+                        ${list}
+                    </div>
+                `;
+            } else {
+                let list = state.settingsItems.map((it, idx) => `
+                    <div class="app-card ${idx === state.focus ? 'focused' : ''}">
+                        <div class="app-title">${it}</div>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="touch154-viewport">
+                        <div style="font-size:11px; font-weight:bold; color:var(--accent-cyan)">⚙️ 本机设置中心 ([Esc] 返回)</div>
+                        ${list}
+                    </div>
+                `;
+            }
+        }
+
+        function renderLCD085(container) {
+            container.style.width = '128px';
+            container.style.height = '128px';
+            const state = deviceState.lcd_085;
+
+            if (state.page === 'home') {
+                let list = state.homeItems.map((it, idx) => `
+                    <div class="lcd-row ${idx === state.focus ? 'focused' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="lcd085-viewport">
+                        <div style="border-bottom:1px solid #38bdf8; margin-bottom:4px; font-weight:bold;">LCD_085 HOME</div>
+                        ${list}
+                    </div>
+                `;
+            } else {
+                let list = state.settingsItems.map((it, idx) => `
+                    <div class="lcd-row ${idx === state.focus ? 'focused' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="lcd085-viewport">
+                        <div style="border-bottom:1px solid #38bdf8; margin-bottom:4px; font-weight:bold;">⚙️ SETTINGS</div>
+                        ${list}
+                    </div>
+                `;
+            }
+        }
+
+        function renderEPaper154(container) {
+            container.style.width = '200px';
+            container.style.height = '200px';
+            const state = deviceState.epaper_154;
+
+            if (state.page === 'home') {
+                let list = state.homeItems.map((it, idx) => `
+                    <div style="padding:6px; border:1px solid #0f172a; margin-bottom:4px; font-size:11px; ${idx === state.focus ? 'background:#0f172a; color:#fff;' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="epaper-viewport">
+                        <div class="epaper-header">
+                            <span>EPD 1.54 Home</span>
+                            <span>EPD Mode</span>
+                        </div>
+                        <div>${list}</div>
+                        <div style="font-size:9px; border-top:1px solid #0f172a; padding-top:2px;">[Enter] Select | [Esc] Back</div>
+                    </div>
+                `;
+            } else {
+                let list = state.settingsItems.map((it, idx) => `
+                    <div style="padding:6px; border:1px solid #0f172a; margin-bottom:4px; font-size:11px; ${idx === state.focus ? 'background:#0f172a; color:#fff;' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="epaper-viewport">
+                        <div class="epaper-header">
+                            <span>⚙️ Settings Hub</span>
+                            <span>[Esc] Return</span>
+                        </div>
+                        <div>${list}</div>
+                        <div style="font-size:9px; border-top:1px solid #0f172a; padding-top:2px;">[Enter] Select | [Esc] Home</div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderGeek(container) {
+            container.style.width = '128px';
+            container.style.height = '64px';
+            const state = deviceState.geek;
+
+            if (state.page === 'home') {
+                let list = state.homeItems.map((it, idx) => `
+                    <div style="${idx === state.focus ? 'background:#fbbf24; color:#000;' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="geek-viewport">
+                        ${list}
+                    </div>
+                `;
+            } else {
+                let list = state.settingsItems.map((it, idx) => `
+                    <div style="${idx === state.focus ? 'background:#fbbf24; color:#000;' : ''}">${it}</div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="geek-viewport">
+                        <div style="font-weight:bold; border-bottom:1px solid #fbbf24;">⚙️ SETTINGS</div>
+                        ${list}
+                    </div>
+                `;
+            }
+        }
+
+        // Input Dispatcher & BLE Inspector Updater
+        function sendInput(key) {
+            logBLEProtocol(key);
+
+            if (currentDevice === 'amoled_206') {
+                const state = deviceState.amoled_206;
+                if (state.page === 'intro') {
+                    if (key === 'enter' || key === 'space' || key === 'back') {
+                        state.page = 'home';
+                        state.focus = 0;
+                    }
+                } else if (state.page === 'home') {
+                    if (key === 'down') state.focus = (state.focus + 1) % state.homeItems.length;
+                    if (key === 'up') state.focus = (state.focus - 1 + state.homeItems.length) % state.homeItems.length;
+                    if (key === 'enter') {
+                        const target = state.homeItems[state.focus].page;
+                        state.page = target;
+                        state.focus = 0;
+                    }
+                } else if (state.page === 'settings') {
+                    if (key === 'down') state.focus = (state.focus + 1) % state.settingsItems.length;
+                    if (key === 'up') state.focus = (state.focus - 1 + state.settingsItems.length) % state.settingsItems.length;
+                    if (key === 'left') {
+                        if (state.focus === 1 && state.brightness > 0) state.brightness -= 10;
+                        if (state.focus === 2 && state.volume > 0) state.volume -= 10;
+                    }
+                    if (key === 'right') {
+                        if (state.focus === 1 && state.brightness < 100) state.brightness += 10;
+                        if (state.focus === 2 && state.volume < 100) state.volume += 10;
+                    }
+                    if (key === 'enter') {
+                        const act = state.settingsItems[state.focus].action;
+                        if (act === 'wifi') {
+                            state.page = 'wifi_modal';
+                            triggerTextSessionLog();
+                        }
+                        if (act === 'sysinfo') state.page = 'sysinfo_modal';
+                    }
+                    if (key === 'back') {
+                        state.page = 'home';
+                        state.focus = 0;
+                    }
+                } else if (state.page === 'sysinfo_modal') {
+                    if (key === 'enter') {
+                        retestHardware();
+                    }
+                    if (key === 'back') {
+                        state.page = 'settings';
+                        state.focus = 3;
+                    }
+                } else {
+                    if (key === 'back') {
+                        if (state.page === 'wifi_modal' || state.page === 'sysinfo_modal') state.page = 'settings';
+                        else state.page = 'home';
+                        state.focus = 0;
+                    }
+                    if (key === 'enter' && state.page === 'wifi_modal') {
+                        state.page = 'settings';
                     }
                 }
-                else if (key === '`' || key === 'escape') switchPage('scan');
+            } else if (currentDevice === 'cardputer') {
+                const state = deviceState.cardputer;
+                if (state.page === 'scanner') {
+                    if (key === 'down' || key === 'right') state.focus = (state.focus + 1) % state.devices.length;
+                    if (key === 'up' || key === 'left') state.focus = (state.focus - 1 + state.devices.length) % state.devices.length;
+                    if (key === 'enter') state.page = 'connected';
+                } else {
+                    if (key === 'back') state.page = 'scanner';
+                }
+            } else {
+                const state = deviceState[currentDevice];
+                if (state) {
+                    const listLen = (state.page === 'home') ? state.homeItems.length : state.settingsItems.length;
+                    if (key === 'down') state.focus = (state.focus + 1) % listLen;
+                    if (key === 'up') state.focus = (state.focus - 1 + listLen) % listLen;
+                    if (key === 'enter') {
+                        if (state.page === 'home' && state.focus === 0) {
+                            state.page = 'settings';
+                            state.focus = 0;
+                        }
+                    }
+                    if (key === 'back') {
+                        state.page = 'home';
+                        state.focus = 0;
+                    }
+                }
             }
+            render();
+        }
+
+        let bootTimer = null;
+
+        function playTomIntro() {
+            currentDevice = 'amoled_206';
+            document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('active'));
+            const btns = Array.from(document.querySelectorAll('.device-btn'));
+            const amoledBtn = btns.find(b => b.innerText.includes('amoled_206'));
+            if (amoledBtn) amoledBtn.classList.add('active');
+
+            deviceState.amoled_206.page = 'intro';
+            render();
+
+            if (bootTimer) clearTimeout(bootTimer);
+            bootTimer = setTimeout(() => {
+                if (deviceState.amoled_206.page === 'intro') {
+                    deviceState.amoled_206.page = 'home';
+                    render();
+                }
+            }, 1900);
+        }
+
+        function openHWDiagnostics() {
+            currentDevice = 'amoled_206';
+            document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('active'));
+            const btns = Array.from(document.querySelectorAll('.device-btn'));
+            const amoledBtn = btns.find(b => b.innerText.includes('amoled_206'));
+            if (amoledBtn) amoledBtn.classList.add('active');
+
+            deviceState.amoled_206.page = 'sysinfo_modal';
+            render();
+        }
+
+        function retestHardware() {
+            const state = deviceState.amoled_206;
+            state.isScanningHW = true;
+            render();
+            setTimeout(() => {
+                state.isScanningHW = false;
+                render();
+            }, 900);
+        }
+
+        function triggerTextSessionLog() {
+            const logBox = document.getElementById('protocol-output');
+            const payload = {
+                "v": 1,
+                "rid": Math.floor(Math.random() * 900) + 100,
+                "op": "input.text",
+                "session": "wifi.psk",
+                "text": "secret123",
+                "final": true
+            };
+            logBox.innerText = `// TX (input.text Session Initiated):\n` + JSON.stringify(payload, null, 2);
+        }
+
+        function logBLEProtocol(key) {
+            const logBox = document.getElementById('protocol-output');
+            const rid = Math.floor(Math.random() * 900) + 100;
+            const payload = {
+                "v": 1,
+                "rid": rid,
+                "op": "input.key",
+                "key": key,
+                "event": "press"
+            };
+            logBox.innerText = `// TX (input.key):\n` + JSON.stringify(payload, null, 2);
+        }
+
+        // Selection & Zoom Controls
+        function selectDevice(name) {
+            currentDevice = name;
+            document.querySelectorAll('.device-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            const titleMap = {
+                amoled_206: '📱 amoled_206 (240 × 296 AMOLED 触控屏)',
+                cardputer: '⌨️ cardputer (240 × 135 极简 Cyber 控制器)',
+                touch_lcd_154: '📱 touch_lcd_154 (240 × 240 Touch LCD)',
+                lcd_085: '📺 lcd_085 (128 × 128 Micro LCD)',
+                epaper_154: '📄 epaper_154 (200 × 200 E-Paper EPD)',
+                geek: '📟 geek (128 × 64 Mono OLED)'
+            };
+
+            const descMap = {
+                amoled_206: '下位机 UI 标杆：严格遵循 首页应用入口 -> 设置中心 -> 嵌套子设置/关于页 的标准移动设备层级',
+                cardputer: '还原 Cardputer C++ 固件原汁原味的 3-Icon Carousel、虚线分隔与绿信号计，同时收敛为纯输入控制器',
+                touch_lcd_154: '触控优先主页与简洁设置页面',
+                lcd_085: '小屏高密度分页/列表 UI 模型',
+                epaper_154: '低刷新率、强层级、翻页式 EPD UI 模型',
+                geek: '静态状态信息与极简按键导航模型'
+            };
+
+            document.getElementById('stage-title').innerText = titleMap[name];
+            document.getElementById('stage-subtitle').innerText = descMap[name];
+            render();
+        }
+
+        function setZoom(scaleClass) {
+            currentZoom = scaleClass;
+            document.querySelectorAll('.zoom-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            render();
+        }
+
+        function selectAMOLEDHome(idx) {
+            deviceState.amoled_206.focus = idx;
+            sendInput('enter');
+        }
+
+        function selectAMOLEDSettings(idx) {
+            deviceState.amoled_206.focus = idx;
+            sendInput('enter');
+        }
+
+        // Listen for Physical Keyboard Events
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') sendInput('up');
+            else if (e.key === 'ArrowDown') sendInput('down');
+            else if (e.key === 'ArrowLeft') sendInput('left');
+            else if (e.key === 'ArrowRight') sendInput('right');
+            else if (e.key === 'Enter') sendInput('enter');
+            else if (e.key === 'Escape' || e.key === 'Backspace') sendInput('back');
+            else if (e.key === ' ') sendInput('space');
         });
 
-        function rotateNodeCarousel(delta) {
-            selectedNodeIndex = (selectedNodeIndex + delta + mockNodes.length) % mockNodes.length;
-            renderScreens();
-        }
-
-        function scrollSidebar(delta) {
-            selectedActionIndex = (selectedActionIndex + delta + deviceActions.length) % deviceActions.length;
-            renderScreens();
-        }
-
-        function openSelectedDevice() {
-            currentPage = 'device';
-            selectedActionIndex = 0;
-            updateTabButtons();
-            renderScreens();
-        }
-
-        function triggerActiveAction() {
-            const act = deviceActions[selectedActionIndex];
-            executeCommand(act.cmd);
-        }
-
-        function executeCommand(cmdName) {
-            if (pendingCommand) return;
-            pendingCommand = cmdName;
-            lastResponseStatus = 'pending';
-            lastResponse = `sending ${cmdName}...`;
-            renderScreens();
-
-            setTimeout(() => {
-                pendingCommand = null;
-                lastResponseStatus = 'ok';
-                lastResponse = `ok ${cmdName} done`;
-                renderScreens();
-            }, 800);
-        }
-
-        function setScale(scale) {
-            currentScale = scale;
-            document.querySelectorAll('.scale-btn').forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
-            document.getElementById('viewport-old').className = `screen-viewport scale-${scale}x`;
-            document.getElementById('viewport-new').className = `screen-viewport scale-${scale}x`;
-        }
-
-        function switchPage(page) {
-            currentPage = page;
-            updateTabButtons();
-            renderScreens();
-        }
-
-        function updateTabButtons() {
-            document.getElementById('tab-scan').classList.toggle('active', currentPage === 'scan');
-            document.getElementById('tab-device').classList.toggle('active', currentPage === 'device');
-        }
-
-        function renderScreens() {
-            renderOldScreen();
-            renderNewMaxPixelScreen();
-        }
-
-        function renderOldScreen() {
-            const container = document.getElementById('old-screen-content');
-            let html = "";
-            if (currentPage === 'scan') {
-                html += `<div class="old-line old-bar"> ECO CONSOLE              ${mockNodes.length} nodes </div>`;
-                html += `<div class="old-line"></div>`;
-                mockNodes.forEach((node, i) => {
-                    const isSel = (i === selectedNodeIndex);
-                    const lineText = `${isSel?'>':' '} ${i+1} ${node.id.padEnd(16, ' ')} ${node.rssi.toString().padStart(4, ' ')} dBm `;
-                    html += `<div class="old-line ${isSel ? 'old-selected' : ''}">${escapeHtml(lineText)}</div>`;
-                });
-                for (let i = mockNodes.length + 2; i < 14; i++) html += `<div class="old-line"></div>`;
-                html += `<div class="old-line old-dim"> scanning</div>`;
-                html += `<div class="old-line old-bar"> ;/. move   ENT open   r rescan </div>`;
-            } else {
-                const target = mockNodes[selectedNodeIndex];
-                html += `<div class="old-line old-bar"> ${target.id.padEnd(24, ' ')}${target.addr.substring(0, 10)} </div>`;
-                html += `<div class="old-line"></div>`;
-                html += `<div class="old-line old-dim"> ping,info,state.get,ui.message</div>`;
-                html += `<div class="old-line"></div><div class="old-line"></div>`;
-                html += `<div class="old-line" style="color:#00ff00;"> up ${stateTelemetry.uptime}s  bat ${stateTelemetry.battery}% ${stateTelemetry.mv}mV chg</div>`;
-                html += `<div class="old-line"></div>`;
-                html += `<div class="old-line" style="color:${lastResponseStatus==='pending'?'#ffff00':'#00ff00'};"> ${lastResponse}</div>`;
-                for (let i = 8; i < 14; i++) html += `<div class="old-line"></div>`;
-                html += `<div class="old-line old-dim"> connected   mtu 247</div>`;
-                html += `<div class="old-line old-bar"> 1 png 2 inf 3 st 4 msg 5 clr 6 led \`bk</div>`;
-            }
-            container.innerHTML = html;
-        }
-
-        function renderNewMaxPixelScreen() {
-            const container = document.getElementById('new-screen-content');
-            let html = "";
-
-            if (currentPage === 'scan') {
-                // Dashed Horizontal Carousel View
-                html += `<div class="max-carousel-bar dashed-bottom">`;
-
-                const total = mockNodes.length;
-                for (let offset = -1; offset <= 1; offset++) {
-                    const idx = (selectedNodeIndex + offset + total) % total;
-                    const isSel = (offset === 0);
-                    const node = mockNodes[idx];
-                    html += `
-                    <div class="max-icon-item ${isSel ? 'active' : ''}" onclick="selectedNodeIndex=${idx}; renderScreens();">
-                        ${node.svg}
-                    </div>
-                    `;
-                }
-
-                html += `</div>`;
-
-                const current = mockNodes[selectedNodeIndex];
-                const rssiBars = getRssiBars(current.rssi);
-
-                html += `
-                <div class="max-content-card">
-                    <div>
-                        <div class="max-title-row">
-                            <span class="max-title">${current.name}</span>
-                            <span class="max-tag">${current.type}</span>
-                        </div>
-
-                        <div class="max-desc-text">${current.desc}</div>
-                    </div>
-
-                    <div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:7.5px; margin-bottom:2px;">
-                            <span style="color:#64748b;">MAC ${current.addr}</span>
-                            <div class="max-rssi">
-                                <div class="max-rssi-bars">
-                                    <div class="max-rssi-bar ${rssiBars>=1?'active':''}" style="height:4px;"></div>
-                                    <div class="max-rssi-bar ${rssiBars>=2?'active':''}" style="height:6px;"></div>
-                                    <div class="max-rssi-bar ${rssiBars>=3?'active':''}" style="height:8px;"></div>
-                                    <div class="max-rssi-bar ${rssiBars>=4?'active':''}" style="height:10px;"></div>
-                                </div>
-                                <span>${current.rssi}dBm</span>
-                            </div>
-                        </div>
-
-                        <div class="max-footer-row">
-                            <span>PRESS <span class="enter-hint">ENTER ↵</span> CONNECT</span>
-                            <span>A/D ROTATE</span>
-                        </div>
-                    </div>
-                </div>
-                `;
-            } else {
-                // Dashed Left Sidebar + Right Workspace Panel
-                const current = mockNodes[selectedNodeIndex];
-
-                html += `
-                <div class="max-device-layout">
-                    <!-- Left Vertical Sidebar with Dashed Right Border -->
-                    <div class="max-left-sidebar dashed-right">
-                `;
-
-                const actTotal = deviceActions.length;
-                for (let offset = -1; offset <= 2; offset++) {
-                    const actIdx = (selectedActionIndex + offset + actTotal) % actTotal;
-                    const isActSel = (offset === 0);
-                    const act = deviceActions[actIdx];
-                    html += `
-                    <div class="max-act-item ${isActSel ? 'active' : ''}" onclick="selectedActionIndex=${actIdx}; triggerActiveAction();">
-                        <span>${act.name}</span>
-                        <span class="max-act-num">${act.key}</span>
-                    </div>
-                    `;
-                }
-
-                html += `
-                    </div>
-
-                    <!-- Right Workspace Panel -->
-                    <div class="max-right-panel">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px dashed #1e293b; padding-bottom:2px;">
-                                <span style="font-size:9.5px; font-weight:700; color:#fff;">${current.name}</span>
-                                <span style="font-size:7.5px; color:#34d399; font-weight:700;">BAT ${stateTelemetry.battery}%</span>
-                            </div>
-
-                            <div class="max-telemetry-grid">
-                                <div class="max-tele-box">
-                                    <span class="max-tele-lbl">UPTIME</span>
-                                    <span class="max-tele-val">${stateTelemetry.uptime}s</span>
-                                </div>
-                                <div class="max-tele-box">
-                                    <span class="max-tele-lbl">VOLTAGE</span>
-                                    <span class="max-tele-val">${stateTelemetry.mv}mV</span>
-                                </div>
-                                <div class="max-tele-box">
-                                    <span class="max-tele-lbl">MTU</span>
-                                    <span class="max-tele-val" style="color:#c084fc;">247B</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Response Toast -->
-                        <div class="max-toast ${lastResponseStatus==='pending'?'pending':''}">
-                            <span>${lastResponse}</span>
-                            <span style="font-size:6.5px; opacity:0.8;">[ \` BACK ]</span>
-                        </div>
-                    </div>
-                </div>
-                `;
-            }
-
-            container.innerHTML = html;
-        }
-
-        function getRssiBars(rssi) {
-            if (rssi > -60) return 4;
-            if (rssi > -70) return 3;
-            if (rssi > -80) return 2;
-            return 1;
-        }
-
-        function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/ /g, "&nbsp;");
-        }
-
-        renderScreens();
+        // Initialize with Tom Boot Intro
+        playTomIntro();
     </script>
 </body>
 </html>

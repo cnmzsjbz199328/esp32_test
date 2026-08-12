@@ -11,11 +11,6 @@
 #include <SD_MMC.h>
 #include <ArduinoJson.h>
 
-extern "C" void bsp_app_state_json(JsonObject& app) {
-    app["page"] = (int)s_ui_page;
-    app["home_focus"] = s_home_focus;
-}
-
 Arduino_GFX* bsp_amoled_gfx(void);
 bool bsp_amoled_wait_vsync(void);
 bool bsp_mic_init(uint8_t gain_db);
@@ -104,6 +99,11 @@ static String s_wifi_pass = "";
 static String s_note_text = "";
 static bool s_need_redraw = true;
 static bool s_scanning_hw = false;
+
+extern "C" void bsp_app_state_json(JsonObject& app) {
+    app["page"] = (int)s_ui_page;
+    app["home_focus"] = s_home_focus;
+}
 
 static void render_amoled_ui(void)
 {
