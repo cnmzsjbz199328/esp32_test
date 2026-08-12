@@ -1,3 +1,18 @@
+/**
+ * @file bsp.h
+ * @brief Board Support Package – Abstract C API
+ *
+ * Every board must implement these functions in its board.cpp.
+ * The ecosystem libraries (BLE transport, protocol dispatcher)
+ * call them to interact with board-specific hardware without
+ * knowing which board they are running on.
+ *
+ * @note All functions use C linkage (extern "C") for cross-TU
+ *       compatibility regardless of C/C++ compilation.
+ *
+ * @see bsp_types.h for shared type definitions
+ * @see bsp_version.h for compile-time version validation
+ */
 #pragma once
 
 #include <stdint.h>
@@ -12,13 +27,30 @@ extern "C" {
 #endif
 
 /* ── 板级基础与电源 ───────────────────────────────────────── */
+/** @brief Initialize board hardware (power rails, GPIO, PMIC).
+ *  Must be called first in setup(). */
 void        bsp_board_init(void);
-void        bsp_power_off(void);
-void        bsp_audio_set_volume(uint8_t volume);
-void        bsp_display_set_brightness(uint8_t brightness);
-bool        bsp_button_pressed(bsp_btn_t b);  /* 本板没有该键时恒返回 false */
 
-const char* bsp_button_name(bsp_btn_t b);     /* 返回丝印名；没有该键返回 NULL */
+/** @brief Trigger hardware power-off (deep sleep or PMIC shutdown). */
+void        bsp_power_off(void);
+
+/** @brief Set audio output volume.
+ *  @param volume 0–100 percentage. Boards without audio ignore this. */
+void        bsp_audio_set_volume(uint8_t volume);
+
+/** @brief Set display backlight brightness.
+ *  @param brightness 0–100 percentage. E-paper boards ignore this. */
+void        bsp_display_set_brightness(uint8_t brightness);
+
+/** @brief Check if a button is currently pressed.
+ *  @param b Button identifier (BSP_BTN_BOOT, BSP_BTN_A, etc.)
+ *  @return true if pressed, false if released or button doesn't exist. */
+bool        bsp_button_pressed(bsp_btn_t b);
+
+/** @brief Get the silk-screen label of a button.
+ *  @param b Button identifier.
+ *  @return Button name string, or NULL if the board lacks this button. */
+const char* bsp_button_name(bsp_btn_t b);
 
 /* ── 自检汇报（实现在 lib/bsp_core/selftest.cpp，板级共用） ──
  * 所有自检项必须走 bsp_selftest_report()，不要直接 bsp_ui_printf 打 [PASS] ——
