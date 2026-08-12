@@ -37,6 +37,8 @@ private:
     uint8_t blend_amount(uint32_t now) const;
     int16_t blend_coord(int16_t from, int16_t to, uint8_t amount) const;
     uint16_t mix565(uint16_t from, uint16_t to, uint8_t amount) const;
+    void draw_scaled_icon(Arduino_GFX& gfx, int16_t cx, int16_t cy, const Icon& icon,
+                          uint8_t pixel, uint16_t color);
     void draw_text(Arduino_GFX& gfx, int16_t x, int16_t baseline, const char* msg, uint16_t color,
                    uint16_t bg, const GFXfont* font);
 
