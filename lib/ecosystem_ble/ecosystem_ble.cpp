@@ -25,6 +25,12 @@ __attribute__((weak)) void bsp_remote_text_event(const char* session, const char
 }
 
 namespace {
+/* ── Command queue: fixed buffer to avoid String/heap in BLE callback ─ */
+static const size_t CMD_BUF_SIZE = ecp::MAX_MESSAGE_BYTES + 1;
+static char         s_cmd_buf[CMD_BUF_SIZE];
+static size_t       s_cmd_len = 0;
+static volatile bool s_cmd_pending = false;
+
 NimBLECharacteristic* s_response = nullptr;
 NimBLECharacteristic* s_state = nullptr;
 constexpr uint32_t STATE_NOTIFY_INTERVAL_MS = 5000;
@@ -651,6 +657,30 @@ const CommandEntry* find_command(const char* op)
     return nullptr;
 }
 
+static void process_pending_command()
+{
+    if (!s_cmd_pending) return;
+
+    /* Parse and dispatch in main-loop context where heap alloc is safe */
+    JsonDocument request;
+    if (deserializeJson(request, s_cmd_buf, s_cmd_len)) {
+        notify_response(0, false, ecp::CODE_BAD_REQUEST, "invalid json");
+        s_cmd_pending = false;
+        return;
+    }
+    const uint32_t rid = request["rid"] | 0;
+    const uint8_t version = request["v"] | 0;
+    const char* op = request["op"] | "";
+    if (version != ecp::PROTOCOL_VERSION || rid == 0 || op[0] == '\0') {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "v, rid and op required");
+    } else if (const CommandEntry* command = find_command(op)) {
+        command->handler(rid, request);
+    } else {
+        notify_response(rid, false, ecp::CODE_UNKNOWN_COMMAND, op);
+    }
+    s_cmd_pending = false;
+}
+
 class CommandCallbacks final : public NimBLECharacteristicCallbacks {
     void onWrite(NimBLECharacteristic* characteristic, NimBLEConnInfo&) override
     {
@@ -659,21 +689,17 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
             notify_response(0, false, ecp::CODE_BAD_REQUEST, "message size");
             return;
         }
-        JsonDocument request;
-        if (deserializeJson(request, raw.c_str(), raw.size())) {
-            notify_response(0, false, ecp::CODE_BAD_REQUEST, "invalid json");
+        /* Copy to fixed buffer – no heap allocation in BLE callback context.
+         * If a previous command hasn't been processed yet, drop this one
+         * rather than blocking the BLE stack. */
+        if (s_cmd_pending) {
+            Serial.println("[ecp] cmd dropped (queue full)");
             return;
         }
-        const uint32_t rid = request["rid"] | 0;
-        const uint8_t version = request["v"] | 0;
-        const char* op = request["op"] | "";
-        if (version != ecp::PROTOCOL_VERSION || rid == 0 || op[0] == '\0') {
-            notify_response(rid, false, ecp::CODE_BAD_REQUEST, "v, rid and op required");
-        } else if (const CommandEntry* command = find_command(op)) {
-            command->handler(rid, request);
-        } else {
-            notify_response(rid, false, ecp::CODE_UNKNOWN_COMMAND, op);
-        }
+        memcpy(s_cmd_buf, raw.c_str(), raw.size());
+        s_cmd_buf[raw.size()] = '\0';
+        s_cmd_len = raw.size();
+        s_cmd_pending = true;
     }
 };
 
@@ -736,6 +762,7 @@ void ecp_ble_loop(void)
 #if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
     return;
 #else
+    process_pending_command();  // Dispatch queued BLE commands in main loop
     auto& appState = AppState::getInstance();
     if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
     if (millis() - appState.last_state_notify < STATE_NOTIFY_INTERVAL_MS) return;
