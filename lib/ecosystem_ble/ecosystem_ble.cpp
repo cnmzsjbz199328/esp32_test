@@ -23,6 +23,7 @@ extern "C" {
 __attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
 __attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text, bool final) {}
 __attribute__((weak)) void bsp_app_state_json(JsonObject& app) {}
+__attribute__((weak)) void bsp_text_prompt_state(JsonObject& state) {}
 }
 
 namespace {
@@ -184,6 +185,13 @@ void fill_state(JsonObject state)
 #if defined(BSP_CAP_APP_DEMO) && BSP_CAP_APP_DEMO
     JsonObject app = state["app"].to<JsonObject>();
     bsp_app_state_json(app);
+#endif
+
+#if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
+    // Populated only while a board UI page has a text field focused; absent
+    // otherwise. Controllers (e.g. Cardputer) watch this via STATE notify to
+    // know when to open a local text-entry session and start sending input.text.
+    bsp_text_prompt_state(state);
 #endif
 
 }
@@ -747,6 +755,17 @@ void ecp_ble_loop(void)
     if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
     if (millis() - appState.last_state_notify < STATE_NOTIFY_INTERVAL_MS) return;
     appState.last_state_notify = millis();
+    publish_state();
+#endif
+}
+
+void ecp_ble_notify_state_now(void)
+{
+#if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
+    return;
+#else
+    if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
+    AppState::getInstance().last_state_notify = millis();
     publish_state();
 #endif
 }

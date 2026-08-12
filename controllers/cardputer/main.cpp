@@ -6,6 +6,7 @@
 #include "ecosystem_protocol.h"
 #include "keyboard_publisher.h"
 #include "imu_publisher.h"
+#include "text_entry.h"
 
 // Cardputer Pure Input Controller v0.20.0 (2-Layer Cyber HUD)
 namespace {
@@ -48,6 +49,11 @@ Page s_page = Page::Scan;
 
 NimBLEClient* s_client = nullptr;
 NimBLERemoteCharacteristic* s_command = nullptr;
+NimBLERemoteCharacteristic* s_state = nullptr;
+
+// Text session: opened when the connected peer's STATE notify carries a
+// text_prompt (e.g. WiFi SSID/password field focused); see text_entry.h.
+ecp::cardputer::TextEntrySession s_text_session;
 
 String s_status = "scanning";
 String s_dev_label;
@@ -244,6 +250,15 @@ void send_key_event(const ecp::cardputer::KeyEvent& ev)
     send_command_obj(ecp::OP_INPUT_KEY, doc.as<JsonObjectConst>());
 }
 
+void send_text_event(const String& session, const String& text, bool final)
+{
+    JsonDocument doc;
+    doc["session"] = session;
+    doc["text"] = text;
+    doc["final"] = final;
+    send_command_obj(ecp::OP_INPUT_TEXT, doc.as<JsonObjectConst>());
+}
+
 void send_imu_sample(const ecp::cardputer::ImuSample& sample)
 {
     s_imu_sent_count++;
@@ -263,11 +278,36 @@ void disconnect_peer()
 {
     if (s_client && s_client->isConnected()) s_client->disconnect();
     s_command = nullptr;
+    s_state = nullptr;
+    s_text_session.reset();
     s_link_mtu = 0;
     s_page = Page::Scan;
     s_status = "scanning";
     s_imu_active = false;
     start_scan(true);
+}
+
+// STATE notify: opens/refreshes the local text session when the peer's
+// body.text_prompt names a session; clears it when the prompt disappears
+// (peer navigated away from the text field).
+void on_state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, bool)
+{
+    JsonDocument doc;
+    if (deserializeJson(doc, data, length)) return;
+
+    JsonObjectConst prompt = doc["body"]["text_prompt"];
+    if (prompt.isNull()) {
+        if (s_text_session.active()) s_text_session.reset();
+        return;
+    }
+
+    const char* session = prompt["session"] | "";
+    if (session[0] == '\0') return;
+    if (s_text_session.active() && s_text_session.session_name() == session) return;
+
+    const char* label = prompt["label"] | session;
+    const bool is_password = prompt["password"] | false;
+    s_text_session.start(session, label, is_password);
 }
 
 void connect_selected()
@@ -321,6 +361,8 @@ void connect_selected()
     }
 
     s_command = command;
+    s_state = state;
+    if (s_state->canNotify()) s_state->subscribe(true, on_state_notify);
     s_page = Page::ConnectedPassThrough;
     s_status = "connected";
     s_imu_pub.begin();
@@ -404,6 +446,23 @@ void render_pass_through()
 
     draw_dashed_hline(0, 15, 240, COLOR_BORDER_DASH);
 
+    if (s_text_session.active()) {
+        s_canvas.setTextColor(COLOR_AMBER, COLOR_BG);
+        s_canvas.setCursor(4, 24);
+        s_canvas.printf("* TEXT: %s", s_text_session.label());
+        s_canvas.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
+        s_canvas.setCursor(4, 42);
+        s_canvas.printf("> %s", s_text_session.masked_text().c_str());
+        s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+        s_canvas.setCursor(4, 58);
+        s_canvas.print("ENTER confirm | ESC cancel field");
+        draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
+        s_canvas.setTextColor(COLOR_RED, COLOR_BG);
+        s_canvas.setCursor(4, 120);
+        s_canvas.print("` DISCONNECT");
+        return;
+    }
+
     // Pass-through Status Body
     s_canvas.setTextColor(COLOR_GREEN, COLOR_BG);
     s_canvas.setCursor(4, 24);
@@ -448,6 +507,23 @@ void render()
 // Input Handling
 void handle_device_key(char c, bool is_enter, bool is_backspace)
 {
+    // While a text session is open (peer's STATE reported a text_prompt), all
+    // printable keys are typed into the field instead of being forwarded as
+    // navigation. ESC/backtick cancels the field locally without notifying the
+    // peer; Enter confirms and sends the final input.text. Nothing is sent on
+    // every keystroke's semantic meaning beyond the running text itself.
+    if (s_text_session.active()) {
+        const bool confirmed = s_text_session.handle_key(c, is_enter, is_backspace);
+        if (!s_text_session.active()) return;  // cancelled via ESC/backtick inside handle_key
+        if (confirmed) {
+            send_text_event(s_text_session.session_name(), s_text_session.text(), true);
+            s_text_session.reset();
+        } else {
+            send_text_event(s_text_session.session_name(), s_text_session.text(), false);
+        }
+        return;
+    }
+
     if (c == '`' || is_backspace) {
         disconnect_peer();
         return;

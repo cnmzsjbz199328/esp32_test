@@ -7,6 +7,7 @@
 #include "sdcard.h"
 #include "touch.h"
 #include "imu.h"
+#include "ecosystem_ble.h"
 
 #include <SD_MMC.h>
 #include <ArduinoJson.h>
@@ -96,6 +97,7 @@ static uint8_t s_brightness = 80;
 static uint8_t s_volume = 50;
 static String s_wifi_ssid = "HomeNet_5G";
 static String s_wifi_pass = "";
+static int s_wifi_field_focus = 0;  // 0 = SSID, 1 = Password
 static String s_note_text = "";
 static bool s_need_redraw = true;
 static bool s_scanning_hw = false;
@@ -103,6 +105,15 @@ static bool s_scanning_hw = false;
 extern "C" void bsp_app_state_json(JsonObject& app) {
     app["page"] = (int)s_ui_page;
     app["home_focus"] = s_home_focus;
+}
+
+extern "C" void bsp_text_prompt_state(JsonObject& state) {
+    if (s_ui_page != AmoledUIPage::WifiModal) return;
+    JsonObject prompt = state["text_prompt"].to<JsonObject>();
+    const bool is_pass = (s_wifi_field_focus == 1);
+    prompt["session"] = is_pass ? "wifi.password" : "wifi.ssid";
+    prompt["label"] = is_pass ? "WiFi Password" : "WiFi SSID";
+    prompt["password"] = is_pass;
 }
 
 static void render_amoled_ui(void)
@@ -214,9 +225,11 @@ static void render_amoled_ui(void)
         gfx->fillRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(17, 24, 39));
         gfx->drawRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(56, 189, 248));
 
-        text(20, 80, "SSID Field:", WHITE);
+        text(20, 80, s_wifi_field_focus == 0 ? "> SSID Field:" : "  SSID Field:",
+             s_wifi_field_focus == 0 ? YELLOW : WHITE);
         text(20, 100, s_wifi_ssid.c_str(), CYAN, 2);
-        text(20, 130, "Password Field:", WHITE);
+        text(20, 130, s_wifi_field_focus == 1 ? "> Password Field:" : "  Password Field:",
+             s_wifi_field_focus == 1 ? YELLOW : WHITE);
         String masked_pass = "";
         for (unsigned int i = 0; i < s_wifi_pass.length(); i++) masked_pass += "*";
         text(20, 150, masked_pass.length() > 0 ? masked_pass.c_str() : "(empty)", CYAN, 2);
@@ -224,7 +237,7 @@ static void render_amoled_ui(void)
         text(20, 210, "Receiving credentials from", c565(148, 163, 184));
         text(20, 230, "Cardputer / BLE keyboard...", c565(148, 163, 184));
 
-        text(12, 276, "[Esc] Cancel / Back to Settings", c565(148, 163, 184));
+        text(12, 276, "[Up/Down] Field  [Esc] Cancel / Back", c565(148, 163, 184));
     } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
         text(12, 30, "About Device & HW Diag", CYAN, 2);
         gfx->fillRoundRect(10, 52, gfx->width() - 20, 215, 8, c565(17, 24, 39));
@@ -324,7 +337,9 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         } else if (strcmp(key, "enter") == 0) {
             if (s_settings_focus == 0) {
                 s_wifi_pass = "";
+                s_wifi_field_focus = 0;
                 s_ui_page = AmoledUIPage::WifiModal;
+                ecp_ble_notify_state_now();  // let peer see the text_prompt without waiting for the periodic tick
             }
             else if (s_settings_focus == 3) s_ui_page = AmoledUIPage::TouchTest;
             else if (s_settings_focus == 4) s_ui_page = AmoledUIPage::SysInfoModal;
@@ -339,14 +354,22 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
             s_ui_page = AmoledUIPage::Settings;
         }
     } else {
+        if (s_ui_page == AmoledUIPage::WifiModal && (strcmp(key, "up") == 0 || strcmp(key, "down") == 0)) {
+            s_wifi_field_focus = 1 - s_wifi_field_focus;
+            ecp_ble_notify_state_now();  // prompt's session/label changed, push it now
+        }
         if (strcmp(key, "back") == 0) {
-            if (s_ui_page == AmoledUIPage::WifiModal) {
+            const bool was_wifi_modal = (s_ui_page == AmoledUIPage::WifiModal);
+            if (was_wifi_modal) {
                 s_wifi_pass = "";
             }
             if (s_ui_page == AmoledUIPage::WifiModal || s_ui_page == AmoledUIPage::SysInfoModal || s_ui_page == AmoledUIPage::TouchTest) {
                 s_ui_page = AmoledUIPage::Settings;
             } else {
                 s_ui_page = AmoledUIPage::Home;
+            }
+            if (was_wifi_modal) {
+                ecp_ble_notify_state_now();  // text_prompt disappeared, tell the peer immediately
             }
         }
         if (s_ui_page == AmoledUIPage::NoteApp && strcmp(key, "char") == 0 && char_val && char_val[0] != '\0') {
