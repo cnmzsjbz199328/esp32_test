@@ -87,9 +87,20 @@ For nodes with no input hardware of their own. `geek` declares only
 `display,wifi` — no touch, no keys — so today nothing can drive it except a
 reflash.
 
-`key` is one of `up`, `down`, `left`, `right`, `enter`, `back`, `char`. When
-`key` is `char`, a `char` member carries a single character. Scancodes, row and
-column indices, and modifier bitmaps stay on the controller.
+`key` is one of `up`, `down`, `left`, `right`, `enter`, `back`, `space`,
+`char`, `backspace`. When `key` is `char`, a `char` member carries a single
+character. Scancodes, row and column indices, and modifier bitmaps stay on
+the controller.
+
+`input.key` is the primary path for the Cardputer keyboard: per the Remote
+Controller Boundary Constitution in `AGENTS.md`, the controller forwards keys
+and never owns board business state. A board that accepts text input (e.g.
+`amoled_206`'s WifiModal/NoteApp) must interpret `char`/`backspace` locally
+against its own focused field — it must not depend on the controller sending
+a fully-formed string. `input.text` (see `docs/BLE_INPUT_AND_UI_ROADMAP.md`)
+exists as a management/automation shortcut for callers that already have a
+whole string (a phone app paste, a test script) and is not the default
+Cardputer typing path.
 
 A node opts in by declaring the new `input.remote` capability. Boards that have
 their own touch or buttons are not required to declare it.

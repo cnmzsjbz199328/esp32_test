@@ -41,3 +41,24 @@ Follow the existing Conventional Commit pattern, for example `fix(api,core): ...
 ## Architecture Notes
 
 Preserve layering: shared code calls only the `bsp_*` contract; board pin maps, display drivers, and peripheral details stay in `boards/<id>/`. Driver libraries must not include `bsp_pins.h`.
+
+## Remote Controller Boundary Constitution
+
+The Cardputer/controller is a remote peripheral, not a remote application UI.
+
+After connecting to a board, the controller may discover devices, connect,
+disconnect, show minimal link status, and forward user input events. Except
+for the reserved local escape gesture `FN+\`` (the Cardputer has no physical
+ESC key, so the top-left backtick key doubles as one), all keys belong to the
+connected board.
+
+The controller must not own, mirror, edit, or infer board-owned business
+state such as WiFi SSID/password fields, text buffers, menu focus semantics,
+or submit behavior. The board owns UI state, input interpretation, business
+logic, persistence, and display output.
+
+For natural remote operation, `input.key` is the primary path. Higher-level
+operations such as `input.text`, `config.wifi.set`, and `state.get` are
+management or automation APIs (phone app paste, test scripts), not the
+default Cardputer keyboard path. See `docs/BLE_PROTOCOL_V0_3_DRAFT.md` for
+the current wire-level key set.
