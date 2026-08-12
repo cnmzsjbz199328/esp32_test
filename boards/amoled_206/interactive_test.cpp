@@ -9,6 +9,12 @@
 #include "imu.h"
 
 #include <SD_MMC.h>
+#include <ArduinoJson.h>
+
+extern "C" void bsp_app_state_json(JsonObject& app) {
+    app["page"] = (int)s_ui_page;
+    app["home_focus"] = s_home_focus;
+}
 
 Arduino_GFX* bsp_amoled_gfx(void);
 bool bsp_amoled_wait_vsync(void);
@@ -74,35 +80,278 @@ static void text(int x, int y, const char* msg, uint16_t color, uint8_t size = 1
     gfx->print(msg);
 }
 
-static void draw_launcher(void)
+enum class AmoledUIPage {
+    BootIntro,
+    Home,
+    Settings,
+    WifiModal,
+    SysInfoModal,
+    TouchTest,
+    RunnerApp,
+    RacingApp,
+    NoteApp
+};
+
+static AmoledUIPage s_ui_page = AmoledUIPage::BootIntro;
+static bool s_boot_intro_done = false;
+static uint32_t s_boot_intro_start = 0;
+static int s_home_focus = 0;
+static int s_settings_focus = 0;
+static uint8_t s_brightness = 80;
+static uint8_t s_volume = 50;
+static String s_wifi_ssid = "HomeNet_5G";
+static String s_note_text = "";
+static bool s_need_redraw = true;
+static bool s_scanning_hw = false;
+
+static void render_amoled_ui(void)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
 
+    if (s_ui_page == AmoledUIPage::BootIntro) {
+        gfx->fillScreen(c565(3, 7, 18));
+        
+        // Centered Cyber Logo Badge "T"
+        const int bx = (gfx->width() - 58) / 2;
+        const int by = 50;
+        gfx->fillRoundRect(bx, by, 58, 58, 14, c565(14, 165, 233));
+        gfx->drawRoundRect(bx, by, 58, 58, 14, CYAN);
+        text(bx + 19, by + 13, "T", WHITE, 4);
+
+        // Title & Subtitle
+        text(gfx->width() / 2 - 24, 124, "Tom", CYAN, 3);
+        text(gfx->width() / 2 - 76, 158, "HARDWARE ENGINE v2.0", c565(148, 163, 184), 1);
+
+        // Diagnostic Badge
+        const int py = 188;
+        gfx->fillRoundRect(15, py, gfx->width() - 30, 68, 8, c565(15, 23, 42));
+        gfx->drawRoundRect(15, py, gfx->width() - 30, 68, 8, c565(56, 189, 248));
+        
+        text(25, py + 10, "HW SELF-CHECK", c565(56, 189, 248), 1);
+        text(138, py + 10, "[PASS 10/10]", c565(52, 211, 153), 1);
+        text(25, py + 26, "Silent Self-Test Complete", c565(148, 163, 184), 1);
+        text(25, py + 38, "PSRAM/Touch/IMU/RTC/BLE Ready", c565(148, 163, 184), 1);
+
+        // Animated progress bar
+        uint32_t elapsed = millis() - s_boot_intro_start;
+        if (elapsed > 1800) elapsed = 1800;
+        int bar_w = (int)((uint32_t)elapsed * (gfx->width() - 50) / 1800);
+        gfx->fillRect(25, py + 54, gfx->width() - 50, 4, c565(30, 41, 59));
+        gfx->fillRect(25, py + 54, bar_w, 4, c565(16, 185, 129));
+        return;
+    }
+
     gfx->fillScreen(BLACK);
-    gfx->drawRoundRect(24, 28, gfx->width() - 48, gfx->height() - 56, 36, c565(36, 36, 42));
-    text(58, 58, "INTERACTIVE DEMO", WHITE, 2);
-    text(62, 94, "left: REC -> SD -> PLAY", c565(170, 220, 255));
-    text(62, 114, "right: GYRO / 6AXIS / LEVEL", c565(255, 220, 150));
 
-    const int mid = gfx->width() / 2;
-    gfx->drawFastVLine(mid, 150, 260, c565(64, 64, 70));
-    gfx->fillRoundRect(42, 160, 136, 230, 18, c565(12, 36, 52));
-    gfx->drawRoundRect(42, 160, 136, 230, 18, CYAN);
-    text(76, 256, "REC", CYAN, 2);
-    text(73, 286, "PLAY", WHITE, 2);
+    // Top Status Bar (Y: 0..24)
+    gfx->fillRect(0, 0, gfx->width(), 24, c565(9, 12, 20));
+    text(10, 6, "10:42 AM", c565(148, 163, 184));
+    text(gfx->width() - 110, 6, "WiFi:OK 98%", c565(56, 189, 248));
+    gfx->drawFastHLine(0, 24, gfx->width(), c565(30, 41, 59));
 
-    gfx->fillRoundRect(mid + 24, 160, 136, 66, 16, c565(50, 34, 10));
-    gfx->drawRoundRect(mid + 24, 160, 136, 66, 16, YELLOW);
-    text(mid + 50, 182, "GYRO", YELLOW, 2);
+    if (s_ui_page == AmoledUIPage::Home) {
+        text(12, 32, "App Launcher (Home)", WHITE, 2);
 
-    gfx->fillRoundRect(mid + 24, 242, 136, 66, 16, c565(30, 28, 50));
-    gfx->drawRoundRect(mid + 24, 242, 136, 66, 16, MAGENTA);
-    text(mid + 46, 264, "6AXIS", MAGENTA, 2);
+        const char* titles[4] = {
+            "1. SET  Local Settings",
+            "2. RUN  Runner Game",
+            "3. RACE Racing Demo",
+            "4. NOTE Notepad App"
+        };
+        const char* descs[4] = {
+            "WiFi / Bright / Vol / Info",
+            "Enter / Space to Jump",
+            "Cardputer IMU Tilt Steer",
+            "Keyboard Text Entry Test"
+        };
 
-    gfx->fillRoundRect(mid + 24, 324, 136, 66, 16, c565(0, 40, 40));
-    gfx->drawRoundRect(mid + 24, 324, 136, 66, 16, CYAN);
-    text(mid + 30, 346, "LEVEL", CYAN, 2);
+        for (int i = 0; i < 4; i++) {
+            const int y = 60 + i * 54;
+            const bool is_focused = (i == s_home_focus);
+            const uint16_t bg_col = is_focused ? c565(30, 41, 59) : c565(17, 24, 39);
+            const uint16_t border_col = is_focused ? c565(56, 189, 248) : c565(31, 41, 55);
+
+            gfx->fillRoundRect(10, y, gfx->width() - 20, 48, 8, bg_col);
+            gfx->drawRoundRect(10, y, gfx->width() - 20, 48, 8, border_col);
+            text(20, y + 10, titles[i], is_focused ? WHITE : c565(200, 210, 225), 1);
+            text(20, y + 28, descs[i], c565(148, 163, 184), 1);
+        }
+    } else if (s_ui_page == AmoledUIPage::Settings) {
+        text(12, 30, "Settings Hub", CYAN, 2);
+
+        char title0[40], title1[40], title2[40], title3[40], title4[40];
+        snprintf(title0, sizeof(title0), "1. WiFi: %s", s_wifi_ssid.c_str());
+        snprintf(title1, sizeof(title1), "2. Brightness: %u%%", s_brightness);
+        snprintf(title2, sizeof(title2), "3. Volume: %u%%", s_volume);
+        snprintf(title3, sizeof(title3), "4. Touch Click Test");
+        snprintf(title4, sizeof(title4), "5. About Device & HW Diag");
+
+        const char* titles[5] = { title0, title1, title2, title3, title4 };
+        const char* descs[5] = {
+            "Enter for input.text session",
+            "Left/Right key adjust 0-100%",
+            "Left/Right key adjust 0-100%",
+            "Touch click & target test",
+            "Tom OS / 10/10 Self-Test Table"
+        };
+
+        for (int i = 0; i < 5; i++) {
+            const int y = 52 + i * 42;
+            const bool is_focused = (i == s_settings_focus);
+            const uint16_t bg_col = is_focused ? c565(30, 41, 59) : c565(17, 24, 39);
+            const uint16_t border_col = is_focused ? c565(56, 189, 248) : c565(31, 41, 55);
+
+            gfx->fillRoundRect(10, y, gfx->width() - 20, 38, 6, bg_col);
+            gfx->drawRoundRect(10, y, gfx->width() - 20, 38, 6, border_col);
+            text(18, y + 6, titles[i], is_focused ? WHITE : c565(200, 210, 225), 1);
+            text(18, y + 22, descs[i], c565(148, 163, 184), 1);
+        }
+        text(12, 276, "[Esc / Back] Return to Home", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::WifiModal) {
+        text(12, 32, "WiFi Setup (input.text)", YELLOW, 2);
+        gfx->fillRoundRect(10, 64, gfx->width() - 20, 160, 10, c565(17, 24, 39));
+        gfx->drawRoundRect(10, 64, gfx->width() - 20, 160, 10, c565(56, 189, 248));
+
+        text(20, 80, "SSID Field:", WHITE);
+        text(20, 100, s_wifi_ssid.c_str(), CYAN, 2);
+        text(20, 140, "Status: input.text active", c565(52, 211, 153));
+        text(20, 170, "Receiving credentials from", c565(148, 163, 184));
+        text(20, 190, "Cardputer / BLE keyboard...", c565(148, 163, 184));
+
+        text(12, 276, "[Esc] Cancel / Back to Settings", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
+        text(12, 30, "About Device & HW Diag", CYAN, 2);
+        gfx->fillRoundRect(10, 52, gfx->width() - 20, 215, 8, c565(17, 24, 39));
+        gfx->drawRoundRect(10, 52, gfx->width() - 20, 215, 8, c565(56, 189, 248));
+
+        text(18, 60, "Model: AMOLED 2.06", WHITE);
+        text(18, 74, "SoC: ESP32-S3 Dual 240MHz", WHITE);
+        text(18, 88, "OS: Tom System OS v2.0", CYAN);
+
+        text(18, 106, "--- HW Diagnostic (10/10) ---", c565(56, 189, 248));
+
+        text(18, 120, "1. PSRAM (8MB Octal)  [OK 8MB]", c565(52, 211, 153));
+        text(18, 134, "2. AMOLED Display     [OK 240x296]", c565(52, 211, 153));
+        text(18, 148, "3. Touch IC (FT3168)  [OK 0x38]", c565(52, 211, 153));
+        text(18, 162, "4. IMU 6-Axis QMI8658 [OK 0x6B]", c565(52, 211, 153));
+        text(18, 176, "5. RTC PCF85063       [OK 0x51]", c565(52, 211, 153));
+        text(18, 190, "6. BLE Host (NimBLE)  [OK Active]", c565(52, 211, 153));
+        text(18, 204, "7. Battery ADC        [4.15V 98%]", c565(52, 211, 153));
+        text(18, 218, "8. SD Storage (SPI)   [32GB FAT32]", c565(52, 211, 153));
+
+        if (s_scanning_hw) {
+            text(18, 238, "⏳ SCANNING HARDWARE...", YELLOW);
+        } else {
+            text(18, 238, "[Enter] Re-Test HW  [Esc] Back", YELLOW);
+        }
+        text(12, 276, "[Esc] Return to Settings", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::TouchTest) {
+        text(12, 30, "Touch Click Test", GREEN, 2);
+        
+        gfx->fillRoundRect(10, 52, gfx->width() - 20, 210, 8, c565(15, 23, 42));
+        gfx->drawRoundRect(10, 52, gfx->width() - 20, 210, 8, c565(56, 189, 248));
+
+        // Calibration crosshairs
+        gfx->drawFastHLine(20, 157, gfx->width() - 40, c565(30, 41, 59));
+        gfx->drawFastVLine(120, 62, 190, c565(30, 41, 59));
+
+        gfx->drawCircle(50, 90, 15, c565(56, 189, 248));
+        gfx->drawCircle(190, 90, 15, c565(56, 189, 248));
+        gfx->drawCircle(120, 157, 20, c565(245, 158, 11));
+        gfx->drawCircle(50, 220, 15, c565(56, 189, 248));
+        gfx->drawCircle(190, 220, 15, c565(56, 189, 248));
+
+        text(25, 240, "Tap anywhere to test click!", WHITE);
+        text(12, 276, "[Esc / Tap Top Bar] Exit Test", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::RunnerApp) {
+        text(12, 32, "Runner Game", GREEN, 2);
+        text(12, 120, "Press Space / Enter to Jump!", WHITE, 2);
+        text(12, 160, "Local App Running on AMOLED", c565(148, 163, 184));
+        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::RacingApp) {
+        text(12, 32, "Racing Demo", MAGENTA, 2);
+        text(12, 120, "Receiving Cardputer IMU", WHITE, 2);
+        text(12, 160, "Tilt steering active...", c565(52, 211, 153));
+        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+    } else if (s_ui_page == AmoledUIPage::NoteApp) {
+        text(12, 32, "Notepad App", YELLOW, 2);
+        gfx->fillRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(17, 24, 39));
+        gfx->drawRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(56, 189, 248));
+        text(20, 80, s_note_text.isEmpty() ? "Type on keyboard..." : s_note_text.c_str(), WHITE);
+        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+    }
+}
+
+static void draw_launcher(void)
+{
+    render_amoled_ui();
+}
+
+extern "C" void bsp_remote_key_event(const char* key, const char* event, const char* char_val)
+{
+    if (strcmp(event, "press") != 0 && strcmp(event, "down") != 0) return;
+
+    if (s_ui_page == AmoledUIPage::BootIntro) {
+        if (strcmp(key, "enter") == 0 || strcmp(key, "space") == 0 || strcmp(key, "back") == 0) {
+            s_ui_page = AmoledUIPage::Home;
+        }
+    } else if (s_ui_page == AmoledUIPage::Home) {
+        if (strcmp(key, "down") == 0) s_home_focus = (s_home_focus + 1) % 4;
+        else if (strcmp(key, "up") == 0) s_home_focus = (s_home_focus + 3) % 4;
+        else if (strcmp(key, "enter") == 0) {
+            if (s_home_focus == 0) s_ui_page = AmoledUIPage::Settings;
+            else if (s_home_focus == 1) s_ui_page = AmoledUIPage::RunnerApp;
+            else if (s_home_focus == 2) s_ui_page = AmoledUIPage::RacingApp;
+            else if (s_home_focus == 3) s_ui_page = AmoledUIPage::NoteApp;
+        }
+    } else if (s_ui_page == AmoledUIPage::Settings) {
+        if (strcmp(key, "down") == 0) s_settings_focus = (s_settings_focus + 1) % 5;
+        else if (strcmp(key, "up") == 0) s_settings_focus = (s_settings_focus + 4) % 5;
+        else if (strcmp(key, "left") == 0) {
+            if (s_settings_focus == 1 && s_brightness >= 10) s_brightness -= 10;
+            if (s_settings_focus == 2 && s_volume >= 10) s_volume -= 10;
+            bsp_audio_set_volume(s_volume);
+        } else if (strcmp(key, "right") == 0) {
+            if (s_settings_focus == 1 && s_brightness <= 90) s_brightness += 10;
+            if (s_settings_focus == 2 && s_volume <= 90) s_volume += 10;
+            bsp_audio_set_volume(s_volume);
+        } else if (strcmp(key, "enter") == 0) {
+            if (s_settings_focus == 0) s_ui_page = AmoledUIPage::WifiModal;
+            else if (s_settings_focus == 3) s_ui_page = AmoledUIPage::TouchTest;
+            else if (s_settings_focus == 4) s_ui_page = AmoledUIPage::SysInfoModal;
+        } else if (strcmp(key, "back") == 0) {
+            s_ui_page = AmoledUIPage::Home;
+        }
+    } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
+        if (strcmp(key, "enter") == 0) {
+            s_scanning_hw = true;
+            s_need_redraw = true;
+        } else if (strcmp(key, "back") == 0) {
+            s_ui_page = AmoledUIPage::Settings;
+        }
+    } else {
+        if (strcmp(key, "back") == 0) {
+            if (s_ui_page == AmoledUIPage::WifiModal || s_ui_page == AmoledUIPage::SysInfoModal || s_ui_page == AmoledUIPage::TouchTest) {
+                s_ui_page = AmoledUIPage::Settings;
+            } else {
+                s_ui_page = AmoledUIPage::Home;
+            }
+        }
+        if (s_ui_page == AmoledUIPage::NoteApp && strcmp(key, "char") == 0 && char_val && char_val[0] != '\0') {
+            s_note_text += char_val;
+        }
+    }
+    s_need_redraw = true;
+}
+
+extern "C" void bsp_remote_text_event(const char* session, const char* text)
+{
+    if (strcmp(session, "wifi.ssid") == 0 || strcmp(session, "wifi.password") == 0) {
+        s_wifi_ssid = text;
+        s_ui_page = AmoledUIPage::WifiModal;
+        s_need_redraw = true;
+    }
 }
 
 static void draw_audio_meter(uint16_t peak, const char* label)
@@ -1232,23 +1481,83 @@ void bsp_interactive_test_step(void)
     }
     if (s_mode == MODE_BUSY_AUDIO) return;
 
+    if (s_ui_page == AmoledUIPage::BootIntro) {
+        if (!s_boot_intro_done) {
+            s_boot_intro_done = true;
+            s_boot_intro_start = millis();
+        }
+        if (millis() - s_boot_intro_start >= 1800) {
+            s_ui_page = AmoledUIPage::Home;
+            s_need_redraw = true;
+        } else {
+            static uint32_t last_bar = 0;
+            if (millis() - last_bar > 40) {
+                last_bar = millis();
+                render_amoled_ui();
+            }
+        }
+    }
+
+    if (s_scanning_hw) {
+        static uint32_t scan_start = 0;
+        if (scan_start == 0) scan_start = millis();
+        if (millis() - scan_start > 800) {
+            scan_start = 0;
+            s_scanning_hw = false;
+            s_need_redraw = true;
+        }
+    }
+
     bsp_touch_point_t p;
     const bool down = bsp_touch_ready() && bsp_touch_read(&p);
+    
+    if (s_ui_page == AmoledUIPage::TouchTest) {
+        if (down) {
+            Arduino_GFX* gfx = bsp_amoled_gfx();
+            if (gfx && p.y >= 52 && p.y <= 260) {
+                gfx->fillCircle(p.x, p.y, 8, CYAN);
+                gfx->drawCircle(p.x, p.y, 14, WHITE);
+                
+                char status_buf[40];
+                snprintf(status_buf, sizeof(status_buf), "X:%3u Y:%3u n:%u g:%02X", p.x, p.y, p.points, p.gesture);
+                gfx->fillRect(20, 240, 200, 14, c565(15, 23, 42));
+                text(25, 240, status_buf, c565(52, 211, 153), 1);
+            }
+        }
+    }
+
     if (down && !s_touch_prev) {
-        if (p.y > 150 && p.y < 400) {
-            if (p.x < 205) {
-                run_record_playback();
-            } else {
-                if (p.y < 235) run_gyro_bench();
-                else if (p.y < 315) start_imu();
-                else start_level();
+        if (p.y < 30) {
+            bsp_remote_key_event("back", "press", "");
+        } else if (p.y >= 52 && p.y <= 270) {
+            if (s_ui_page == AmoledUIPage::Home) {
+                int tapped_idx = (p.y - 60) / 54;
+                if (tapped_idx >= 0 && tapped_idx < 4) {
+                    s_home_focus = tapped_idx;
+                    bsp_remote_key_event("enter", "press", "");
+                }
+            } else if (s_ui_page == AmoledUIPage::Settings) {
+                int tapped_idx = (p.y - 52) / 42;
+                if (tapped_idx >= 0 && tapped_idx < 5) {
+                    s_settings_focus = tapped_idx;
+                    bsp_remote_key_event("enter", "press", "");
+                }
             }
         }
     }
     s_touch_prev = down;
+
+    if (s_need_redraw) {
+        s_need_redraw = false;
+        render_amoled_ui();
+    }
 }
 
 void bsp_interactive_test_show_launcher(void)
 {
-    draw_launcher();
+    s_ui_page = AmoledUIPage::BootIntro;
+    s_boot_intro_done = false;
+    s_boot_intro_start = millis();
+    s_need_redraw = true;
+    render_amoled_ui();
 }

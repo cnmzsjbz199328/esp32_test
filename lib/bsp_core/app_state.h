@@ -34,10 +34,7 @@ public:
     }
 
     /* ── Demo / Game state ────────────────────────────────── */
-    volatile uint32_t runner_score = 0;
-    volatile int16_t  racing_speed = 0;
-    volatile int16_t  racing_steer = 0;
-    volatile uint32_t epaper_page  = 1;
+    // Moved to UI layer via weak bsp_app_state_json()
 
     /* ── WiFi provisioning (temporary) ─────────────────────── */
     String temp_wifi_ssid;
@@ -48,10 +45,6 @@ public:
 
     /* ── Convenience reset ─────────────────────────────────── */
     void resetGameState() {
-        runner_score = 0;
-        racing_speed = 0;
-        racing_steer = 0;
-        epaper_page  = 1;
     }
 
 private:

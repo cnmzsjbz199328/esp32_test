@@ -22,6 +22,7 @@ bool bsp_charge_raw(void);
 extern "C" {
 __attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
 __attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text) {}
+__attribute__((weak)) void bsp_app_state_json(JsonObject& app) {}
 }
 
 namespace {
@@ -181,12 +182,8 @@ void fill_state(JsonObject state)
 
 
 #if defined(BSP_CAP_APP_DEMO) && BSP_CAP_APP_DEMO
-    auto& appState = AppState::getInstance();
     JsonObject app = state["app"].to<JsonObject>();
-    app["runner_score"] = appState.runner_score;
-    app["racing_speed"] = appState.racing_speed;
-    app["racing_steer"] = appState.racing_steer;
-    app["page"] = appState.epaper_page;
+    bsp_app_state_json(app);
 #endif
 
 }
@@ -429,7 +426,7 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
     }
     bool valid_key = (strcmp(key, "up") == 0 || strcmp(key, "down") == 0 || strcmp(key, "left") == 0 ||
                       strcmp(key, "right") == 0 || strcmp(key, "enter") == 0 || strcmp(key, "back") == 0 ||
-                      strcmp(key, "space") == 0 || strcmp(key, "action") == 0 || strcmp(key, "char") == 0);
+                      strcmp(key, "space") == 0 || strcmp(key, "char") == 0);
     bool valid_event = (strcmp(event, "down") == 0 || strcmp(event, "up") == 0 ||
                         strcmp(event, "repeat") == 0 || strcmp(event, "press") == 0);
     if (!valid_key || !valid_event) {
@@ -444,18 +441,8 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
         }
     }
 #if defined(BSP_CAP_INPUT_REMOTE_KEY) && BSP_CAP_INPUT_REMOTE_KEY
-    auto& appState = AppState::getInstance();
     const char* ch_val = request["char"] | "";
     bsp_remote_key_event(key, event, ch_val);
-    if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
-        if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
-            appState.runner_score++;
-        }
-    } else if (strcmp(key, "left") == 0) {
-        if (appState.epaper_page > 1) appState.epaper_page--;
-    } else if (strcmp(key, "right") == 0) {
-        appState.epaper_page++;
-    }
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_KEY);
@@ -516,20 +503,6 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_IMU) && BSP_CAP_INPUT_REMOTE_IMU
-    auto& appState = AppState::getInstance();
-    int16_t ay = request["ay"].as<int16_t>();
-    appState.racing_steer = ay / 10;
-    if (appState.racing_steer > 45) appState.racing_steer = 45;
-    if (appState.racing_steer < -45) appState.racing_steer = -45;
-    appState.racing_speed = 60;
-#if BSP_HAS_DISPLAY
-    static uint32_t last_imu_ui = 0;
-    if (millis() - last_imu_ui > 500) {
-        last_imu_ui = millis();
-        bsp_ui_printf("[RACING] Steer:%ddeg Spd:%d\n", appState.racing_steer, appState.racing_speed);
-        bsp_ui_flush();
-    }
-#endif
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_IMU);
@@ -732,7 +705,7 @@ bool ecp_ble_begin(void)
     server->setCallbacks(&s_server_callbacks);
     NimBLEService* service = server->createService(ecp::SERVICE_UUID);
     NimBLECharacteristic* info = service->createCharacteristic(ecp::INFO_UUID, NIMBLE_PROPERTY::READ);
-    NimBLECharacteristic* command = service->createCharacteristic(ecp::COMMAND_UUID, NIMBLE_PROPERTY::WRITE);
+    NimBLECharacteristic* command = service->createCharacteristic(ecp::COMMAND_UUID, NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_NR);
     s_response = service->createCharacteristic(ecp::RESPONSE_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
     s_state = service->createCharacteristic(ecp::STATE_UUID, NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::NOTIFY);
     const String payload = info_payload();

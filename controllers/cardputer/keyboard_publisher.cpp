@@ -32,9 +32,6 @@ bool map_cardputer_key(char c, bool is_enter, KeyEvent& out_ev)
         case '`': case 27: // ESC or Backtick
             out_ev.key = "back";
             return true;
-        case 'z': case 'k':
-            out_ev.key = "action";
-            return true;
         default:
             if (c >= 32 && c <= 126) {
                 out_ev.key = "char";
