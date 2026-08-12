@@ -1,3 +1,35 @@
+# [0.17.0] - 2026-08-12
+
+在 `amoled_206` 单板上试点自定义字体 + 图标贴图 + 轻量 Widget 类的菜单视觉方案，不引入 LVGL，也不新增 LittleFS/SPIFFS/SD 运行时资产依赖。
+
+**级别判定**：MINOR（draft 板新增视觉呈现与板级 UI 结构；不改变引脚值、不改变 `BSP_HAS_*` / `BSP_CAP_*` 能力语义）。
+
+### 新增
+
+- `ui_fonts.h`：封装编译进 flash 的 GFXfont 字体试点，菜单标题/正文可走抗锯齿字体；旧 `text()` helper 每次恢复默认像素字体，避免影响 Gravity/Level 等已冻结页面布局。
+- `ui_icons.h`：新增少量 1-bit PROGMEM 图标（WiFi、齿轮、返回、信息、触摸、应用），由 Arduino_GFX `drawBitmap()` 绘制；不使用 SD 卡加载 UI 资产。
+- `ui_widget.h/.cpp`：新增 `AmoledButton`，封装矩形区域、标题/副标题、图标、焦点状态与 100ms 非阻塞焦点过渡动画。
+
+### 变更
+
+- `interactive_test.cpp`：Home、Settings、WifiModal、SysInfoModal、TouchTest 改用新的字体/图标/Widget 视觉层；BootIntro 进度条、Runner/Racing/Note 占位页、Gravity/Level 动效代码保持原路径。
+- Home / Settings / WifiModal 的上下焦点切换不再触发整页 `fillScreen()`；只推进对应 Widget 的局部重绘动画。进入/退出页面、Settings 数值变化、文本输入变化仍走整页刷新。
+
+### 验证
+
+- `pio run -e amoled_206` 通过。
+- `python tools/check_layering.py` 通过。
+- `python tools/check_status_sync.py` 通过。
+- 构建体积增量：基线 RAM `135596` B / Flash `1118645` B；本轮 RAM `136308` B / Flash `1124453` B，增量 RAM `+712` B、Flash `+5808` B。
+- 已检查历史 AMOLED 日志 `baseline/amoled206_s1_20260811.log`、`baseline/amoled206_s2_s3_20260811.log`、`baseline/amoled206_s4_20260811.log`：其中记录的 Flash、PSRAM、I2C 地址、PMIC、AMOLED 点亮等基线来自旧固件；本轮未修改初始化/外设路径，但尚未采集 v0.17.0 新实机 selftest 日志用于逐行数值对比。
+
+### 未验证 / 遗留
+
+- 本轮未烧录实机，尚未完成人工视觉判读：240x296 AMOLED 上字体清晰度、图标观感、菜单/弹窗焦点过渡手感仍需实机确认。
+- 本轮未连接 Cardputer 走 Home -> Settings -> WifiModal -> Back 的 BLE 导航等价性验证。
+- Gravity/Level 动效代码未改；仍保持 v0.15.1 记录的已知残影问题，本轮不尝试解决。
+- 未做长时间连续运行的内存/flash 压力测试。
+
 # [0.16.0] - 2026-08-11
 
 撤回 `config.brightness` 这个 BLE v0.4 能力声明，直到 AMOLED 亮度真正接入 CO5300/显示驱动 API。

@@ -1,0 +1,112 @@
+#include "ui_widget.h"
+
+#include "ui_fonts.h"
+
+namespace amoled_ui {
+namespace {
+constexpr uint32_t kFocusTransitionMs = 100;
+}
+
+void AmoledButton::configure(int16_t x, int16_t y, int16_t w, int16_t h, const char* title,
+                             const char* subtitle, const Icon* icon, const Palette* palette)
+{
+    _x = x;
+    _y = y;
+    _w = w;
+    _h = h;
+    _title = title;
+    _subtitle = subtitle;
+    _icon = icon;
+    _palette = palette;
+    _dirty = true;
+}
+
+void AmoledButton::set_focused(bool focused, bool immediate)
+{
+    if (_focused == focused && !immediate) return;
+    _from_focused = immediate ? focused : _focused;
+    _focused = focused;
+    _transition_start = millis();
+    _dirty = true;
+}
+
+bool AmoledButton::tick(Arduino_GFX& gfx, uint32_t now)
+{
+    if (!_dirty) return false;
+    draw(gfx, now);
+    return (now - _transition_start) < kFocusTransitionMs;
+}
+
+void AmoledButton::draw(Arduino_GFX& gfx, uint32_t now, bool force)
+{
+    if (!_palette) return;
+    if (!force && !_dirty) return;
+
+    const uint8_t t = blend_amount(now);
+    const bool from = _from_focused;
+    const bool to = _focused;
+
+    const uint16_t bg_from = from ? _palette->panel_focused : _palette->panel;
+    const uint16_t bg_to = to ? _palette->panel_focused : _palette->panel;
+    const uint16_t bd_from = from ? _palette->border_focused : _palette->border;
+    const uint16_t bd_to = to ? _palette->border_focused : _palette->border;
+    const uint16_t fg_from = from ? 0xFFFF : _palette->text;
+    const uint16_t fg_to = to ? 0xFFFF : _palette->text;
+
+    const uint16_t bg = mix565(bg_from, bg_to, t);
+    const uint16_t border = mix565(bd_from, bd_to, t);
+    const uint16_t title_color = mix565(fg_from, fg_to, t);
+
+    gfx.fillRoundRect(_x, _y, _w, _h, 7, _palette->shadow);
+    gfx.fillRoundRect(_x + 1, _y + 1, _w - 2, _h - 2, 7, bg);
+    gfx.drawRoundRect(_x, _y, _w, _h, 7, border);
+
+    const int16_t icon_x = _x + 10;
+    const int16_t icon_y = _y + (_h - 16) / 2;
+    if (_icon && _icon->bits) {
+        gfx.fillRoundRect(icon_x - 4, icon_y - 4, 24, 24, 5, mix565(bg, _palette->accent, to ? 56 : 24));
+        gfx.drawBitmap(icon_x, icon_y, _icon->bits, _icon->width, _icon->height, _palette->accent);
+    }
+
+    const int16_t text_x = _x + (_icon ? 42 : 12);
+    draw_text(gfx, text_x, _y + 18, _title ? _title : "", title_color, FONT_BODY);
+    if (_subtitle && _subtitle[0]) {
+        draw_text(gfx, text_x, _y + _h - 9, _subtitle, _palette->text_muted, nullptr);
+    }
+
+    _dirty = (now - _transition_start) < kFocusTransitionMs;
+}
+
+uint8_t AmoledButton::blend_amount(uint32_t now) const
+{
+    const uint32_t elapsed = now - _transition_start;
+    if (elapsed >= kFocusTransitionMs) return 255;
+    return (uint8_t)((elapsed * 255U) / kFocusTransitionMs);
+}
+
+uint16_t AmoledButton::mix565(uint16_t from, uint16_t to, uint8_t amount) const
+{
+    const uint8_t fr = (from >> 11) & 0x1F;
+    const uint8_t fg = (from >> 5) & 0x3F;
+    const uint8_t fb = from & 0x1F;
+    const uint8_t tr = (to >> 11) & 0x1F;
+    const uint8_t tg = (to >> 5) & 0x3F;
+    const uint8_t tb = to & 0x1F;
+    const uint8_t r = fr + ((int16_t)(tr - fr) * amount) / 255;
+    const uint8_t g = fg + ((int16_t)(tg - fg) * amount) / 255;
+    const uint8_t b = fb + ((int16_t)(tb - fb) * amount) / 255;
+    return (uint16_t)((r << 11) | (g << 5) | b);
+}
+
+void AmoledButton::draw_text(Arduino_GFX& gfx, int16_t x, int16_t baseline, const char* msg,
+                             uint16_t color, const GFXfont* font)
+{
+    gfx.setFont(font);
+    gfx.setTextSize(1);
+    gfx.setTextColor(color, _palette ? _palette->panel : 0x0000);
+    gfx.setCursor(x, baseline);
+    gfx.print(msg);
+    gfx.setFont(nullptr);
+}
+
+}  // namespace amoled_ui
