@@ -23,6 +23,9 @@ public:
                    const char* subtitle, const Icon* icon, const Palette* palette);
     void set_focused(bool focused, bool immediate = false);
     void set_bounds(int16_t x, int16_t y, int16_t w, int16_t h, bool immediate = false);
+    void set_content(const char* title, const char* subtitle, const Icon* icon,
+                     const Palette* palette);
+    bool needs_draw(uint32_t now) const;
     bool tick(Arduino_GFX& gfx, uint32_t now);
     void draw(Arduino_GFX& gfx, uint32_t now, bool force = false);
     bool focused() const { return _focused; }
@@ -32,7 +35,7 @@ private:
     int16_t blend_coord(int16_t from, int16_t to, uint8_t amount) const;
     uint16_t mix565(uint16_t from, uint16_t to, uint8_t amount) const;
     void draw_text(Arduino_GFX& gfx, int16_t x, int16_t baseline, const char* msg, uint16_t color,
-                   const GFXfont* font);
+                   uint16_t bg, const GFXfont* font);
 
     int16_t _x = 0;
     int16_t _y = 0;

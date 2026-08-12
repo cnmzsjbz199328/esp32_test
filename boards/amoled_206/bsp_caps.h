@@ -5,7 +5,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     16
+#define BSP_BOARD_VER_MINOR     18
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1

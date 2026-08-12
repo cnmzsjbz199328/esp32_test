@@ -49,6 +49,22 @@ void AmoledButton::set_bounds(int16_t x, int16_t y, int16_t w, int16_t h, bool i
     _dirty = true;
 }
 
+void AmoledButton::set_content(const char* title, const char* subtitle, const Icon* icon,
+                               const Palette* palette)
+{
+    if (_title == title && _subtitle == subtitle && _icon == icon && _palette == palette) return;
+    _title = title;
+    _subtitle = subtitle;
+    _icon = icon;
+    _palette = palette;
+    _dirty = true;
+}
+
+bool AmoledButton::needs_draw(uint32_t now) const
+{
+    return _dirty || ((now - _transition_start) < kFocusTransitionMs);
+}
+
 bool AmoledButton::tick(Arduino_GFX& gfx, uint32_t now)
 {
     if (!_dirty) return false;
@@ -92,9 +108,9 @@ void AmoledButton::draw(Arduino_GFX& gfx, uint32_t now, bool force)
     }
 
     const int16_t text_x = x + (_icon ? 42 : 12);
-    draw_text(gfx, text_x, y + 18, _title ? _title : "", title_color, FONT_BODY);
+    draw_text(gfx, text_x, y + 18, _title ? _title : "", title_color, bg, FONT_BODY);
     if (_subtitle && _subtitle[0]) {
-        draw_text(gfx, text_x, y + h - 9, _subtitle, _palette->text_muted, nullptr);
+        draw_text(gfx, text_x, y + h - 9, _subtitle, _palette->text_muted, bg, nullptr);
     }
 
     _dirty = (now - _transition_start) < kFocusTransitionMs;
@@ -127,11 +143,11 @@ uint16_t AmoledButton::mix565(uint16_t from, uint16_t to, uint8_t amount) const
 }
 
 void AmoledButton::draw_text(Arduino_GFX& gfx, int16_t x, int16_t baseline, const char* msg,
-                             uint16_t color, const GFXfont* font)
+                             uint16_t color, uint16_t bg, const GFXfont* font)
 {
     gfx.setFont(font);
     gfx.setTextSize(1);
-    gfx.setTextColor(color, _palette ? _palette->panel : 0x0000);
+    gfx.setTextColor(color, bg);
     gfx.setCursor(x, baseline);
     gfx.print(msg);
     gfx.setFont(nullptr);

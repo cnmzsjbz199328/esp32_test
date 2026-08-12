@@ -1,3 +1,30 @@
+# [0.18.0] - 2026-08-12
+
+Notepad（`NoteApp`）改用与 WiFi SSID/密码字段相同的 `input.text` 会话机制，不再靠原始 `input.key {key:"char"}` 事件拼字符串。
+
+**级别判定**：MINOR（draft 板输入行为修复；不改变引脚值、不改变 `BSP_HAS_*` / `BSP_CAP_*` 能力语义）。同时把本文件在 0.17.0 就已记录、但 `bsp_caps.h` 未同步的 `BSP_BOARD_VER_MINOR`（此前仍为 16）一并纠正为 18，避免真值来源继续漂移。
+
+### 变更
+
+- `bsp_text_prompt_state()`：新增 `NoteApp` 分支，发布 `{"session":"note.body","label":"Notepad","submit_on_enter":false}`。`submit_on_enter=false` 是因为 Notepad 目前没有多行/提交语义——照搬 WiFi 字段的"Enter 确认并关闭会话"会导致 Cardputer 在下一次按键时重开一个空会话，把已输入的文字覆盖掉。
+- `bsp_remote_text_event()`：新增 `note.body` 分支，直接把收到的整段文本写入 `s_note_text`（不像密码字段那样在 `final` 时清空——笔记要保留）。
+- `bsp_remote_key_event()`：删除旧的 `NoteApp` + `key=="char"` 拼接分支（已被上面的会话机制取代）；`back` 退出 Notepad 复用既有的通用分支，未改动。
+- Home 页进入 Notepad 时补一次 `ecp_ble_notify_state_now()`，与进入 WifiModal 时的做法一致，让 Cardputer 不必等周期性 STATE tick 就能立刻打开本地文本会话。
+
+配套修改（不在本板版本范围内）：`controllers/cardputer/` 修了 `` ` ``（back）此前因为和断开连接共用同一个键而永远发不出去的问题（改为 `FN+` ` 断开、单独 `` ` `` 走 `back`），以及 DEL 单独按下不会触发任何处理的问题；`TextEntrySession::start()` 新增 `submit_on_enter` 参数供本次改动使用。
+
+### 验证
+
+- `pio run -e amoled_206` 通过。
+- `python tools/check_layering.py` 通过。
+- `python tools/check_status_sync.py` 通过。
+
+### 未验证 / 遗留
+
+- 本轮未烧录实机：Notepad 里 `w/a/s/d`、空格、标点作为字面字符输入，DEL 删除，Enter 不再吞字符/不再清空笔记——均未做实机 Cardputer 连接验证。
+- Notepad 依旧是单会话字段语义（无多行/换行），`submit_on_enter=false` 只是让 Enter 变成无操作，不是真正的换行支持；真正的多行编辑留待后续单独设计。
+- 未重新走一遍 Home → Settings → WifiModal → Back 的 BLE 导航等价性回归（本轮理论上不影响 WiFi 路径，但未实机复核）。
+
 # [0.17.0] - 2026-08-12
 
 在 `amoled_206` 单板上试点自定义字体 + 图标贴图 + 轻量 Widget 类的菜单视觉方案，不引入 LVGL，也不新增 LittleFS/SPIFFS/SD 运行时资产依赖。
