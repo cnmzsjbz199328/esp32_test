@@ -1475,7 +1475,10 @@ static void step_level(void)
 
 bool bsp_interactive_test_active(void)
 {
-    return s_mode != MODE_NONE;
+    // Launcher pages (Home/Settings/WifiModal/...) own the screen via s_ui_page,
+    // not s_mode. Without this, legacy selftest widgets (mic meter, touch
+    // monitor) think the screen is idle and draw over the launcher UI.
+    return s_mode != MODE_NONE || s_ui_page != AmoledUIPage::BootIntro;
 }
 
 void bsp_interactive_test_step(void)
