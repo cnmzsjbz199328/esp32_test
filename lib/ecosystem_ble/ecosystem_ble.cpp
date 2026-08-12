@@ -367,6 +367,33 @@ void handle_led_set(uint32_t rid, JsonDocument& request)
 #endif
 }
 
+void handle_ota_version_check(uint32_t rid, JsonDocument& request)
+{
+    /* OTA pre-flight check: verify the proposed firmware version
+     * is newer than the currently running version to prevent
+     * accidental downgrades. This is a minimum-viable security
+     * check – full OTA with signature verification is planned. */
+    if (!request["fw_version"].is<uint32_t>()) {
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, "fw_version (uint32) required");
+        return;
+    }
+    uint32_t proposed = request["fw_version"].as<uint32_t>();
+    uint32_t current  = FIRMWARE_VERSION;
+    if (proposed <= current) {
+        char msg[64];
+        snprintf(msg, sizeof(msg), "downgrade blocked: proposed 0x%08X <= current 0x%08X",
+                 (unsigned)proposed, (unsigned)current);
+        notify_response(rid, false, ecp::CODE_BAD_REQUEST, msg);
+        Serial.printf("[OTA] %s\n", msg);
+        return;
+    }
+    char msg[64];
+    snprintf(msg, sizeof(msg), "version OK: 0x%08X -> 0x%08X",
+             (unsigned)current, (unsigned)proposed);
+    notify_response(rid, true, ecp::CODE_OK, msg);
+    Serial.printf("[OTA] %s\n", msg);
+}
+
 void handle_device_reboot(uint32_t rid, JsonDocument& request)
 {
     const bool confirm = request["confirm"] | false;
@@ -607,6 +634,7 @@ const CommandEntry COMMANDS[] = {
     {ecp::OP_UI_MESSAGE, handle_ui_message},
     {ecp::OP_DISPLAY_CLEAR, handle_display_clear},
     {ecp::OP_LED_SET, handle_led_set},
+    {ecp::OP_OTA_VERSION_CHECK, handle_ota_version_check},
     {ecp::OP_DEVICE_REBOOT, handle_device_reboot},
     {ecp::OP_DEVICE_POWEROFF, handle_device_poweroff},
     {ecp::OP_INPUT_KEY, handle_input_key},
@@ -670,11 +698,11 @@ class ServerCallbacks final : public NimBLEServerCallbacks {
 ServerCallbacks s_server_callbacks;
 }  // namespace
 
-void ecp_ble_begin(void)
+bool ecp_ble_begin(void)
 {
 #if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
     LOG_I("ECP", "BLE disabled by build flag");
-    return;
+    return false;
 #else
     const String name = device_name();
     NimBLEDevice::init(name.c_str());
@@ -704,6 +732,7 @@ void ecp_ble_begin(void)
     advertising->enableScanResponse(true);
     advertising->start();
     LOG_I("ECP", "advertising name=%s service=%s", name.c_str(), ecp::SERVICE_UUID);
+    return true;
 #endif
 }
 

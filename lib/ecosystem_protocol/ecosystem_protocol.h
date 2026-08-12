@@ -23,6 +23,7 @@ constexpr const char* OP_DISPLAY_CLEAR = "display.clear";
 constexpr const char* OP_LED_SET = "led.set";
 constexpr const char* OP_DEVICE_REBOOT = "device.reboot";
 constexpr const char* OP_DEVICE_POWEROFF = "device.poweroff";
+constexpr const char* OP_OTA_VERSION_CHECK = "ota.version_check";
 // BLE v0.4 extensions
 constexpr const char* OP_INPUT_KEY = "input.key";
 constexpr const char* OP_INPUT_TEXT = "input.text";
