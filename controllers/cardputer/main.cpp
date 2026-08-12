@@ -318,7 +318,8 @@ void on_state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, 
 
     const char* label = prompt["label"] | session;
     const bool is_password = prompt["password"] | false;
-    s_text_session.start(session, label, is_password);
+    const bool submit_on_enter = prompt["submit_on_enter"] | true;
+    s_text_session.start(session, label, is_password, submit_on_enter);
 }
 
 void connect_selected()
@@ -505,9 +506,9 @@ void render_pass_through()
     draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
     s_canvas.setTextColor(COLOR_RED, COLOR_BG);
     s_canvas.setCursor(4, 120);
-    s_canvas.print("` DISCONNECT");
+    s_canvas.print("FN+` DISCONNECT");
     s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
-    s_canvas.print(" | ESC BACK");
+    s_canvas.print(" | ` BACK");
 }
 
 void render()
@@ -522,16 +523,24 @@ void render()
 }
 
 // Input Handling
-void handle_device_key(char c, bool is_enter, bool is_backspace)
+void handle_device_key(char c, bool is_enter, bool is_backspace, bool is_fn)
 {
+    // fn+backtick is a universal, deliberate disconnect gesture: it works even
+    // mid text-entry, so there is always a way off the connection.
+    if (is_fn && c == '`') {
+        disconnect_peer();
+        return;
+    }
+
     // While a text session is open (peer's STATE reported a text_prompt), all
     // printable keys are typed into the field instead of being forwarded as
-    // navigation. ESC/backtick cancels the field locally without notifying the
-    // peer; Enter confirms and sends the final input.text. Nothing is sent on
-    // every keystroke's semantic meaning beyond the running text itself.
+    // navigation. Plain backtick cancels the field locally without notifying
+    // the peer; Enter confirms (unless the session disabled that) and sends
+    // the final input.text. Nothing is sent on every keystroke's semantic
+    // meaning beyond the running text itself.
     if (s_text_session.active()) {
         const bool confirmed = s_text_session.handle_key(c, is_enter, is_backspace);
-        if (!s_text_session.active()) return;  // cancelled via ESC/backtick inside handle_key
+        if (!s_text_session.active()) return;  // cancelled via backtick inside handle_key
         if (confirmed) {
             send_text_event(s_text_session.session_name(), s_text_session.text(), true);
             s_text_session.reset();
@@ -541,17 +550,14 @@ void handle_device_key(char c, bool is_enter, bool is_backspace)
         return;
     }
 
-    if (c == '`' || is_backspace) {
-        disconnect_peer();
-        return;
-    }
-
     if (c == '\t') { // TAB key toggles IMU stream
         s_imu_active = !s_imu_active;
         return;
     }
 
-    // Forward key press directly as semantic input.key payload
+    // Forward key press directly as semantic input.key payload. Plain
+    // backtick maps to "back" here; is_backspace has no mapping outside a
+    // text session and is intentionally a no-op.
     ecp::cardputer::KeyEvent ev;
     if (ecp::cardputer::map_cardputer_key(c, is_enter, ev)) {
         send_key_event(ev);
@@ -565,6 +571,13 @@ void handle_keys()
 
     bool is_enter = keys.enter;
     bool is_backspace = keys.del;
+    bool is_fn = keys.fn;
+
+    if (is_backspace && s_page != Page::Scan) {
+        // DEL is a separate physical key from `word`; dispatch it on its own so
+        // it is handled even when pressed alone (word would otherwise be empty).
+        handle_device_key('\0', false, true, is_fn);
+    }
 
     for (char key : keys.word) {
         if (s_page == Page::Scan) {
@@ -572,13 +585,13 @@ void handle_keys()
             if (key == '.' || key == 's' || key == 'd') s_cursor = (s_cursor + 1) % s_node_count;
             if (key == 'r') start_scan(true);
         } else {
-            handle_device_key(key, false, is_backspace);
+            handle_device_key(key, false, false, is_fn);
         }
     }
     if (is_enter && s_page == Page::Scan) {
         connect_selected();
     } else if (is_enter && s_page == Page::ConnectedPassThrough) {
-        handle_device_key('\0', true, false);
+        handle_device_key('\0', true, false, is_fn);
     }
 }
 

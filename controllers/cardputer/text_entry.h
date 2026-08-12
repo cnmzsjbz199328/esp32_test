@@ -7,7 +7,7 @@ namespace cardputer {
 
 class TextEntrySession {
 public:
-    void start(const char* session_name, const char* label, bool is_password = false);
+    void start(const char* session_name, const char* label, bool is_password = false, bool submit_on_enter = true);
     bool handle_key(char c, bool is_enter, bool is_backspace);
     
     bool active() const { return m_active; }
@@ -22,11 +22,13 @@ public:
         m_text = "";
         m_session_name = "";
         m_label = "";
+        m_submit_on_enter = true;
     }
 
 private:
     bool m_active{false};
     bool m_is_password{false};
+    bool m_submit_on_enter{true};
     String m_session_name;
     String m_label;
     String m_text;

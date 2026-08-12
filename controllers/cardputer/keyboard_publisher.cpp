@@ -29,7 +29,7 @@ bool map_cardputer_key(char c, bool is_enter, KeyEvent& out_ev)
         case ' ':
             out_ev.key = "space";
             return true;
-        case '`': case 27: // ESC or Backtick
+        case '`': // Backtick (top-left key; M5Cardputer has no physical ESC)
             out_ev.key = "back";
             return true;
         default:
