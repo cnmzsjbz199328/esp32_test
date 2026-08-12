@@ -1,6 +1,15 @@
 #include <Arduino.h>
+#include <esp_sleep.h>
 #include "bsp.h"
 #include "bsp_pins.h"
+
+namespace {
+    constexpr int BATTERY_ADC_SAMPLES = 16;
+    constexpr int BATTERY_ADC_DELAY_MS = 2;
+    constexpr uint32_t BATTERY_MV_EMPTY = 1000;
+    constexpr uint32_t BATTERY_MV_FULL = 2400;
+    constexpr uint32_t BATTERY_MV_RANGE = 1400;
+}
 
 void bsp_board_init(void)
 {
@@ -36,7 +45,14 @@ void bsp_board_init(void)
     pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
     pinMode(BSP_PIN_BAT_KEY, INPUT_PULLUP);
 }
-void bsp_power_off(void) {}
+
+void bsp_power_off(void)
+{
+    digitalWrite(BSP_PIN_EPD_PWR_EN, HIGH);
+    digitalWrite(BSP_PIN_BAT_CTRL, LOW);
+    esp_sleep_enable_ext0_wakeup((gpio_num_t)BSP_PIN_BAT_KEY, 0);
+    esp_deep_sleep_start();
+}
 bool bsp_button_pressed(bsp_btn_t b)
 {
     switch (b) {
@@ -71,11 +87,11 @@ uint32_t bsp_battery_adc_mv(void)
     analogReadResolution(12);
     analogSetPinAttenuation(BSP_PIN_BAT_ADC, ADC_11db);
     uint32_t sum = 0;
-    for (int i = 0; i < 16; i++) {
+    for (int i = 0; i < BATTERY_ADC_SAMPLES; i++) {
         sum += analogReadMilliVolts(BSP_PIN_BAT_ADC);
-        delay(2);
+        delay(BATTERY_ADC_DELAY_MS);
     }
-    return sum / 16;
+    return sum / BATTERY_ADC_SAMPLES;
 }
 
 uint32_t bsp_battery_mv(void)
@@ -88,9 +104,9 @@ uint32_t bsp_battery_mv(void)
 int bsp_battery_level(void)
 {
     const uint32_t mv = bsp_battery_mv();
-    if (mv < 1000) return 0;
-    if (mv > 2400) return 100;
-    return (int)((mv - 1000) * 100 / 1400);
+    if (mv < BATTERY_MV_EMPTY) return 0;
+    if (mv > BATTERY_MV_FULL) return 100;
+    return (int)((mv - BATTERY_MV_EMPTY) * 100 / BATTERY_MV_RANGE);
 }
 bool bsp_charge_raw(void) { return false; }
 
