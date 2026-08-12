@@ -429,9 +429,9 @@ void render_pass_through()
     draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
     s_canvas.setTextColor(COLOR_RED, COLOR_BG);
     s_canvas.setCursor(4, 120);
-    s_canvas.print("ESC / ` DISCONNECT");
+    s_canvas.print("` DISCONNECT");
     s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
-    s_canvas.print(" | Forwarding to target");
+    s_canvas.print(" | ESC BACK");
 }
 
 void render()
@@ -448,7 +448,7 @@ void render()
 // Input Handling
 void handle_device_key(char c, bool is_enter, bool is_backspace)
 {
-    if (c == '`' || c == 27 || is_backspace) {
+    if (c == '`' || is_backspace) {
         disconnect_peer();
         return;
     }
@@ -479,11 +479,13 @@ void handle_keys()
             if (key == '.' || key == 's' || key == 'd') s_cursor = (s_cursor + 1) % s_node_count;
             if (key == 'r') start_scan(true);
         } else {
-            handle_device_key(key, is_enter, is_backspace);
+            handle_device_key(key, false, is_backspace);
         }
     }
     if (is_enter && s_page == Page::Scan) {
         connect_selected();
+    } else if (is_enter && s_page == Page::ConnectedPassThrough) {
+        handle_device_key('\0', true, false);
     }
 }
 
