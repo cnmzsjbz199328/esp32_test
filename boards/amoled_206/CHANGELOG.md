@@ -1,3 +1,34 @@
+# [0.18.1] - 2026-08-12
+
+Implement the next amoled_206 menu UI refactor step from `docs/UI_REFACTOR_PLAN.md` phase 2.
+
+**Level decision**: PATCH. This is an internal menu rendering/refactor change for a draft board: no pin values, `BSP_HAS_*`, `BSP_CAP_*`, BLE protocol fields, or public `bsp_*` contracts changed.
+
+### Changed
+
+- Home and Settings carousel redraw now uses per-widget dirty bounds instead of clearing the whole content area on every focus animation frame. Page entry still initializes the full background/status bar; same-page focus/tween updates clear only the union of old/new widget rectangles plus the focused text pane when needed.
+- `AmoledButton` now records its last drawn rectangle and exposes `current_bounds()` / `dirty_bounds()` so callers can build a dirty region without duplicating tween math.
+- WiFi modal rendering moved into `ui_pages/`, starting the phase-2 page split without promoting menu state to cross-file globals.
+- Text-drawing primitives (`c565`/`text`/`ui_text`/`ui_pixel_text`) and WiFi-field focus assignment now live once in `ui_draw_utils.h` / `ui_pages::set_wifi_focus`; `interactive_test.cpp` delegates instead of keeping a second copy of each.
+
+### Backfill for 0.18.0
+
+- The 0.18.0 commit also landed carousel centering via `ui_layout.h` and `AmoledButton::set_bounds()`, plus the `AmoledButton::set_content()` / `needs_draw()` support used by the in-progress carousel layout refactor.
+- The same 0.18.0 work also included the earlier phase-4 cleanup: button text now follows the blended background color during transitions, and SysInfoModal was regrouped into Device / Power / Input / Storage-Audio sections.
+
+### Verification
+
+- `pio run -e amoled_206` passed.
+- `python tools/check_layering.py` passed.
+- `python tools/check_status_sync.py` passed.
+
+### Not Verified / Remaining
+
+- No on-device flashing was done in this round.
+- Carousel center position, tween motion, touch hit regions, and the newly narrowed dirty redraw area still need visual confirmation on real amoled_206 hardware.
+- The 0.18.0 Notepad `input.text` behavior, button blended-background rendering, and SysInfoModal grouping remain pending on-device verification.
+- Home/Settings still own their carousel widget state in `interactive_test.cpp`; further page extraction should move them only after the shared bounds/touch contract is made explicit.
+
 # [0.18.0] - 2026-08-12
 
 Notepad（`NoteApp`）改用与 WiFi SSID/密码字段相同的 `input.text` 会话机制，不再靠原始 `input.key {key:"char"}` 事件拼字符串。

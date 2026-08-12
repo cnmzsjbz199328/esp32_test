@@ -18,6 +18,7 @@ void AmoledButton::configure(int16_t x, int16_t y, int16_t w, int16_t h, const c
     _from_y = y;
     _from_w = w;
     _from_h = h;
+    _has_last_draw = false;
     _title = title;
     _subtitle = subtitle;
     _icon = icon;
@@ -63,6 +64,36 @@ void AmoledButton::set_content(const char* title, const char* subtitle, const Ic
 bool AmoledButton::needs_draw(uint32_t now) const
 {
     return _dirty || ((now - _transition_start) < kFocusTransitionMs);
+}
+
+void AmoledButton::current_bounds(uint32_t now, int16_t& x, int16_t& y, int16_t& w, int16_t& h) const
+{
+    const uint8_t t = blend_amount(now);
+    x = blend_coord(_from_x, _x, t);
+    y = blend_coord(_from_y, _y, t);
+    w = blend_coord(_from_w, _w, t);
+    h = blend_coord(_from_h, _h, t);
+}
+
+bool AmoledButton::dirty_bounds(uint32_t now, int16_t& x0, int16_t& y0, int16_t& x1, int16_t& y1,
+                                int16_t pad) const
+{
+    if (!needs_draw(now)) return false;
+
+    int16_t x, y, w, h;
+    current_bounds(now, x, y, w, h);
+    x0 = x - pad;
+    y0 = y - pad;
+    x1 = x + w + pad;
+    y1 = y + h + pad;
+
+    if (_has_last_draw) {
+        x0 = min(x0, (int16_t)(_last_draw_x - pad));
+        y0 = min(y0, (int16_t)(_last_draw_y - pad));
+        x1 = max(x1, (int16_t)(_last_draw_x + _last_draw_w + pad));
+        y1 = max(y1, (int16_t)(_last_draw_y + _last_draw_h + pad));
+    }
+    return true;
 }
 
 bool AmoledButton::tick(Arduino_GFX& gfx, uint32_t now)
@@ -113,6 +144,11 @@ void AmoledButton::draw(Arduino_GFX& gfx, uint32_t now, bool force)
         draw_text(gfx, text_x, y + h - 9, _subtitle, _palette->text_muted, bg, nullptr);
     }
 
+    _last_draw_x = x;
+    _last_draw_y = y;
+    _last_draw_w = w;
+    _last_draw_h = h;
+    _has_last_draw = true;
     _dirty = (now - _transition_start) < kFocusTransitionMs;
 }
 

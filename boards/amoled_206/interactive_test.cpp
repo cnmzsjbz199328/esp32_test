@@ -12,6 +12,8 @@
 #include "ui_icons.h"
 #include "ui_layout.h"
 #include "ui_widget.h"
+#include "ui_draw_utils.h"
+#include "ui_pages/ui_pages.h"
 
 #include <SD_MMC.h>
 #include <ArduinoJson.h>
@@ -70,18 +72,14 @@ static uint32_t s_level_last_readout = 0;
 static uint16_t c565(uint8_t r, uint8_t g, uint8_t b)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
-    return gfx ? gfx->color565(r, g, b) : 0;
+    return gfx ? amoled_ui::c565(*gfx, r, g, b) : 0;
 }
 
 static void text(int x, int y, const char* msg, uint16_t color, uint8_t size = 1)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
-    gfx->setFont(nullptr);
-    gfx->setTextSize(size);
-    gfx->setTextColor(color, BLACK);
-    gfx->setCursor(x, y);
-    gfx->print(msg);
+    amoled_ui::text(*gfx, x, y, msg, color, size);
 }
 
 enum class AmoledUIPage {
@@ -123,8 +121,11 @@ static AmoledButton s_wifi_fields[2];
 static bool s_home_widgets_ready = false;
 static bool s_settings_widgets_ready = false;
 static bool s_wifi_widgets_ready = false;
+static int s_home_drawn_focus = -1;
+static int s_settings_drawn_focus = -1;
+static uint8_t s_settings_drawn_brightness = 255;
+static uint8_t s_settings_drawn_volume = 255;
 static char s_settings_titles[5][48];
-static char s_wifi_masked_pass[48];
 struct LauncherItem {
     const char* title;
     const char* desc;
@@ -204,23 +205,14 @@ static void ui_text(int x, int baseline, const char* msg, uint16_t color, const 
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
-    gfx->setFont(font);
-    gfx->setTextSize(1);
-    gfx->setTextColor(color, BLACK);
-    gfx->setCursor(x, baseline);
-    gfx->print(msg);
-    gfx->setFont(nullptr);
+    amoled_ui::ui_text(*gfx, x, baseline, msg, color, font);
 }
 
 static void ui_pixel_text(int x, int y, const char* msg, uint16_t color, uint16_t bg = BLACK, uint8_t size = 1)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
-    gfx->setFont(nullptr);
-    gfx->setTextSize(size);
-    gfx->setTextColor(color, bg);
-    gfx->setCursor(x, y);
-    gfx->print(msg);
+    amoled_ui::ui_pixel_text(*gfx, x, y, msg, color, bg, size);
 }
 
 static void ui_text_fit(int x, int baseline, const char* msg, uint16_t color,
@@ -265,13 +257,6 @@ static void draw_status_bar(void)
                     amoled_ui::ICON_WIFI.width, amoled_ui::ICON_WIFI.height, c565(56, 189, 248));
     ui_pixel_text(gfx->width() - 42, 4, "98%", c565(56, 189, 248), c565(9, 12, 20), 2);
     gfx->drawFastHLine(0, amoled_ui::layout::kStatusBarHeight, gfx->width(), c565(30, 41, 59));
-}
-
-static void set_wifi_focus(bool immediate)
-{
-    for (int i = 0; i < 2; i++) {
-        s_wifi_fields[i].set_focused(i == s_wifi_field_focus, immediate);
-    }
 }
 
 static void home_button_bounds(int index, int focus, int16_t& x, int16_t& y, int16_t& w, int16_t& h)
@@ -332,26 +317,89 @@ static void update_settings_track_widgets(bool immediate)
     s_settings_widgets_ready = true;
 }
 
+static bool rects_intersect(int16_t ax, int16_t ay, int16_t aw, int16_t ah,
+                            int16_t bx0, int16_t by0, int16_t bx1, int16_t by1)
+{
+    return ax < bx1 && ax + aw > bx0 && ay < by1 && ay + ah > by0;
+}
+
+static void clip_dirty_rect(Arduino_GFX* gfx, int16_t& x0, int16_t& y0, int16_t& x1, int16_t& y1)
+{
+    if (x0 < 0) x0 = 0;
+    if (y0 < amoled_ui::layout::kContentTop) y0 = amoled_ui::layout::kContentTop;
+    if (x1 > gfx->width()) x1 = gfx->width();
+    if (y1 > gfx->height()) y1 = gfx->height();
+}
+
+static void expand_dirty_rect(int16_t sx0, int16_t sy0, int16_t sx1, int16_t sy1,
+                              bool& any, int16_t& x0, int16_t& y0, int16_t& x1, int16_t& y1)
+{
+    if (!any) {
+        x0 = sx0;
+        y0 = sy0;
+        x1 = sx1;
+        y1 = sy1;
+        any = true;
+        return;
+    }
+    x0 = min(x0, sx0);
+    y0 = min(y0, sy0);
+    x1 = max(x1, sx1);
+    y1 = max(y1, sy1);
+}
+
 static void draw_home_carousel(bool force)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
 
     update_home_carousel_widgets(force || !s_home_widgets_ready);
-    gfx->fillRect(0, amoled_ui::layout::kContentTop, gfx->width(),
-                  gfx->height() - amoled_ui::layout::kContentTop, BLACK);
-
     const uint32_t now = millis();
-    for (int i = 0; i < amoled_ui::layout::kHomeItemCount; i++) {
-        s_home_buttons[i].draw(*gfx, now, true);
+
+    bool any_dirty = force;
+    int16_t dirty_x0 = 0;
+    int16_t dirty_y0 = amoled_ui::layout::kContentTop;
+    int16_t dirty_x1 = gfx->width();
+    int16_t dirty_y1 = gfx->height();
+
+    if (!force) {
+        any_dirty = false;
+        for (int i = 0; i < amoled_ui::layout::kHomeItemCount; i++) {
+            int16_t x0, y0, x1, y1;
+            if (s_home_buttons[i].dirty_bounds(now, x0, y0, x1, y1)) {
+                expand_dirty_rect(x0, y0, x1, y1, any_dirty, dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+            }
+        }
+        if (s_home_drawn_focus != s_home_focus) {
+            expand_dirty_rect(0, 128, gfx->width(), 216, any_dirty,
+                              dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+        }
     }
 
-    ui_text_fit(18, 146, s_home_items[s_home_focus].title, WHITE, amoled_ui::FONT_BODY,
-                gfx->width() - 36);
-    ui_text_fit(18, 170, s_home_items[s_home_focus].desc, c565(148, 163, 184),
-                amoled_ui::FONT_BODY, gfx->width() - 36);
-    ui_text_fit(18, 196, "Enter opens  Up/Down rotates", c565(56, 189, 248),
-                amoled_ui::FONT_BODY, gfx->width() - 36);
+    if (!any_dirty) return;
+    clip_dirty_rect(gfx, dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+    if (dirty_x1 <= dirty_x0 || dirty_y1 <= dirty_y0) return;
+
+    gfx->fillRect(dirty_x0, dirty_y0, dirty_x1 - dirty_x0, dirty_y1 - dirty_y0, BLACK);
+
+    for (int i = 0; i < amoled_ui::layout::kHomeItemCount; i++) {
+        int16_t x, y, w, h;
+        s_home_buttons[i].current_bounds(now, x, y, w, h);
+        if (force || rects_intersect(x, y, w, h, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
+            s_home_buttons[i].draw(*gfx, now, true);
+        }
+    }
+
+    if (force || s_home_drawn_focus != s_home_focus ||
+        rects_intersect(0, 128, gfx->width(), 88, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
+        ui_text_fit(18, 146, s_home_items[s_home_focus].title, WHITE, amoled_ui::FONT_BODY,
+                    gfx->width() - 36);
+        ui_text_fit(18, 170, s_home_items[s_home_focus].desc, c565(148, 163, 184),
+                    amoled_ui::FONT_BODY, gfx->width() - 36);
+        ui_text_fit(18, 196, "Enter opens  Up/Down rotates", c565(56, 189, 248),
+                    amoled_ui::FONT_BODY, gfx->width() - 36);
+    }
+    s_home_drawn_focus = s_home_focus;
 
 }
 
@@ -369,29 +417,68 @@ static void draw_settings_track(bool force)
     const char* titles[5] = {s_settings_titles[0], s_settings_titles[1], s_settings_titles[2],
                              s_settings_titles[3], s_settings_titles[4]};
     update_settings_track_widgets(force || !s_settings_widgets_ready);
-    gfx->fillRect(0, amoled_ui::layout::kContentTop, gfx->width(),
-                  gfx->height() - amoled_ui::layout::kContentTop, BLACK);
-
     const uint32_t now = millis();
+
+    bool any_dirty = force;
+    int16_t dirty_x0 = 0;
+    int16_t dirty_y0 = amoled_ui::layout::kContentTop;
+    int16_t dirty_x1 = gfx->width();
+    int16_t dirty_y1 = gfx->height();
+
+    if (!force) {
+        any_dirty = false;
+        for (int i = 0; i < amoled_ui::layout::kSettingsItemCount; i++) {
+            int16_t x0, y0, x1, y1;
+            if (s_settings_buttons[i].dirty_bounds(now, x0, y0, x1, y1)) {
+                expand_dirty_rect(x0, y0, x1, y1, any_dirty, dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+            }
+        }
+        if (s_settings_drawn_focus != s_settings_focus ||
+            s_settings_drawn_brightness != s_brightness ||
+            s_settings_drawn_volume != s_volume) {
+            expand_dirty_rect(66, 54, gfx->width(), 202, any_dirty,
+                              dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+        }
+    }
+
+    if (!any_dirty) return;
+    clip_dirty_rect(gfx, dirty_x0, dirty_y0, dirty_x1, dirty_y1);
+    if (dirty_x1 <= dirty_x0 || dirty_y1 <= dirty_y0) return;
+
+    gfx->fillRect(dirty_x0, dirty_y0, dirty_x1 - dirty_x0, dirty_y1 - dirty_y0, BLACK);
+
     for (int i = 0; i < amoled_ui::layout::kSettingsItemCount; i++) {
-        s_settings_buttons[i].draw(*gfx, now, true);
+        int16_t x, y, w, h;
+        s_settings_buttons[i].current_bounds(now, x, y, w, h);
+        if (force || rects_intersect(x, y, w, h, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
+            s_settings_buttons[i].draw(*gfx, now, true);
+        }
     }
 
     const int text_x = 72;
     const int text_w = gfx->width() - text_x - 12;
-    ui_text_fit(text_x, 76, titles[s_settings_focus], WHITE, amoled_ui::FONT_BODY, text_w);
-    ui_text_fit(text_x, 102, s_settings_descs[s_settings_focus], c565(148, 163, 184),
-                amoled_ui::FONT_BODY, text_w);
-    ui_text_fit(text_x, 134, "Enter: select", c565(56, 189, 248), amoled_ui::FONT_BODY, text_w);
-    ui_text_fit(text_x, 158, "Up/Down: move", c565(214, 226, 240), amoled_ui::FONT_BODY, text_w);
-    if (s_settings_focus == 1 || s_settings_focus == 2) {
-        const uint8_t value = s_settings_focus == 1 ? s_brightness : s_volume;
-        gfx->fillRect(text_x, 182, text_w, 6, c565(30, 41, 59));
-        gfx->fillRect(text_x, 182, (int)value * text_w / 100, 6, c565(52, 211, 153));
+    if (force || s_settings_drawn_focus != s_settings_focus ||
+        rects_intersect(66, 54, gfx->width() - 66, 148, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
+        ui_text_fit(text_x, 76, titles[s_settings_focus], WHITE, amoled_ui::FONT_BODY, text_w);
+        ui_text_fit(text_x, 102, s_settings_descs[s_settings_focus], c565(148, 163, 184),
+                    amoled_ui::FONT_BODY, text_w);
+        ui_text_fit(text_x, 134, "Enter: select", c565(56, 189, 248), amoled_ui::FONT_BODY, text_w);
+        ui_text_fit(text_x, 158, "Up/Down: move", c565(214, 226, 240), amoled_ui::FONT_BODY, text_w);
+        if (s_settings_focus == 1 || s_settings_focus == 2) {
+            const uint8_t value = s_settings_focus == 1 ? s_brightness : s_volume;
+            gfx->fillRect(text_x, 182, text_w, 6, c565(30, 41, 59));
+            gfx->fillRect(text_x, 182, (int)value * text_w / 100, 6, c565(52, 211, 153));
+        }
     }
-    gfx->drawBitmap(12, amoled_ui::layout::kFooterY, amoled_ui::ICON_BACK.bits, amoled_ui::ICON_BACK.width,
-                    amoled_ui::ICON_BACK.height, c565(148, 163, 184));
-    ui_pixel_text(34, amoled_ui::layout::kFooterY, "Esc / Back: Home", c565(148, 163, 184), BLACK, 2);
+    if (force || rects_intersect(0, amoled_ui::layout::kFooterY, gfx->width(), 32,
+                                 dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
+        gfx->drawBitmap(12, amoled_ui::layout::kFooterY, amoled_ui::ICON_BACK.bits, amoled_ui::ICON_BACK.width,
+                        amoled_ui::ICON_BACK.height, c565(148, 163, 184));
+        ui_pixel_text(34, amoled_ui::layout::kFooterY, "Esc / Back: Home", c565(148, 163, 184), BLACK, 2);
+    }
+    s_settings_drawn_focus = s_settings_focus;
+    s_settings_drawn_brightness = s_brightness;
+    s_settings_drawn_volume = s_volume;
 
 }
 
@@ -471,97 +558,23 @@ static void render_amoled_ui(void)
     }
 
     if (s_ui_page == AmoledUIPage::Home) {
-        draw_home_carousel(false);
+        draw_home_carousel(!content_only);
     } else if (s_ui_page == AmoledUIPage::Settings) {
-        draw_settings_track(false);
+        draw_settings_track(!content_only);
     } else if (s_ui_page == AmoledUIPage::WifiModal) {
-        ui_text(12, 48, "WiFi Setup", YELLOW, amoled_ui::FONT_TITLE);
-        gfx->fillRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(17, 24, 39));
-        gfx->drawRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(56, 189, 248));
-
-        const size_t mask_len = min((size_t)s_wifi_pass.length(), sizeof(s_wifi_masked_pass) - 1);
-        for (size_t i = 0; i < mask_len; i++) s_wifi_masked_pass[i] = '*';
-        s_wifi_masked_pass[mask_len] = '\0';
-        s_wifi_fields[0].configure(20, 82, gfx->width() - 40, 48, "SSID Field",
-                                   s_wifi_ssid.c_str(), &amoled_ui::ICON_WIFI, &s_menu_palette);
-        s_wifi_fields[1].configure(20, 138, gfx->width() - 40, 48, "Password Field",
-                                   mask_len > 0 ? s_wifi_masked_pass : "(empty)",
-                                   &amoled_ui::ICON_GEAR, &s_menu_palette);
-        s_wifi_widgets_ready = true;
-        set_wifi_focus(true);
-        for (int i = 0; i < 2; i++) s_wifi_fields[i].draw(*gfx, millis(), true);
-        const char* status = s_wifi_text_event_seen ? "Status: input.text receiving" :
-                             (s_wifi_direct_key_seen ? "Status: input.key fallback" :
-                                                        "Status: waiting for text session");
-        const uint16_t status_color = s_wifi_text_event_seen ? c565(52, 211, 153) :
-                                      (s_wifi_direct_key_seen ? c565(245, 158, 11) : c565(148, 163, 184));
-        ui_pixel_text(20, 202, status, status_color, c565(17, 24, 39));
-        ui_pixel_text(20, 220, "Cardputer / BLE keyboard...", c565(148, 163, 184), c565(17, 24, 39));
-        ui_pixel_text(12, 276, "Up/Down Field   Esc Back", c565(148, 163, 184));
+        amoled_ui::pages::render_wifi_modal(*gfx, s_menu_palette, s_wifi_fields, s_wifi_ssid,
+                                            s_wifi_pass, s_wifi_field_focus, s_wifi_widgets_ready,
+                                            s_wifi_text_event_seen, s_wifi_direct_key_seen);
     } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
-        ui_text(12, 46, "About Device", CYAN, amoled_ui::FONT_TITLE);
-        gfx->fillRoundRect(10, 52, gfx->width() - 20, 215, 8, c565(17, 24, 39));
-        gfx->drawRoundRect(10, 52, gfx->width() - 20, 215, 8, c565(56, 189, 248));
-        gfx->drawBitmap(194, 60, amoled_ui::ICON_INFO.bits, amoled_ui::ICON_INFO.width,
-                        amoled_ui::ICON_INFO.height, c565(56, 189, 248));
-
-        text(18, 62, "Device", c565(56, 189, 248));
-        text(18, 76, "AMOLED 2.06  ESP32-S3", WHITE);
-        text(18, 90, "PSRAM 8MB  Display 240x296", c565(52, 211, 153));
-
-        text(18, 110, "Power", c565(56, 189, 248));
-        text(18, 124, "PMIC AXP2101  USB/Batt ADC OK", c565(52, 211, 153));
-        text(18, 138, "RTC PCF85063 data path WARN", c565(245, 158, 11));
-
-        text(18, 158, "Input", c565(56, 189, 248));
-        text(18, 172, "Touch FT3168  IMU QMI8658", c565(52, 211, 153));
-        text(18, 186, "BLE remote key/text active", c565(52, 211, 153));
-
-        text(18, 206, "Storage / Audio", c565(56, 189, 248));
-        text(18, 220, "SD 1-bit SDMMC  Audio I/O OK", c565(52, 211, 153));
-
-        if (s_scanning_hw) {
-            text(18, 238, "⏳ SCANNING HARDWARE...", YELLOW);
-        } else {
-            text(18, 238, "[Enter] Re-Test HW  [Esc] Back", YELLOW);
-        }
-        text(12, 276, "[Esc] Return to Settings", c565(148, 163, 184));
+        amoled_ui::pages::render_sysinfo_modal(*gfx, s_scanning_hw);
     } else if (s_ui_page == AmoledUIPage::TouchTest) {
-        ui_text(12, 46, "Touch Click Test", GREEN, amoled_ui::FONT_TITLE);
-        
-        gfx->fillRoundRect(10, 52, gfx->width() - 20, 210, 8, c565(15, 23, 42));
-        gfx->drawRoundRect(10, 52, gfx->width() - 20, 210, 8, c565(56, 189, 248));
-        gfx->drawBitmap(196, 62, amoled_ui::ICON_TOUCH.bits, amoled_ui::ICON_TOUCH.width,
-                        amoled_ui::ICON_TOUCH.height, c565(56, 189, 248));
-
-        // Calibration crosshairs
-        gfx->drawFastHLine(20, 157, gfx->width() - 40, c565(30, 41, 59));
-        gfx->drawFastVLine(120, 62, 190, c565(30, 41, 59));
-
-        gfx->drawCircle(50, 90, 15, c565(56, 189, 248));
-        gfx->drawCircle(190, 90, 15, c565(56, 189, 248));
-        gfx->drawCircle(120, 157, 20, c565(245, 158, 11));
-        gfx->drawCircle(50, 220, 15, c565(56, 189, 248));
-        gfx->drawCircle(190, 220, 15, c565(56, 189, 248));
-
-        text(25, 240, "Tap anywhere to test click!", WHITE);
-        text(12, 276, "[Esc / Tap Top Bar] Exit Test", c565(148, 163, 184));
+        amoled_ui::pages::render_touch_test(*gfx);
     } else if (s_ui_page == AmoledUIPage::RunnerApp) {
-        text(12, 32, "Runner Game", GREEN, 2);
-        text(12, 120, "Press Space / Enter to Jump!", WHITE, 2);
-        text(12, 160, "Local App Running on AMOLED", c565(148, 163, 184));
-        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+        amoled_ui::pages::render_runner_app(*gfx);
     } else if (s_ui_page == AmoledUIPage::RacingApp) {
-        text(12, 32, "Racing Demo", MAGENTA, 2);
-        text(12, 120, "Receiving Cardputer IMU", WHITE, 2);
-        text(12, 160, "Tilt steering active...", c565(52, 211, 153));
-        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+        amoled_ui::pages::render_racing_app(*gfx);
     } else if (s_ui_page == AmoledUIPage::NoteApp) {
-        text(12, 32, "Notepad App", YELLOW, 2);
-        gfx->fillRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(17, 24, 39));
-        gfx->drawRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(56, 189, 248));
-        text(20, 80, s_note_text.isEmpty() ? "Type on keyboard..." : s_note_text.c_str(), WHITE);
-        text(12, 276, "[Esc] Exit to Home", c565(148, 163, 184));
+        amoled_ui::pages::render_note_app(*gfx, s_note_text);
     }
     s_menu_page_drawn = true;
     s_last_drawn_menu_page = s_ui_page;
@@ -667,6 +680,10 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         s_home_widgets_ready = false;
         s_settings_widgets_ready = false;
         s_wifi_widgets_ready = false;
+        s_home_drawn_focus = -1;
+        s_settings_drawn_focus = -1;
+        s_settings_drawn_brightness = 255;
+        s_settings_drawn_volume = 255;
         s_need_redraw = true;
         return;
     }
@@ -681,7 +698,7 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         return;
     }
     if (s_ui_page == AmoledUIPage::WifiModal && s_wifi_field_focus != old_wifi_field_focus) {
-        set_wifi_focus(false);
+        amoled_ui::pages::set_wifi_focus(s_wifi_fields, s_wifi_field_focus, false);
         return;
     }
 
@@ -1953,6 +1970,10 @@ void bsp_interactive_test_show_launcher(void)
     s_boot_intro_done = false;
     s_boot_intro_start = millis();
     s_menu_page_drawn = false;
+    s_home_drawn_focus = -1;
+    s_settings_drawn_focus = -1;
+    s_settings_drawn_brightness = 255;
+    s_settings_drawn_volume = 255;
     s_need_redraw = true;
     render_amoled_ui();
 }
