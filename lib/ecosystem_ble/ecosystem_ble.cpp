@@ -440,7 +440,7 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
     }
     bool valid_key = (strcmp(key, "up") == 0 || strcmp(key, "down") == 0 || strcmp(key, "left") == 0 ||
                       strcmp(key, "right") == 0 || strcmp(key, "enter") == 0 || strcmp(key, "back") == 0 ||
-                      strcmp(key, "space") == 0 || strcmp(key, "char") == 0);
+                      strcmp(key, "space") == 0 || strcmp(key, "char") == 0 || strcmp(key, "backspace") == 0);
     bool valid_event = (strcmp(event, "down") == 0 || strcmp(event, "up") == 0 ||
                         strcmp(event, "repeat") == 0 || strcmp(event, "press") == 0);
     if (!valid_key || !valid_event) {
