@@ -100,6 +100,7 @@ static int s_settings_focus = 0;
 static uint8_t s_brightness = 80;
 static uint8_t s_volume = 50;
 static String s_wifi_ssid = "HomeNet_5G";
+static String s_wifi_pass = "";
 static String s_note_text = "";
 static bool s_need_redraw = true;
 static bool s_scanning_hw = false;
@@ -210,14 +211,18 @@ static void render_amoled_ui(void)
         text(12, 276, "[Esc / Back] Return to Home", c565(148, 163, 184));
     } else if (s_ui_page == AmoledUIPage::WifiModal) {
         text(12, 32, "WiFi Setup (input.text)", YELLOW, 2);
-        gfx->fillRoundRect(10, 64, gfx->width() - 20, 160, 10, c565(17, 24, 39));
-        gfx->drawRoundRect(10, 64, gfx->width() - 20, 160, 10, c565(56, 189, 248));
+        gfx->fillRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(17, 24, 39));
+        gfx->drawRoundRect(10, 64, gfx->width() - 20, 180, 10, c565(56, 189, 248));
 
         text(20, 80, "SSID Field:", WHITE);
         text(20, 100, s_wifi_ssid.c_str(), CYAN, 2);
-        text(20, 140, "Status: input.text active", c565(52, 211, 153));
-        text(20, 170, "Receiving credentials from", c565(148, 163, 184));
-        text(20, 190, "Cardputer / BLE keyboard...", c565(148, 163, 184));
+        text(20, 130, "Password Field:", WHITE);
+        String masked_pass = "";
+        for (unsigned int i = 0; i < s_wifi_pass.length(); i++) masked_pass += "*";
+        text(20, 150, masked_pass.length() > 0 ? masked_pass.c_str() : "(empty)", CYAN, 2);
+        text(20, 190, "Status: input.text active", c565(52, 211, 153));
+        text(20, 210, "Receiving credentials from", c565(148, 163, 184));
+        text(20, 230, "Cardputer / BLE keyboard...", c565(148, 163, 184));
 
         text(12, 276, "[Esc] Cancel / Back to Settings", c565(148, 163, 184));
     } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
@@ -317,7 +322,10 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
             if (s_settings_focus == 2 && s_volume <= 90) s_volume += 10;
             bsp_audio_set_volume(s_volume);
         } else if (strcmp(key, "enter") == 0) {
-            if (s_settings_focus == 0) s_ui_page = AmoledUIPage::WifiModal;
+            if (s_settings_focus == 0) {
+                s_wifi_pass = "";
+                s_ui_page = AmoledUIPage::WifiModal;
+            }
             else if (s_settings_focus == 3) s_ui_page = AmoledUIPage::TouchTest;
             else if (s_settings_focus == 4) s_ui_page = AmoledUIPage::SysInfoModal;
         } else if (strcmp(key, "back") == 0) {
@@ -332,6 +340,9 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         }
     } else {
         if (strcmp(key, "back") == 0) {
+            if (s_ui_page == AmoledUIPage::WifiModal) {
+                s_wifi_pass = "";
+            }
             if (s_ui_page == AmoledUIPage::WifiModal || s_ui_page == AmoledUIPage::SysInfoModal || s_ui_page == AmoledUIPage::TouchTest) {
                 s_ui_page = AmoledUIPage::Settings;
             } else {
@@ -347,8 +358,12 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
 
 extern "C" void bsp_remote_text_event(const char* session, const char* text)
 {
-    if (strcmp(session, "wifi.ssid") == 0 || strcmp(session, "wifi.password") == 0) {
+    if (strcmp(session, "wifi.ssid") == 0) {
         s_wifi_ssid = text;
+        s_ui_page = AmoledUIPage::WifiModal;
+        s_need_redraw = true;
+    } else if (strcmp(session, "wifi.password") == 0) {
+        s_wifi_pass = text;
         s_ui_page = AmoledUIPage::WifiModal;
         s_need_redraw = true;
     }
