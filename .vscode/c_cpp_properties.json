@@ -2,15 +2,18 @@
     "configurations": [
         {
             "name": "ESP32-S3 (PlatformIO)",
+            "compileCommands": "${workspaceFolder}/compile_commands.json",
             "includePath": [
                 "${workspaceFolder}/src",
                 "${workspaceFolder}/include",
                 "${workspaceFolder}/lib/**",
-                "${workspaceFolder}/.pio/libdeps/esp32-s3-devkitc-1/**",
+                "${workspaceFolder}/controllers/cardputer",
+                "${workspaceFolder}/.pio/libdeps/cardputer/**",
                 "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/cores/esp32",
                 "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/variants/esp32s3",
                 "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/libraries/**",
                 "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32s3/include/**",
+                "${env:USERPROFILE}/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32s3/qio_qspi/include",
                 "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/xtensa-esp32s3-elf/include",
                 "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/lib/gcc/xtensa-esp32s3-elf/8.4.0/include",
                 "${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32s3/lib/gcc/xtensa-esp32s3-elf/8.4.0/include-fixed"
