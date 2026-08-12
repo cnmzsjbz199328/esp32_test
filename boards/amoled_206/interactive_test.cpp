@@ -200,15 +200,34 @@ static void ui_text(int x, int baseline, const char* msg, uint16_t color, const 
     gfx->setFont(nullptr);
 }
 
-static void ui_pixel_text(int x, int y, const char* msg, uint16_t color, uint16_t bg = BLACK)
+static void ui_pixel_text(int x, int y, const char* msg, uint16_t color, uint16_t bg = BLACK, uint8_t size = 1)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
     if (!gfx) return;
     gfx->setFont(nullptr);
-    gfx->setTextSize(1);
+    gfx->setTextSize(size);
     gfx->setTextColor(color, bg);
     gfx->setCursor(x, y);
     gfx->print(msg);
+}
+
+static void ui_text_fit(int x, int baseline, const char* msg, uint16_t color,
+                        const GFXfont* font, int max_width)
+{
+    char fitted[48];
+    const size_t len = strlen(msg);
+    const int approx_char_w = (font == amoled_ui::FONT_BODY) ? 9 : 10;
+    const int max_chars = max(4, min((int)sizeof(fitted) - 1, max_width / approx_char_w));
+
+    if ((int)len <= max_chars) {
+        ui_text(x, baseline, msg, color, font);
+        return;
+    }
+
+    const int copy_chars = max(1, max_chars - 3);
+    memcpy(fitted, msg, copy_chars);
+    memcpy(fitted + copy_chars, "...", 4);
+    ui_text(x, baseline, fitted, color, font);
 }
 
 static void init_menu_palette(void)
@@ -229,10 +248,10 @@ static void draw_status_bar(void)
     if (!gfx) return;
 
     gfx->fillRect(0, 0, gfx->width(), 24, c565(9, 12, 20));
-    ui_pixel_text(10, 6, "10:42 AM", c565(148, 163, 184), c565(9, 12, 20));
+    ui_pixel_text(10, 4, "10:42 AM", c565(148, 163, 184), c565(9, 12, 20), 2);
     gfx->drawBitmap(gfx->width() - 84, 4, amoled_ui::ICON_WIFI.bits,
                     amoled_ui::ICON_WIFI.width, amoled_ui::ICON_WIFI.height, c565(56, 189, 248));
-    ui_pixel_text(gfx->width() - 62, 6, "98%", c565(56, 189, 248), c565(9, 12, 20));
+    ui_pixel_text(gfx->width() - 42, 4, "98%", c565(56, 189, 248), c565(9, 12, 20), 2);
     gfx->drawFastHLine(0, 24, gfx->width(), c565(30, 41, 59));
 }
 
@@ -329,28 +348,26 @@ static void draw_home_carousel(bool force)
         const int to_diff = circular_diff(i, s_home_focus, count);
         const int diff_x = lerp_int(from_diff * 55, to_diff * 55, t);
         const int dist = abs(to_diff);
-        const uint8_t scale = (uint8_t)lerp_int(from_diff == 0 ? 120 : max(60, 90 - abs(from_diff) * 18),
-                                                to_diff == 0 ? 120 : max(60, 90 - dist * 18), t);
-        const uint8_t fade = (uint8_t)lerp_int(from_diff == 0 ? 255 : max(50, 150 - abs(from_diff) * 45),
-                                               to_diff == 0 ? 255 : max(50, 150 - dist * 45), t);
+        const uint8_t scale = (uint8_t)lerp_int(from_diff == 0 ? 120 : max(78, 90 - abs(from_diff) * 18),
+                                                to_diff == 0 ? 120 : max(78, 90 - dist * 18), t);
+        const uint8_t fade = (uint8_t)lerp_int(from_diff == 0 ? 255 : max(110, 150 - abs(from_diff) * 45),
+                                               to_diff == 0 ? 255 : max(110, 150 - dist * 45), t);
         const uint16_t muted = c565(71, 85, 105);
         const uint16_t color = mix_color(muted, to_diff == 0 ? c565(99, 102, 241) : c565(56, 189, 248), fade);
         const int cx = gfx->width() / 2 + diff_x;
 
         if (cx < -35 || cx > gfx->width() + 35) continue;
-        if (to_diff == 0) {
-            gfx->fillCircle(cx, cy, 34, c565(8, 47, 73));
-            gfx->drawCircle(cx, cy, 35, c565(56, 189, 248));
-            gfx->drawCircle(cx, cy, 39, c565(99, 102, 241));
-        }
         draw_scaled_icon(*gfx, cx, cy, *s_home_items[i].icon, scale, color);
     }
 
     gfx->fillRoundRect(14, 166, gfx->width() - 28, 72, 8, c565(15, 23, 42));
     gfx->drawRoundRect(14, 166, gfx->width() - 28, 72, 8, c565(30, 41, 59));
-    ui_text(24, 190, s_home_items[s_home_focus].title, WHITE, amoled_ui::FONT_BODY);
-    ui_pixel_text(24, 205, s_home_items[s_home_focus].desc, c565(148, 163, 184), c565(15, 23, 42));
-    ui_pixel_text(24, 222, "Enter opens   Up/Down rotates", c565(56, 189, 248), c565(15, 23, 42));
+    ui_text_fit(24, 190, s_home_items[s_home_focus].title, WHITE, amoled_ui::FONT_BODY,
+                gfx->width() - 48);
+    ui_text_fit(24, 209, s_home_items[s_home_focus].desc, c565(148, 163, 184),
+                amoled_ui::FONT_BODY, gfx->width() - 48);
+    ui_text_fit(24, 229, "Enter opens  Up/Down rotates", c565(56, 189, 248),
+                amoled_ui::FONT_BODY, gfx->width() - 48);
     draw_page_dots(*gfx, count, s_home_focus, 260);
 
 }
@@ -385,28 +402,27 @@ static void draw_settings_track(bool force)
         const int to_diff = i - s_settings_focus;
         const int cy = lerp_int(142 + from_diff * 44, 142 + to_diff * 44, t);
         if (cy < 50 || cy > 246) continue;
-        const uint8_t scale = (uint8_t)lerp_int(from_diff == 0 ? 112 : max(60, 86 - abs(from_diff) * 12),
-                                                to_diff == 0 ? 112 : max(60, 86 - abs(to_diff) * 12), t);
-        const uint16_t color = to_diff == 0 ? c565(56, 189, 248) : c565(71, 85, 105);
-        if (to_diff == 0) {
-            gfx->fillRoundRect(13, cy - 25, 48, 50, 8, c565(8, 47, 73));
-            gfx->drawRoundRect(13, cy - 25, 48, 50, 8, c565(56, 189, 248));
-        }
+        const uint8_t scale = (uint8_t)lerp_int(from_diff == 0 ? 112 : max(78, 86 - abs(from_diff) * 12),
+                                                to_diff == 0 ? 112 : max(78, 86 - abs(to_diff) * 12), t);
+        const uint16_t color = to_diff == 0 ? c565(56, 189, 248) : c565(110, 125, 150);
         draw_scaled_icon(*gfx, 37, cy, *icons[i], scale, color);
     }
 
-    gfx->fillRoundRect(88, 68, 142, 162, 8, c565(15, 23, 42));
-    gfx->drawRoundRect(88, 68, 142, 162, 8, c565(56, 189, 248));
-    ui_text(98, 96, titles[s_settings_focus], WHITE, amoled_ui::FONT_BODY);
-    ui_pixel_text(98, 116, s_settings_descs[s_settings_focus], c565(148, 163, 184), c565(15, 23, 42));
-    ui_pixel_text(98, 146, "Enter", c565(56, 189, 248), c565(15, 23, 42));
-    ui_pixel_text(132, 146, "select", c565(214, 226, 240), c565(15, 23, 42));
-    ui_pixel_text(98, 164, "Up/Down", c565(56, 189, 248), c565(15, 23, 42));
-    ui_pixel_text(150, 164, "move", c565(214, 226, 240), c565(15, 23, 42));
+    const int panel_x = 80;
+    const int panel_w = gfx->width() - panel_x - 10;
+    const int text_x = panel_x + 10;
+    const int text_w = panel_w - 20;
+    gfx->fillRoundRect(panel_x, 68, panel_w, 162, 8, c565(15, 23, 42));
+    gfx->drawRoundRect(panel_x, 68, panel_w, 162, 8, c565(56, 189, 248));
+    ui_text_fit(text_x, 96, titles[s_settings_focus], WHITE, amoled_ui::FONT_BODY, text_w);
+    ui_text_fit(text_x, 119, s_settings_descs[s_settings_focus], c565(148, 163, 184),
+                amoled_ui::FONT_BODY, text_w);
+    ui_text_fit(text_x, 149, "Enter: select", c565(56, 189, 248), amoled_ui::FONT_BODY, text_w);
+    ui_text_fit(text_x, 169, "Up/Down: move", c565(214, 226, 240), amoled_ui::FONT_BODY, text_w);
     if (s_settings_focus == 1 || s_settings_focus == 2) {
         const uint8_t value = s_settings_focus == 1 ? s_brightness : s_volume;
-        gfx->fillRect(98, 190, 96, 6, c565(30, 41, 59));
-        gfx->fillRect(98, 190, (int)value * 96 / 100, 6, c565(52, 211, 153));
+        gfx->fillRect(text_x, 190, text_w, 6, c565(30, 41, 59));
+        gfx->fillRect(text_x, 190, (int)value * text_w / 100, 6, c565(52, 211, 153));
     }
     gfx->drawBitmap(12, 274, amoled_ui::ICON_BACK.bits, amoled_ui::ICON_BACK.width,
                     amoled_ui::ICON_BACK.height, c565(148, 163, 184));
