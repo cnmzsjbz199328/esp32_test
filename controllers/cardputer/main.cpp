@@ -6,7 +6,6 @@
 #include "ecosystem_protocol.h"
 #include "keyboard_publisher.h"
 #include "imu_publisher.h"
-#include "text_entry.h"
 
 // Cardputer Pure Input Controller v0.20.0 (2-Layer Cyber HUD)
 namespace {
@@ -51,9 +50,16 @@ NimBLEClient* s_client = nullptr;
 NimBLERemoteCharacteristic* s_command = nullptr;
 NimBLERemoteCharacteristic* s_state = nullptr;
 
-// Text session: opened when the connected peer's STATE notify carries a
-// text_prompt (e.g. WiFi SSID/password field focused); see text_entry.h.
-ecp::cardputer::TextEntrySession s_text_session;
+// Text prompt indicator: the connected peer's STATE notify carries a
+// text_prompt (e.g. WiFi SSID/password field focused) purely as display
+// context. The controller never buffers or edits the field content itself
+// (Remote Controller Boundary Constitution, AGENTS.md) -- all keys still
+// forward as input.key and the board owns the text.
+struct TextPromptInfo {
+    bool active = false;
+    String label;
+};
+TextPromptInfo s_text_prompt;
 
 String s_status = "scanning";
 String s_dev_label;
@@ -250,17 +256,6 @@ void send_key_event(const ecp::cardputer::KeyEvent& ev)
     send_command_obj(ecp::OP_INPUT_KEY, doc.as<JsonObjectConst>());
 }
 
-void send_text_event(const String& session, const String& text, bool final)
-{
-    Serial.printf("[cardputer] TX input.text session=%s len=%u final=%u\n",
-                  session.c_str(), (unsigned)text.length(), final ? 1U : 0U);
-    JsonDocument doc;
-    doc["session"] = session;
-    doc["text"] = text;
-    doc["final"] = final;
-    send_command_obj(ecp::OP_INPUT_TEXT, doc.as<JsonObjectConst>());
-}
-
 void send_imu_sample(const ecp::cardputer::ImuSample& sample)
 {
     s_imu_sent_count++;
@@ -281,7 +276,7 @@ void disconnect_peer()
     if (s_client && s_client->isConnected()) s_client->disconnect();
     s_command = nullptr;
     s_state = nullptr;
-    s_text_session.reset();
+    s_text_prompt.active = false;
     s_link_mtu = 0;
     s_page = Page::Scan;
     s_status = "scanning";
@@ -289,9 +284,10 @@ void disconnect_peer()
     start_scan(true);
 }
 
-// STATE notify: opens/refreshes the local text session when the peer's
-// body.text_prompt names a session; clears it when the prompt disappears
-// (peer navigated away from the text field).
+// STATE notify: tracks whether the peer currently has a text_prompt focused,
+// purely so the local HUD can show which field the forwarded keys land in.
+// The controller does not buffer, mirror, or submit the field's content --
+// the board interprets every input.key char/backspace/enter itself.
 void on_state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, bool)
 {
     JsonDocument doc;
@@ -304,22 +300,22 @@ void on_state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, 
 
     JsonObjectConst prompt = doc["body"]["text_prompt"];
     if (prompt.isNull()) {
-        Serial.printf("[cardputer] STATE text_prompt cleared len=%u\n", (unsigned)length);
-        if (s_text_session.active()) s_text_session.reset();
+        if (s_text_prompt.active) {
+            Serial.printf("[cardputer] STATE text_prompt cleared len=%u\n", (unsigned)length);
+        }
+        s_text_prompt.active = false;
         return;
     }
 
     const char* session = prompt["session"] | "";
-    Serial.printf("[cardputer] STATE text_prompt session=%s label=%s password=%u len=%u\n",
-                  session, prompt["label"] | "", (prompt["password"] | false) ? 1U : 0U,
-                  (unsigned)length);
-    if (session[0] == '\0') return;
-    if (s_text_session.active() && s_text_session.session_name() == session) return;
-
     const char* label = prompt["label"] | session;
-    const bool is_password = prompt["password"] | false;
-    const bool submit_on_enter = prompt["submit_on_enter"] | true;
-    s_text_session.start(session, label, is_password, submit_on_enter);
+    if (session[0] == '\0') return;
+    if (!s_text_prompt.active || s_text_prompt.label != label) {
+        Serial.printf("[cardputer] STATE text_prompt session=%s label=%s password=%u len=%u\n",
+                      session, label, (prompt["password"] | false) ? 1U : 0U, (unsigned)length);
+    }
+    s_text_prompt.active = true;
+    s_text_prompt.label = label;
 }
 
 void connect_selected()
@@ -464,20 +460,22 @@ void render_pass_through()
 
     draw_dashed_hline(0, 15, 240, COLOR_BORDER_DASH);
 
-    if (s_text_session.active()) {
+    if (s_text_prompt.active) {
         s_canvas.setTextColor(COLOR_AMBER, COLOR_BG);
         s_canvas.setCursor(4, 24);
-        s_canvas.printf("* TEXT: %s", s_text_session.label());
+        s_canvas.printf("* TEXT FIELD: %s", s_text_prompt.label.c_str());
         s_canvas.setTextColor(COLOR_TEXT_WHITE, COLOR_BG);
         s_canvas.setCursor(4, 42);
-        s_canvas.printf("> %s", s_text_session.masked_text().c_str());
+        s_canvas.print("Key Forward: Forwarding all keys");
         s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
         s_canvas.setCursor(4, 58);
-        s_canvas.print("ENTER confirm | ESC cancel field");
+        s_canvas.print("Device owns field content/edit/submit");
         draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
         s_canvas.setTextColor(COLOR_RED, COLOR_BG);
         s_canvas.setCursor(4, 120);
-        s_canvas.print("` DISCONNECT");
+        s_canvas.print("FN+` DISCONNECT");
+        s_canvas.setTextColor(COLOR_TEXT_SUB, COLOR_BG);
+        s_canvas.print(" | ` BACK");
         return;
     }
 
@@ -529,33 +527,6 @@ void handle_device_key(char c, bool is_enter, bool is_backspace, bool is_fn)
     // mid text-entry, so there is always a way off the connection.
     if (is_fn && c == '`') {
         disconnect_peer();
-        return;
-    }
-
-    // While a text session is open (peer's STATE reported a text_prompt), all
-    // printable keys are typed into the field instead of being forwarded as
-    // navigation. Plain backtick cancels the field locally; Enter confirms
-    // (unless the session disabled that) and sends the final input.text.
-    // Nothing is sent on every keystroke's semantic meaning beyond the
-    // running text itself.
-    if (s_text_session.active()) {
-        const bool confirmed = s_text_session.handle_key(c, is_enter, is_backspace);
-        if (!s_text_session.active()) {
-            // Cancelled via backtick inside handle_key: the local session is
-            // gone, but the peer's UI is still showing the field (it only
-            // learns to navigate away on its own "back" handling). Forward
-            // one explicit back event so the peer actually leaves the field
-            // instead of silently reopening the same session next STATE tick.
-            ecp::cardputer::KeyEvent ev;
-            if (ecp::cardputer::map_cardputer_key(c, is_enter, ev)) send_key_event(ev);
-            return;
-        }
-        if (confirmed) {
-            send_text_event(s_text_session.session_name(), s_text_session.text(), true);
-            s_text_session.reset();
-        } else {
-            send_text_event(s_text_session.session_name(), s_text_session.text(), false);
-        }
         return;
     }
 
