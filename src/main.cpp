@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <esp_task_wdt.h>
 #include "bsp.h"
 #include "ecosystem_ble.h"
 
@@ -60,10 +61,17 @@ void bsp_demo_gravity_step(void);
 #define BSP_DISPLAY_BOOT_CALIBRATION 1
 #endif
 
+/* ── Watchdog ──────────────────────────────────────────────── */
+static const uint32_t WDT_TIMEOUT_S = 30;  // 30 seconds watchdog timeout
+
 void setup()
 {
     bsp_board_init();      // 必须第一句：拉高电源锁存
     bsp_ui_init();
+
+    // Enable Task Watchdog Timer
+    esp_task_wdt_init(WDT_TIMEOUT_S, true);  // true = panic on timeout
+    esp_task_wdt_add(NULL);  // Subscribe current task (loopTask)
 
     Serial.begin(115200);
     uint32_t t0 = millis();
@@ -166,6 +174,7 @@ void setup()
 void loop()
 {
     ecp_ble_loop();
+    esp_task_wdt_reset();  // Feed the watchdog
 #if BSP_UI_REALTIME
 #if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
     bsp_interactive_test_step();
