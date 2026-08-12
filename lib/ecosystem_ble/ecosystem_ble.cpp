@@ -9,6 +9,7 @@
 #include "bsp.h"
 #include "ecosystem_protocol.h"
 #include "nvs_settings.h"
+#include "logger.h"
 
 #if BSP_HAS_BATTERY
 
@@ -17,10 +18,19 @@ int bsp_battery_level(void);
 bool bsp_charge_raw(void);
 #endif
 
+extern "C" {
+__attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
+__attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text) {}
+}
+
 namespace {
 NimBLECharacteristic* s_response = nullptr;
 NimBLECharacteristic* s_state = nullptr;
 uint32_t s_last_state_notify = 0;
+
+constexpr uint32_t STATE_NOTIFY_INTERVAL_MS = 5000;
+constexpr uint32_t SHUTDOWN_GRACE_DELAY_MS = 300;
+constexpr size_t   MAX_UI_MESSAGE_LEN = 96;
 
 uint32_t s_runner_score = 0;
 int16_t s_racing_speed = 0;
@@ -219,7 +229,7 @@ void warn_if_over_notification_limit(const String& payload)
     if (mtu <= 3) return;
     const size_t limit = static_cast<size_t>(mtu) - 3;
     if (payload.length() > limit) {
-        Serial.printf("[ecp] WARNING notify payload %u B over limit %u (mtu %u); listeners see it truncated\n",
+        LOG_W("ECP", "notify payload %u B over limit %u (mtu %u); listeners see truncated",
                       (unsigned)payload.length(), (unsigned)limit, (unsigned)mtu);
     }
 }
@@ -229,7 +239,7 @@ void emit_response(const String& payload, uint32_t rid, const char* code)
     warn_if_over_notification_limit(payload);
     s_response->setValue(payload.c_str());
     s_response->notify();
-    Serial.printf("[ecp] response rid=%lu code=%s len=%u\n", (unsigned long)rid, code,
+    LOG_D("ECP", "response rid=%lu code=%s len=%u", (unsigned long)rid, code,
                   (unsigned)payload.length());
 }
 
@@ -240,7 +250,7 @@ bool publish_state()
     warn_if_over_notification_limit(payload);
     s_state->setValue(payload.c_str());
     const bool sent = s_state->notify();
-    Serial.printf("[ecp] state notify sent=%d %s\n", sent ? 1 : 0, payload.c_str());
+    LOG_D("ECP", "state notify sent=%d %s", sent ? 1 : 0, payload.c_str());
     return sent;
 }
 
@@ -307,7 +317,7 @@ void handle_state_get(uint32_t rid, JsonDocument&) { notify_state_response(rid);
 void handle_ui_message(uint32_t rid, JsonDocument& request)
 {
     const char* message = request["message"] | "";
-    if (!message || message[0] == '\0' || strlen(message) > 96) {
+    if (!message || message[0] == '\0' || strlen(message) > MAX_UI_MESSAGE_LEN) {
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "message required");
         return;
     }
@@ -366,7 +376,7 @@ void handle_device_reboot(uint32_t rid, JsonDocument& request)
     }
     notify_empty_ok(rid);
     // Allow NimBLE stack time to transmit the OK notification before restarting hardware
-    delay(300);
+    delay(SHUTDOWN_GRACE_DELAY_MS);
     esp_restart();
 }
 
@@ -379,7 +389,7 @@ void handle_device_poweroff(uint32_t rid, JsonDocument& request)
     }
     notify_empty_ok(rid);
     // Allow NimBLE stack time to transmit the OK notification before shutting down hardware
-    delay(300);
+    delay(SHUTDOWN_GRACE_DELAY_MS);
     bsp_power_off();
 }
 
@@ -409,26 +419,16 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
         }
     }
 #if defined(BSP_CAP_INPUT_REMOTE_KEY) && BSP_CAP_INPUT_REMOTE_KEY
+    const char* ch_val = request["char"] | "";
+    bsp_remote_key_event(key, event, ch_val);
     if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
         if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
             s_runner_score++;
-#if BSP_HAS_DISPLAY
-            bsp_ui_printf("[RUNNER] JUMP! Score: %u\n", s_runner_score);
-            bsp_ui_flush();
-#endif
         }
     } else if (strcmp(key, "left") == 0) {
         if (s_epaper_page > 1) s_epaper_page--;
-#if BSP_HAS_DISPLAY
-        bsp_ui_printf("[PAGE] Screen Page %u\n", s_epaper_page);
-        bsp_ui_flush();
-#endif
     } else if (strcmp(key, "right") == 0) {
         s_epaper_page++;
-#if BSP_HAS_DISPLAY
-        bsp_ui_printf("[PAGE] Screen Page %u\n", s_epaper_page);
-        bsp_ui_flush();
-#endif
     }
     notify_empty_ok(rid);
 #else
@@ -444,11 +444,12 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "session required");
         return;
     }
-    if (strlen(text) > 96) {
+    if (strlen(text) > MAX_UI_MESSAGE_LEN) {
         notify_response(rid, false, ecp::CODE_BAD_REQUEST, "text exceeds 96 bytes");
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
+    bsp_remote_text_event(session, text);
     const bool final = request["final"] | false;
     if (strcmp(session, "wifi.ssid") == 0) {
         s_temp_wifi_ssid = text;
@@ -470,7 +471,7 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
             ecp::settings::set_wifi_credentials(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
             WiFi.mode(WIFI_STA);
             WiFi.begin(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
-            Serial.printf("[ecp] Text session final. Triggered WiFi connect to %s\n", s_temp_wifi_ssid.c_str());
+            LOG_I("ECP", "text session final, WiFi connect to %s", s_temp_wifi_ssid.c_str());
 #endif
         }
     }
@@ -519,7 +520,7 @@ void handle_config_wifi_set(uint32_t rid, JsonDocument& request)
     ecp::settings::set_wifi_credentials(ssid, pass);
     WiFi.mode(WIFI_STA);
     WiFi.begin(ssid, pass);
-    Serial.printf("[ecp] WiFi config set. Connecting to SSID: %s\n", ssid);
+    LOG_I("ECP", "WiFi config set, connecting to SSID: %s", ssid);
 #if BSP_HAS_DISPLAY
     bsp_ui_printf("[WIFI] Connecting to %s...\n", ssid);
     bsp_ui_flush();
@@ -662,7 +663,7 @@ class ServerCallbacks final : public NimBLEServerCallbacks {
         // does not resume advertising for us, so without this the node becomes
         // undiscoverable until the next reboot.
         NimBLEDevice::getAdvertising()->start();
-        Serial.printf("[ecp] disconnected reason=%d; advertising restarted\n", reason);
+        LOG_W("ECP", "disconnected reason=%d; advertising restarted", reason);
     }
 };
 
@@ -672,7 +673,7 @@ ServerCallbacks s_server_callbacks;
 void ecp_ble_begin(void)
 {
 #if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
-    Serial.println("[ecp] BLE disabled by build flag");
+    LOG_I("ECP", "BLE disabled by build flag");
     return;
 #else
     const String name = device_name();
@@ -702,7 +703,7 @@ void ecp_ble_begin(void)
     advertising->setScanResponseData(scan_response);
     advertising->enableScanResponse(true);
     advertising->start();
-    Serial.printf("[ecp] advertising name=%s service=%s\n", name.c_str(), ecp::SERVICE_UUID);
+    LOG_I("ECP", "advertising name=%s service=%s", name.c_str(), ecp::SERVICE_UUID);
 #endif
 }
 
@@ -712,7 +713,7 @@ void ecp_ble_loop(void)
     return;
 #else
     if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
-    if (millis() - s_last_state_notify < 5000) return;
+    if (millis() - s_last_state_notify < STATE_NOTIFY_INTERVAL_MS) return;
     s_last_state_notify = millis();
     publish_state();
 #endif
