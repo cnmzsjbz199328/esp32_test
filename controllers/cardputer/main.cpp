@@ -421,6 +421,10 @@ void render_pass_through()
     s_canvas.setCursor(4, 74);
     s_canvas.printf("Caps Reported: %s", s_dev_caps.isEmpty() ? "KEY" : s_dev_caps.c_str());
 
+    s_canvas.setTextColor(s_imu_drop_count > 0 ? COLOR_RED : COLOR_TEXT_MUTED, COLOR_BG);
+    s_canvas.setCursor(4, 90);
+    s_canvas.printf("TX Drops: %lu", (unsigned long)s_imu_drop_count);
+
     // Bottom Banner
     draw_dashed_hline(0, 114, 240, COLOR_BORDER_DASH);
     s_canvas.setTextColor(COLOR_RED, COLOR_BG);
