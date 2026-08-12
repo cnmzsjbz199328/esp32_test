@@ -102,9 +102,11 @@ async def run(args: argparse.Namespace) -> None:
         await client.start_notify(RESPONSE_UUID, on_response)
         await client.start_notify(STATE_UUID, on_state)
 
-        async def write_and_expect(payload: bytes, predicate: Callable[[dict], bool], label: str) -> None:
+        async def write_and_expect(
+            payload: bytes, predicate: Callable[[dict], bool], label: str, gatt_response: bool = True
+        ) -> None:
             print("->", label, payload[:80])
-            await client.write_gatt_char(COMMAND_UUID, payload, response=True)
+            await client.write_gatt_char(COMMAND_UUID, payload, response=gatt_response)
             await wait_for(notifications, predicate)
             stored_response = bytes(await client.read_gatt_char(RESPONSE_UUID))
             print(f"{label} stored response: {len(stored_response)} bytes")
@@ -263,15 +265,23 @@ async def run(args: argparse.Namespace) -> None:
         # v0.4 capability-gated valid command tests.  Unsupported valid
         # commands must return UNSUPPORTED after the malformed cases above
         # have proven BAD_REQUEST wins for invalid payloads.
+        # "action" was removed from the v2.0 standard key set (roadmap SS2.2); it
+        # must be rejected as BAD_REQUEST regardless of input.remote.key support,
+        # since the key-name check runs before the capability gate.
+        await write_and_expect(
+            b'{"v":1,"rid":129,"op":"input.key","key":"action","event":"press"}',
+            lambda item: item.get("rid") == 129 and item.get("ok") is False and item.get("code") == "BAD_REQUEST",
+            "input.key deprecated action rejected",
+        )
         if "input.remote.key" in info["capabilities"]:
             await write_and_expect(
-                b'{"v":1,"rid":130,"op":"input.key","key":"action","event":"press"}',
+                b'{"v":1,"rid":130,"op":"input.key","key":"up","event":"press"}',
                 lambda item: item.get("rid") == 130 and item.get("ok") is True and item.get("code") == "OK",
-                "input.key valid action",
+                "input.key valid up (write-without-response)",
             )
         else:
             await write_and_expect(
-                b'{"v":1,"rid":130,"op":"input.key","key":"action","event":"press"}',
+                b'{"v":1,"rid":130,"op":"input.key","key":"up","event":"press"}',
                 lambda item: item.get("rid") == 130 and item.get("ok") is False and item.get("code") == "UNSUPPORTED",
                 "input.key unsupported",
             )
@@ -330,6 +340,31 @@ async def run(args: argparse.Namespace) -> None:
                 "config.brightness.set unsupported",
             )
 
+        # AC-2/AC-3: command must accept Write Without Response (the mode the
+        # Cardputer controller actually uses for input.* traffic since F3) and
+        # still be processed identically to a Write Request.
+        if "input.remote.key" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":140,"op":"input.key","key":"down","event":"press"}',
+                lambda item: item.get("rid") == 140 and item.get("ok") is True and item.get("code") == "OK",
+                "input.key write-without-response",
+                gatt_response=False,
+            )
+        if "input.remote.text" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":141,"op":"input.text","session":"wifi.ssid","text":"WNRTest","final":false}',
+                lambda item: item.get("rid") == 141 and item.get("ok") is True and item.get("code") == "OK",
+                "input.text write-without-response",
+                gatt_response=False,
+            )
+        if "input.remote.imu" in info["capabilities"]:
+            await write_and_expect(
+                b'{"v":1,"rid":142,"op":"input.imu","seq":2,"ax":0,"ay":0,"az":1000,"gx":0,"gy":0,"gz":0}',
+                lambda item: item.get("rid") == 142 and item.get("ok") is True and item.get("code") == "OK",
+                "input.imu write-without-response",
+                gatt_response=False,
+            )
+
         if args.reboot:
             await write_and_expect(
                 b'{"v":1,"rid":112,"op":"device.reboot","confirm":true}',
@@ -340,7 +375,7 @@ async def run(args: argparse.Namespace) -> None:
         await client.stop_notify(RESPONSE_UUID)
         await client.stop_notify(STATE_UUID)
 
-    print("PASS: BLE protocol v0.3 regression")
+    print("PASS: BLE protocol v0.4 regression")
 
 
 def main() -> int:
