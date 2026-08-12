@@ -10,6 +10,7 @@
 #include "ecosystem_protocol.h"
 #include "nvs_settings.h"
 #include "logger.h"
+#include "app_state.h"
 
 #if BSP_HAS_BATTERY
 
@@ -26,19 +27,9 @@ __attribute__((weak)) void bsp_remote_text_event(const char* session, const char
 namespace {
 NimBLECharacteristic* s_response = nullptr;
 NimBLECharacteristic* s_state = nullptr;
-uint32_t s_last_state_notify = 0;
-
 constexpr uint32_t STATE_NOTIFY_INTERVAL_MS = 5000;
 constexpr uint32_t SHUTDOWN_GRACE_DELAY_MS = 300;
 constexpr size_t   MAX_UI_MESSAGE_LEN = 96;
-
-uint32_t s_runner_score = 0;
-int16_t s_racing_speed = 0;
-int16_t s_racing_steer = 0;
-uint32_t s_epaper_page = 1;
-
-String s_temp_wifi_ssid;
-String s_temp_wifi_pass;
 
 String device_id()
 
@@ -184,11 +175,12 @@ void fill_state(JsonObject state)
 
 
 #if defined(BSP_CAP_APP_DEMO) && BSP_CAP_APP_DEMO
+    auto& appState = AppState::getInstance();
     JsonObject app = state["app"].to<JsonObject>();
-    app["runner_score"] = s_runner_score;
-    app["racing_speed"] = s_racing_speed;
-    app["racing_steer"] = s_racing_steer;
-    app["page"] = s_epaper_page;
+    app["runner_score"] = appState.runner_score;
+    app["racing_speed"] = appState.racing_speed;
+    app["racing_steer"] = appState.racing_steer;
+    app["page"] = appState.epaper_page;
 #endif
 
 }
@@ -446,16 +438,17 @@ void handle_input_key(uint32_t rid, JsonDocument& request)
         }
     }
 #if defined(BSP_CAP_INPUT_REMOTE_KEY) && BSP_CAP_INPUT_REMOTE_KEY
+    auto& appState = AppState::getInstance();
     const char* ch_val = request["char"] | "";
     bsp_remote_key_event(key, event, ch_val);
     if (strcmp(key, "action") == 0 || strcmp(key, "space") == 0) {
         if (strcmp(event, "press") == 0 || strcmp(event, "down") == 0) {
-            s_runner_score++;
+            appState.runner_score++;
         }
     } else if (strcmp(key, "left") == 0) {
-        if (s_epaper_page > 1) s_epaper_page--;
+        if (appState.epaper_page > 1) appState.epaper_page--;
     } else if (strcmp(key, "right") == 0) {
-        s_epaper_page++;
+        appState.epaper_page++;
     }
     notify_empty_ok(rid);
 #else
@@ -476,12 +469,13 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
+    auto& appState = AppState::getInstance();
     bsp_remote_text_event(session, text);
     const bool final = request["final"] | false;
     if (strcmp(session, "wifi.ssid") == 0) {
-        s_temp_wifi_ssid = text;
+        appState.temp_wifi_ssid = text;
     } else if (strcmp(session, "wifi.password") == 0) {
-        s_temp_wifi_pass = text;
+        appState.temp_wifi_pass = text;
     }
 #if BSP_HAS_DISPLAY
     if (strcmp(session, "wifi.password") == 0) {
@@ -493,12 +487,12 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
 #endif
 
     if (final && session[0] != '\0') {
-        if (strncmp(session, "wifi.", 5) == 0 && !s_temp_wifi_ssid.isEmpty()) {
+        if (strncmp(session, "wifi.", 5) == 0 && !appState.temp_wifi_ssid.isEmpty()) {
 #if BSP_HAS_WIFI
-            ecp::settings::set_wifi_credentials(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
+            ecp::settings::set_wifi_credentials(appState.temp_wifi_ssid.c_str(), appState.temp_wifi_pass.c_str());
             WiFi.mode(WIFI_STA);
-            WiFi.begin(s_temp_wifi_ssid.c_str(), s_temp_wifi_pass.c_str());
-            LOG_I("ECP", "text session final, WiFi connect to %s", s_temp_wifi_ssid.c_str());
+            WiFi.begin(appState.temp_wifi_ssid.c_str(), appState.temp_wifi_pass.c_str());
+            LOG_I("ECP", "text session final, WiFi connect to %s", appState.temp_wifi_ssid.c_str());
 #endif
         }
     }
@@ -516,16 +510,17 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_IMU) && BSP_CAP_INPUT_REMOTE_IMU
+    auto& appState = AppState::getInstance();
     int16_t ay = request["ay"].as<int16_t>();
-    s_racing_steer = ay / 10;
-    if (s_racing_steer > 45) s_racing_steer = 45;
-    if (s_racing_steer < -45) s_racing_steer = -45;
-    s_racing_speed = 60;
+    appState.racing_steer = ay / 10;
+    if (appState.racing_steer > 45) appState.racing_steer = 45;
+    if (appState.racing_steer < -45) appState.racing_steer = -45;
+    appState.racing_speed = 60;
 #if BSP_HAS_DISPLAY
     static uint32_t last_imu_ui = 0;
     if (millis() - last_imu_ui > 500) {
         last_imu_ui = millis();
-        bsp_ui_printf("[RACING] Steer:%ddeg Spd:%d\n", s_racing_steer, s_racing_speed);
+        bsp_ui_printf("[RACING] Steer:%ddeg Spd:%d\n", appState.racing_steer, appState.racing_speed);
         bsp_ui_flush();
     }
 #endif
@@ -741,9 +736,10 @@ void ecp_ble_loop(void)
 #if defined(ECP_BLE_DISABLED) && ECP_BLE_DISABLED
     return;
 #else
+    auto& appState = AppState::getInstance();
     if (!s_state || !NimBLEDevice::getServer() || NimBLEDevice::getServer()->getConnectedCount() == 0) return;
-    if (millis() - s_last_state_notify < STATE_NOTIFY_INTERVAL_MS) return;
-    s_last_state_notify = millis();
+    if (millis() - appState.last_state_notify < STATE_NOTIFY_INTERVAL_MS) return;
+    appState.last_state_notify = millis();
     publish_state();
 #endif
 }
