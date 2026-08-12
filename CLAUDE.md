@@ -86,6 +86,14 @@ Conventional Commits with scope = the versioned unit (`lcd_085`, `touch_lcd_154`
 
 M5Stack Cardputer-Adv acts as a BLE central / input transmitter, talking to any board over the shared protocol in `lib/ecosystem_protocol/` and `lib/ecosystem_ble/`. It is architecturally a "pass-through" input device (keyboard + IMU), not a board BSP, and is not subject to the `boards/` layering rules.
 
+### Remote Controller Boundary Constitution
+
+The Cardputer/controller is a remote peripheral, not a remote application UI. After connecting to a board, the controller may discover devices, connect, disconnect, show minimal link status, and forward user input events. Except for the reserved local escape gesture `FN+\`` (the Cardputer has no physical ESC key, so the top-left backtick key doubles as one), all keys belong to the connected board.
+
+The controller must not own, mirror, edit, or infer board-owned business state such as WiFi SSID/password fields, text buffers, menu focus semantics, or submit behavior. The board owns UI state, input interpretation, business logic, persistence, and display output.
+
+For natural remote operation, `input.key` is the primary path. Higher-level operations such as `input.text`, `config.wifi.set`, and `state.get` are management or automation APIs (phone app paste, test scripts), not the default Cardputer keyboard path. Full rationale and migration notes: `AGENTS.md` and `docs/BLE_PROTOCOL_V0_3_DRAFT.md`.
+
 ## Key docs to check before non-trivial changes
 
 - `docs/BOARD_MATRIX.md` — current capability/verification status per board (derived, not authoritative — `bsp_caps.h` is)
