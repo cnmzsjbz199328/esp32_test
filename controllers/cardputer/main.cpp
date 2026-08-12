@@ -534,13 +534,22 @@ void handle_device_key(char c, bool is_enter, bool is_backspace, bool is_fn)
 
     // While a text session is open (peer's STATE reported a text_prompt), all
     // printable keys are typed into the field instead of being forwarded as
-    // navigation. Plain backtick cancels the field locally without notifying
-    // the peer; Enter confirms (unless the session disabled that) and sends
-    // the final input.text. Nothing is sent on every keystroke's semantic
-    // meaning beyond the running text itself.
+    // navigation. Plain backtick cancels the field locally; Enter confirms
+    // (unless the session disabled that) and sends the final input.text.
+    // Nothing is sent on every keystroke's semantic meaning beyond the
+    // running text itself.
     if (s_text_session.active()) {
         const bool confirmed = s_text_session.handle_key(c, is_enter, is_backspace);
-        if (!s_text_session.active()) return;  // cancelled via backtick inside handle_key
+        if (!s_text_session.active()) {
+            // Cancelled via backtick inside handle_key: the local session is
+            // gone, but the peer's UI is still showing the field (it only
+            // learns to navigate away on its own "back" handling). Forward
+            // one explicit back event so the peer actually leaves the field
+            // instead of silently reopening the same session next STATE tick.
+            ecp::cardputer::KeyEvent ev;
+            if (ecp::cardputer::map_cardputer_key(c, is_enter, ev)) send_key_event(ev);
+            return;
+        }
         if (confirmed) {
             send_text_event(s_text_session.session_name(), s_text_session.text(), true);
             s_text_session.reset();
@@ -555,9 +564,21 @@ void handle_device_key(char c, bool is_enter, bool is_backspace, bool is_fn)
         return;
     }
 
+    // Outside a text session, backspace has no directional/char mapping of
+    // its own -- forward it as an explicit "backspace" key so a peer running
+    // its own char-fallback text entry (no session established yet) can
+    // still delete what it just received via input.key char events.
+    if (is_backspace) {
+        ecp::cardputer::KeyEvent ev;
+        ev.key = "backspace";
+        ev.event = "press";
+        ev.char_val = '\0';
+        send_key_event(ev);
+        return;
+    }
+
     // Forward key press directly as semantic input.key payload. Plain
-    // backtick maps to "back" here; is_backspace has no mapping outside a
-    // text session and is intentionally a no-op.
+    // backtick maps to "back" here.
     ecp::cardputer::KeyEvent ev;
     if (ecp::cardputer::map_cardputer_key(c, is_enter, ev)) {
         send_key_event(ev);

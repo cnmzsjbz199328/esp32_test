@@ -201,6 +201,13 @@ static void append_wifi_char(const char* char_val)
                   (unsigned)s_wifi_ssid.length(), (unsigned)s_wifi_pass.length());
 }
 
+static void remove_wifi_char(void)
+{
+    String& field = (s_wifi_field_focus == 0) ? s_wifi_ssid : s_wifi_pass;
+    if (field.length() > 0) field.remove(field.length() - 1);
+    s_wifi_direct_key_seen = true;
+}
+
 static void ui_text(int x, int baseline, const char* msg, uint16_t color, const GFXfont* font)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
@@ -382,12 +389,14 @@ static void draw_home_carousel(bool force)
 
     gfx->fillRect(dirty_x0, dirty_y0, dirty_x1 - dirty_x0, dirty_y1 - dirty_y0, BLACK);
 
+    // Always redraw every item once we've decided to draw at all: the merged
+    // dirty rect can clear pixels belonging to a button that itself wasn't
+    // flagged dirty (e.g. it just finished its own transition), and skipping
+    // it here would leave its icon erased with nothing to repaint it. The
+    // dirty-rect check above still gates whether we draw at all this tick;
+    // this loop only decides how much of the row gets redrawn once we do.
     for (int i = 0; i < amoled_ui::layout::kHomeItemCount; i++) {
-        int16_t x, y, w, h;
-        s_home_buttons[i].current_bounds(now, x, y, w, h);
-        if (force || rects_intersect(x, y, w, h, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
-            s_home_buttons[i].draw(*gfx, now, true);
-        }
+        s_home_buttons[i].draw(*gfx, now, true);
     }
 
     if (force || s_home_drawn_focus != s_home_focus ||
@@ -447,12 +456,11 @@ static void draw_settings_track(bool force)
 
     gfx->fillRect(dirty_x0, dirty_y0, dirty_x1 - dirty_x0, dirty_y1 - dirty_y0, BLACK);
 
+    // See draw_home_carousel(): always redraw every item once we've decided
+    // to draw at all, so a button whose pixels got wiped by the merged dirty
+    // rect (without itself being individually dirty) still gets repainted.
     for (int i = 0; i < amoled_ui::layout::kSettingsItemCount; i++) {
-        int16_t x, y, w, h;
-        s_settings_buttons[i].current_bounds(now, x, y, w, h);
-        if (force || rects_intersect(x, y, w, h, dirty_x0, dirty_y0, dirty_x1, dirty_y1)) {
-            s_settings_buttons[i].draw(*gfx, now, true);
-        }
+        s_settings_buttons[i].draw(*gfx, now, true);
     }
 
     const int text_x = 72;
@@ -655,6 +663,12 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         }
         if (s_ui_page == AmoledUIPage::WifiModal && strcmp(key, "char") == 0) {
             append_wifi_char(char_val);
+        }
+        if (s_ui_page == AmoledUIPage::WifiModal && strcmp(key, "backspace") == 0) {
+            remove_wifi_char();
+        }
+        if (s_ui_page == AmoledUIPage::NoteApp && strcmp(key, "backspace") == 0) {
+            if (s_note_text.length() > 0) s_note_text.remove(s_note_text.length() - 1);
         }
         if (s_ui_page == AmoledUIPage::WifiModal && strcmp(key, "enter") == 0) {
             submit_wifi_credentials();

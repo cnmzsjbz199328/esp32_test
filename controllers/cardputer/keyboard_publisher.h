@@ -6,7 +6,7 @@ namespace ecp {
 namespace cardputer {
 
 struct KeyEvent {
-    const char* key;    // "up", "down", "left", "right", "enter", "back", "space", "action", "char"
+    const char* key;    // "up", "down", "left", "right", "enter", "back", "space", "action", "char", "backspace"
     const char* event;  // "press", "down", "up", "repeat"
     char char_val;      // Single character if key is "char"
 };

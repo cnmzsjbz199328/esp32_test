@@ -13,17 +13,21 @@ bool map_cardputer_key(char c, bool is_enter, KeyEvent& out_ev)
         return true;
     }
 
+    // wasd is deliberately NOT aliased to directions here: `; . , /` already
+    // cover up/down/left/right, and letting a stateless, peer-agnostic
+    // mapper steal w/a/s/d breaks any text-entry field whose char fallback
+    // relies on those keys arriving as plain characters (see WifiModal).
     switch (c) {
-        case ';': case 'w':
+        case ';':
             out_ev.key = "up";
             return true;
-        case '.': case 's':
+        case '.':
             out_ev.key = "down";
             return true;
-        case ',': case 'a':
+        case ',':
             out_ev.key = "left";
             return true;
-        case '/': case 'd':
+        case '/':
             out_ev.key = "right";
             return true;
         case ' ':
