@@ -14,6 +14,10 @@ void AmoledButton::configure(int16_t x, int16_t y, int16_t w, int16_t h, const c
     _y = y;
     _w = w;
     _h = h;
+    _from_x = x;
+    _from_y = y;
+    _from_w = w;
+    _from_h = h;
     _title = title;
     _subtitle = subtitle;
     _icon = icon;
@@ -26,6 +30,21 @@ void AmoledButton::set_focused(bool focused, bool immediate)
     if (_focused == focused && !immediate) return;
     _from_focused = immediate ? focused : _focused;
     _focused = focused;
+    _transition_start = millis();
+    _dirty = true;
+}
+
+void AmoledButton::set_bounds(int16_t x, int16_t y, int16_t w, int16_t h, bool immediate)
+{
+    if (_x == x && _y == y && _w == w && _h == h && !immediate) return;
+    _from_x = immediate ? x : _x;
+    _from_y = immediate ? y : _y;
+    _from_w = immediate ? w : _w;
+    _from_h = immediate ? h : _h;
+    _x = x;
+    _y = y;
+    _w = w;
+    _h = h;
     _transition_start = millis();
     _dirty = true;
 }
@@ -56,22 +75,26 @@ void AmoledButton::draw(Arduino_GFX& gfx, uint32_t now, bool force)
     const uint16_t bg = mix565(bg_from, bg_to, t);
     const uint16_t border = mix565(bd_from, bd_to, t);
     const uint16_t title_color = mix565(fg_from, fg_to, t);
+    const int16_t x = blend_coord(_from_x, _x, t);
+    const int16_t y = blend_coord(_from_y, _y, t);
+    const int16_t w = blend_coord(_from_w, _w, t);
+    const int16_t h = blend_coord(_from_h, _h, t);
 
-    gfx.fillRoundRect(_x, _y, _w, _h, 7, _palette->shadow);
-    gfx.fillRoundRect(_x + 1, _y + 1, _w - 2, _h - 2, 7, bg);
-    gfx.drawRoundRect(_x, _y, _w, _h, 7, border);
+    gfx.fillRoundRect(x, y, w, h, 7, _palette->shadow);
+    gfx.fillRoundRect(x + 1, y + 1, w - 2, h - 2, 7, bg);
+    gfx.drawRoundRect(x, y, w, h, 7, border);
 
-    const int16_t icon_x = _x + 10;
-    const int16_t icon_y = _y + (_h - 16) / 2;
+    const int16_t icon_x = x + 10;
+    const int16_t icon_y = y + (h - 16) / 2;
     if (_icon && _icon->bits) {
         gfx.fillRoundRect(icon_x - 4, icon_y - 4, 24, 24, 5, mix565(bg, _palette->accent, to ? 56 : 24));
         gfx.drawBitmap(icon_x, icon_y, _icon->bits, _icon->width, _icon->height, _palette->accent);
     }
 
-    const int16_t text_x = _x + (_icon ? 42 : 12);
-    draw_text(gfx, text_x, _y + 18, _title ? _title : "", title_color, FONT_BODY);
+    const int16_t text_x = x + (_icon ? 42 : 12);
+    draw_text(gfx, text_x, y + 18, _title ? _title : "", title_color, FONT_BODY);
     if (_subtitle && _subtitle[0]) {
-        draw_text(gfx, text_x, _y + _h - 9, _subtitle, _palette->text_muted, nullptr);
+        draw_text(gfx, text_x, y + h - 9, _subtitle, _palette->text_muted, nullptr);
     }
 
     _dirty = (now - _transition_start) < kFocusTransitionMs;
@@ -82,6 +105,11 @@ uint8_t AmoledButton::blend_amount(uint32_t now) const
     const uint32_t elapsed = now - _transition_start;
     if (elapsed >= kFocusTransitionMs) return 255;
     return (uint8_t)((elapsed * 255U) / kFocusTransitionMs);
+}
+
+int16_t AmoledButton::blend_coord(int16_t from, int16_t to, uint8_t amount) const
+{
+    return (int16_t)(from + ((int32_t)(to - from) * amount) / 255);
 }
 
 uint16_t AmoledButton::mix565(uint16_t from, uint16_t to, uint8_t amount) const

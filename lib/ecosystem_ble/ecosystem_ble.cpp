@@ -478,6 +478,8 @@ void handle_input_text(uint32_t rid, JsonDocument& request)
 #if defined(BSP_CAP_INPUT_REMOTE_TEXT) && BSP_CAP_INPUT_REMOTE_TEXT
     auto& appState = AppState::getInstance();
     const bool final = request["final"] | false;
+    LOG_I("ECP", "input.text session=%s len=%u final=%u",
+          session, (unsigned)strlen(text), final ? 1U : 0U);
     bsp_remote_text_event(session, text, final);
     if (strcmp(session, "wifi.ssid") == 0) {
         appState.temp_wifi_ssid = text;

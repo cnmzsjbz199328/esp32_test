@@ -252,6 +252,8 @@ void send_key_event(const ecp::cardputer::KeyEvent& ev)
 
 void send_text_event(const String& session, const String& text, bool final)
 {
+    Serial.printf("[cardputer] TX input.text session=%s len=%u final=%u\n",
+                  session.c_str(), (unsigned)text.length(), final ? 1U : 0U);
     JsonDocument doc;
     doc["session"] = session;
     doc["text"] = text;
@@ -293,15 +295,24 @@ void disconnect_peer()
 void on_state_notify(NimBLERemoteCharacteristic*, uint8_t* data, size_t length, bool)
 {
     JsonDocument doc;
-    if (deserializeJson(doc, data, length)) return;
+    DeserializationError err = deserializeJson(doc, data, length);
+    if (err) {
+        Serial.printf("[cardputer] STATE deserialize failed len=%u err=%s\n",
+                      (unsigned)length, err.c_str());
+        return;
+    }
 
     JsonObjectConst prompt = doc["body"]["text_prompt"];
     if (prompt.isNull()) {
+        Serial.printf("[cardputer] STATE text_prompt cleared len=%u\n", (unsigned)length);
         if (s_text_session.active()) s_text_session.reset();
         return;
     }
 
     const char* session = prompt["session"] | "";
+    Serial.printf("[cardputer] STATE text_prompt session=%s label=%s password=%u len=%u\n",
+                  session, prompt["label"] | "", (prompt["password"] | false) ? 1U : 0U,
+                  (unsigned)length);
     if (session[0] == '\0') return;
     if (s_text_session.active() && s_text_session.session_name() == session) return;
 
@@ -362,7 +373,13 @@ void connect_selected()
 
     s_command = command;
     s_state = state;
-    if (s_state->canNotify()) s_state->subscribe(true, on_state_notify);
+    if (s_state->canNotify()) {
+        const bool subscribed = s_state->subscribe(true, on_state_notify);
+        Serial.printf("[cardputer] STATE subscribe %s mtu=%u\n",
+                      subscribed ? "ok" : "failed", (unsigned)s_link_mtu);
+    } else {
+        Serial.println("[cardputer] STATE characteristic cannot notify");
+    }
     s_page = Page::ConnectedPassThrough;
     s_status = "connected";
     s_imu_pub.begin();

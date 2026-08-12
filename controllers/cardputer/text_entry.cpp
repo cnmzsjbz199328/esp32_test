@@ -10,6 +10,8 @@ void TextEntrySession::start(const char* session_name, const char* label, bool i
     m_is_password = is_password;
     m_text = "";
     m_active = true;
+    Serial.printf("[cardputer] TextEntrySession::start session=%s label=%s password=%u\n",
+                  m_session_name.c_str(), m_label.c_str(), m_is_password ? 1U : 0U);
 }
 
 String TextEntrySession::masked_text() const
