@@ -55,10 +55,7 @@ String s_dev_id;
 String s_dev_caps;
 uint16_t s_link_mtu = 0;
 
-String s_pending_op;
 uint32_t s_pending_rid = 0;
-bool s_waiting_for_response = false;
-uint32_t s_request_sent_at = 0;
 volatile bool s_disconnected = false;
 
 // Input Modules
