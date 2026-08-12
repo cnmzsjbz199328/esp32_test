@@ -136,7 +136,27 @@ void setup()
 #if defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP
     /* ePaper 的交互测试应用会占据 setup()，所以在进入它之前启动公共
      * BLE 服务；其无线任务继续由 NimBLE/FreeRTOS 调度。 */
-    ecp_ble_begin();
+    /* BLE init with retry – up to 3 attempts with exponential backoff.
+     * BLE is the primary communication channel; running without it
+     * means the device is unreachable. Log clearly so field diagnosis
+     * can distinguish "BLE never started" from "BLE started then died". */
+    {
+        bool ble_ok = false;
+        for (int attempt = 1; attempt <= 3 && !ble_ok; attempt++) {
+            ble_ok = ecp_ble_begin();
+            if (!ble_ok) {
+                Serial.printf("[BLE] init attempt %d/3 FAILED\n", attempt);
+                delay(500 * attempt);  // exponential backoff: 500, 1000, 1500ms
+            }
+        }
+        if (!ble_ok) {
+            Serial.println("[BLE] ALL ATTEMPTS FAILED - device unreachable via BLE");
+#if BSP_HAS_DISPLAY
+            bsp_ui_printf("[WARN] BLE init failed\n");
+            bsp_ui_flush();
+#endif
+        }
+    }
     bsp_epaper_154_interactive_test_app();
     return;
 #endif
@@ -156,7 +176,27 @@ void setup()
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // 末行 "N PASS / M WARN / K FAIL"，回归比对的锚点
     bsp_ui_flush();
-    ecp_ble_begin();
+    /* BLE init with retry – up to 3 attempts with exponential backoff.
+     * BLE is the primary communication channel; running without it
+     * means the device is unreachable. Log clearly so field diagnosis
+     * can distinguish "BLE never started" from "BLE started then died". */
+    {
+        bool ble_ok = false;
+        for (int attempt = 1; attempt <= 3 && !ble_ok; attempt++) {
+            ble_ok = ecp_ble_begin();
+            if (!ble_ok) {
+                Serial.printf("[BLE] init attempt %d/3 FAILED\n", attempt);
+                delay(500 * attempt);  // exponential backoff: 500, 1000, 1500ms
+            }
+        }
+        if (!ble_ok) {
+            Serial.println("[BLE] ALL ATTEMPTS FAILED - device unreachable via BLE");
+#if BSP_HAS_DISPLAY
+            bsp_ui_printf("[WARN] BLE init failed\n");
+            bsp_ui_flush();
+#endif
+        }
+    }
 
     /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
      * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */
