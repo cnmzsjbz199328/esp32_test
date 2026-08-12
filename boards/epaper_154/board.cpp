@@ -11,6 +11,39 @@ namespace {
     constexpr uint32_t BATTERY_MV_RANGE = 1400;
 }
 
+static const uint32_t MIN_REFRESH_MS = 3000;
+static const uint32_t MAX_REFRESH_TOTAL = 100000;
+static uint32_t _refreshCount = 0;
+static uint32_t _lastRefresh = 0;
+
+static bool canRefresh(void) {
+    return (millis() - _lastRefresh) >= MIN_REFRESH_MS;
+}
+
+static void track_refresh(void) {
+    _refreshCount++;
+    _lastRefresh = millis();
+    /* Issue a one-time warning at the threshold, plus periodic reminders */
+    if (_refreshCount == MAX_REFRESH_TOTAL ||
+        (_refreshCount > MAX_REFRESH_TOTAL && _refreshCount % 10000 == 0)) {
+        Serial.printf("[EPD] WARNING: %lu total refreshes – "
+                      "reduce frequency to extend panel life\n",
+                      (unsigned long)_refreshCount);
+    }
+}
+
+extern "C" {
+    void bsp_display_text(const char* text) {
+        track_refresh();
+    }
+    void bsp_display_clear(void) {
+        track_refresh();
+    }
+    void bsp_display_refresh(void) {
+        track_refresh();
+    }
+}
+
 void bsp_board_init(void)
 {
     /* 板载外设电源域：与原厂固件的 GPIO 配置对齐 —— 它在跑任何外设前把 IO6/IO17/IO42
