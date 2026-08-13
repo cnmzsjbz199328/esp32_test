@@ -1,3 +1,23 @@
+# Unreleased
+
+### Added
+
+- LAN debug console for `BSP_AUDIO_PIPELINE_APP`: embedded `/` page,
+  structured `GET /status` JSON, and `POST /control` actions for Bluetooth
+  reconnect and pipeline restart.
+- `web_status.*` single status source with stage entry heap snapshots,
+  current free heap, minimum free heap, resolve result, WiFi, Bluetooth, and
+  stream diagnostics.
+- Stream diagnostics now expose buffer capacity, dropped byte count, and MP3
+  sample rate so the current TLS + A2DP + MP3 heap pressure can be observed
+  without USB serial.
+
+### Notes
+
+- The debug console uses plaintext LAN HTTP with no authentication, matching
+  the current design scope. Real-hardware coexistence with active A2DP playback
+  still needs validation.
+
 # [0.1.0] - 2026-08-13
 
 骨架建立 (draft)。第六个板级：ESP32-WROOM-32 Audio Bridge，唯一的经典

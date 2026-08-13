@@ -18,6 +18,9 @@ BtAudioState bt_audio_state(void);
 const char* bt_audio_state_name(BtAudioState state);
 size_t bt_audio_write_pcm(const uint8_t* data, size_t len);
 size_t bt_audio_buffered_bytes(void);
+size_t bt_audio_buffer_capacity_bytes(void);
+uint32_t bt_audio_dropped_bytes_total(void);
+int bt_audio_mp3_sample_rate(void);
 void bt_audio_clear_buffer(void);
 
 // Feeds compressed MP3 bytes through an on-device decoder; decoded PCM is

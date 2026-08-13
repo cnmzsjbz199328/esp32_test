@@ -8,6 +8,7 @@
 #include "bsp.h"
 #include "bsp_pins.h"
 #include "bt_audio.h"
+#include "web_status.h"
 
 #if __has_include("wifi_secret.h")
 #include "wifi_secret.h"
@@ -66,10 +67,35 @@ static const char* stage_name(AppStage stage)
     return "?";
 }
 
+static WebStatusStage to_web_stage(AppStage stage)
+{
+    switch (stage) {
+        case AppStage::Boot: return WebStatusStage::Boot;
+        case AppStage::WifiConnect: return WebStatusStage::WifiConnect;
+        case AppStage::PodcastResolve: return WebStatusStage::PodcastResolve;
+        case AppStage::BtConnect: return WebStatusStage::BtConnect;
+        case AppStage::StreamPlay: return WebStatusStage::StreamPlay;
+        case AppStage::Retry: return WebStatusStage::Retry;
+        case AppStage::Error: return WebStatusStage::Error;
+    }
+    return WebStatusStage::Error;
+}
+
+static WebStatusStreamCodec to_web_codec(StreamCodec codec)
+{
+    switch (codec) {
+        case StreamCodec::Unsupported: return WebStatusStreamCodec::Unsupported;
+        case StreamCodec::Pcm: return WebStatusStreamCodec::Pcm;
+        case StreamCodec::Mp3: return WebStatusStreamCodec::Mp3;
+    }
+    return WebStatusStreamCodec::None;
+}
+
 static void enter_stage(AppStage stage)
 {
     s_stage = stage;
     s_stage_entered_ms = millis();
+    web_status_set_stage(to_web_stage(stage));
     Serial.printf("[app] stage=%s\n", stage_name(stage));
 }
 
@@ -112,6 +138,7 @@ static void schedule_retry(AppStage target)
 {
     s_retry_target = target;
     s_next_action_ms = millis() + s_retry_delay_ms;
+    web_status_set_retry(to_web_stage(target), s_retry_delay_ms);
     Serial.printf("[app] retry target=%s in %ums\n",
                   stage_name(target), (unsigned)s_retry_delay_ms);
     s_retry_delay_ms = min<uint32_t>(s_retry_delay_ms * 2, 20000);
@@ -121,6 +148,7 @@ static void schedule_retry(AppStage target)
 static void reset_retry_delay()
 {
     s_retry_delay_ms = 5000;
+    web_status_clear_retry();
 }
 
 static void close_stream()
@@ -128,6 +156,7 @@ static void close_stream()
     if (!s_stream_open) return;
     s_stream_http.end();
     s_stream_open = false;
+    web_status_set_stream(false, WebStatusStreamCodec::None, "");
 }
 
 static bool wifi_start_or_poll()
@@ -176,6 +205,7 @@ static bool resolve_podcast()
     Serial.printf("[resolve] GET %s\n", url.c_str());
     if (!http.begin(client, url)) {
         Serial.println("[resolve] HTTP begin failed");
+        web_status_set_resolve(0, false, "", "HTTP begin failed");
         return false;
     }
 
@@ -212,6 +242,7 @@ static bool resolve_podcast()
     if (!ok && err) {
         Serial.printf("[resolve] json error=%s\n", err.c_str());
     }
+    web_status_set_resolve(status, ok, s_stream_content_type, ok ? nullptr : (err ? err.c_str() : "resolve failed"));
     return ok;
 }
 
@@ -222,6 +253,7 @@ static bool open_stream()
     Serial.printf("[stream] open %s\n", s_stream_url.c_str());
     if (!s_stream_http.begin(s_secure_client, s_stream_url)) {
         Serial.println("[stream] HTTP begin failed");
+        web_status_set_stream(false, WebStatusStreamCodec::None, s_stream_content_type);
         return false;
     }
 
@@ -243,6 +275,7 @@ static bool open_stream()
                   status, s_stream_content_type.c_str(),
                   s_stream_codec == StreamCodec::Pcm ? "pcm" :
                   s_stream_codec == StreamCodec::Mp3 ? "mp3" : "unsupported");
+    web_status_set_stream(false, to_web_codec(s_stream_codec), s_stream_content_type);
 
     if (status != 200 || !content_type_acceptable(s_stream_content_type)) {
         close_stream();
@@ -254,6 +287,7 @@ static bool open_stream()
     }
 
     s_stream_open = true;
+    web_status_set_stream(true, to_web_codec(s_stream_codec), s_stream_content_type);
     return true;
 }
 
@@ -302,6 +336,13 @@ static void pump_stream()
     }
 }
 
+static void reconnect_bt()
+{
+    Serial.println("[app] reconnect BT");
+    bt_audio_restart();
+    enter_stage(AppStage::BtConnect);
+}
+
 static void reset_pipeline()
 {
     Serial.println("[app] reset pipeline");
@@ -324,8 +365,7 @@ static void poll_boot_button()
         Serial.println("[btn] BOOT UP");
         if (!s_long_press_fired) {
             Serial.println("[btn] short: reconnect BT");
-            bt_audio_restart();
-            enter_stage(AppStage::BtConnect);
+            reconnect_bt();
         }
     } else if (now && !s_long_press_fired && millis() - s_boot_down_ms > 1500) {
         s_long_press_fired = true;
@@ -341,12 +381,24 @@ void podcast_app_begin(void)
     Serial.println("[app] BOOT->WIFI_CONNECT->PODCAST_RESOLVE->BT_CONNECT->STREAM_PLAY->RETRY/ERROR");
     s_secure_client.setInsecure();
     pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
+    web_status_begin();
     enter_stage(AppStage::Boot);
     enter_stage(AppStage::WifiConnect);
 }
 
 void podcast_app_loop(void)
 {
+    switch (web_status_take_control_action()) {
+        case WebControlAction::ReconnectBt:
+            reconnect_bt();
+            break;
+        case WebControlAction::RestartPipeline:
+            reset_pipeline();
+            break;
+        case WebControlAction::None:
+            break;
+    }
+
     poll_boot_button();
     bt_audio_loop();
 

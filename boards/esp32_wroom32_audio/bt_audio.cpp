@@ -26,6 +26,10 @@ static uint8_t s_pcm[kPcmBufferBytes];
 static volatile size_t s_read_pos = 0;
 static volatile size_t s_write_pos = 0;
 static portMUX_TYPE s_pcm_mux = portMUX_INITIALIZER_UNLOCKED;
+static volatile uint32_t s_dropped_bytes_total = 0;
+static bool s_mp3_started = false;
+static bool s_mp3_rate_warned = false;
+static int s_mp3_sample_rate = 0;
 
 static size_t ring_used_locked()
 {
@@ -144,11 +148,27 @@ void bt_audio_clear_buffer(void)
     portEXIT_CRITICAL(&s_pcm_mux);
 }
 
-static bool s_mp3_started = false;
-static bool s_mp3_rate_warned = false;
+size_t bt_audio_buffer_capacity_bytes(void)
+{
+    return kPcmBufferBytes - 1;
+}
+
+uint32_t bt_audio_dropped_bytes_total(void)
+{
+    portENTER_CRITICAL(&s_pcm_mux);
+    const uint32_t dropped = s_dropped_bytes_total;
+    portEXIT_CRITICAL(&s_pcm_mux);
+    return dropped;
+}
+
+int bt_audio_mp3_sample_rate(void)
+{
+    return s_mp3_sample_rate;
+}
 
 static void mp3_data_callback(MP3FrameInfo& info, short* pcm_buffer, size_t len, void* /*ref*/)
 {
+    s_mp3_sample_rate = info.samprate;
     if (!s_mp3_rate_warned && info.samprate != kA2dpSampleRate) {
         Serial.printf("[bt] mp3 stream is %dHz, A2DP output is fixed at %dHz (no resampler): "
                       "pitch/speed will be off\n",
@@ -159,6 +179,9 @@ static void mp3_data_callback(MP3FrameInfo& info, short* pcm_buffer, size_t len,
     const size_t bytes = len * sizeof(short);
     const size_t written = bt_audio_write_pcm(reinterpret_cast<const uint8_t*>(pcm_buffer), bytes);
     if (written < bytes) {
+        portENTER_CRITICAL(&s_pcm_mux);
+        s_dropped_bytes_total += bytes - written;
+        portEXIT_CRITICAL(&s_pcm_mux);
         Serial.printf("[bt] mp3 decode: pcm buffer full dropped=%uB\n", (unsigned)(bytes - written));
     }
 }
@@ -181,4 +204,5 @@ void bt_audio_reset_mp3(void)
         s_mp3_started = false;
     }
     s_mp3_rate_warned = false;
+    s_mp3_sample_rate = 0;
 }
