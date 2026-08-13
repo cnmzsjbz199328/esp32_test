@@ -464,6 +464,13 @@ void web_status_begin(void)
     s_server.onNotFound([](AsyncWebServerRequest* request) {
         send_error(request, 404, "not found");
     });
+}
+
+void web_status_start_server(void)
+{
+    static bool started = false;
+    if (started) return;
+    started = true;
     s_server.begin();
     Serial.println("[web] debug console listening on http://<board-ip>/");
 }

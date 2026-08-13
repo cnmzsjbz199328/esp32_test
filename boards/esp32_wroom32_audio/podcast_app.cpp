@@ -179,6 +179,7 @@ static bool wifi_start_or_poll()
                       WiFi.localIP().toString().c_str(), WiFi.RSSI());
         begun = false;
         reset_retry_delay();
+        web_status_start_server();
         return true;
     }
 
