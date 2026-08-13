@@ -181,7 +181,6 @@ static bool resolve_podcast()
 
     const int status = http.GET();
     const String body = status > 0 ? http.getString() : "";
-    const String header_content_type = http.header("Content-Type");
     http.end();
 
     JsonDocument doc;
@@ -196,15 +195,16 @@ static bool resolve_podcast()
     if (s_stream_url.startsWith("/")) {
         s_stream_url = String(BSP_RADIO_BACKEND_BASE_URL) + s_stream_url;
     }
+    // json_content_type is a hint from the resolve API's JSON body, if it ever
+    // provides one. header_content_type belongs to the resolve response
+    // itself (e.g. "application/json"), not the audio stream, so it is not a
+    // usable fallback here — the definitive content-type check happens in
+    // open_stream() against the actual stream URL's response headers.
     s_stream_content_type = json_content_type;
-    if (s_stream_content_type.length() == 0) {
-        s_stream_content_type = header_content_type;
-    }
 
     const bool ok = status == 200 &&
                     success &&
-                    s_stream_url.length() > 0 &&
-                    content_type_acceptable(s_stream_content_type);
+                    s_stream_url.length() > 0;
 
     Serial.printf("[resolve] status=%d success=%s url_len=%u content-type=\"%s\" ok=%s\n",
                   status, success ? "true" : "false", (unsigned)s_stream_url.length(),
