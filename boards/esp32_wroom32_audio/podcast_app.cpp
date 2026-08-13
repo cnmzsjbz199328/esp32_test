@@ -181,6 +181,9 @@ static bool resolve_podcast()
         (!err && doc["contentType"].is<const char*>() ? doc["contentType"].as<const char*>() : "");
 
     s_stream_url = stream_url;
+    if (s_stream_url.startsWith("/")) {
+        s_stream_url = String(BSP_RADIO_BACKEND_BASE_URL) + s_stream_url;
+    }
     s_stream_content_type = json_content_type;
     if (s_stream_content_type.length() == 0) {
         s_stream_content_type = header_content_type;
