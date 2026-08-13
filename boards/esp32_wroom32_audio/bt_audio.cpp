@@ -1,8 +1,16 @@
 #include "bt_audio.h"
 
 #include <BluetoothA2DPSource.h>
+#include <MP3DecoderHelix.h>
 #include <math.h>
 #include "bsp.h"
+
+using namespace libhelix;
+
+// A2DP source output is fixed at 44.1kHz stereo 16-bit; there is no
+// resampler here, so a stream encoded at any other rate will play back
+// at the wrong pitch/speed. Logged once per stream via s_mp3_rate_warned.
+static constexpr int kA2dpSampleRate = 44100;
 
 #ifndef BSP_BT_SPEAKER_NAME
 #define BSP_BT_SPEAKER_NAME "Your Speaker"
@@ -134,4 +142,43 @@ void bt_audio_clear_buffer(void)
     s_read_pos = 0;
     s_write_pos = 0;
     portEXIT_CRITICAL(&s_pcm_mux);
+}
+
+static bool s_mp3_started = false;
+static bool s_mp3_rate_warned = false;
+
+static void mp3_data_callback(MP3FrameInfo& info, short* pcm_buffer, size_t len, void* /*ref*/)
+{
+    if (!s_mp3_rate_warned && info.samprate != kA2dpSampleRate) {
+        Serial.printf("[bt] mp3 stream is %dHz, A2DP output is fixed at %dHz (no resampler): "
+                      "pitch/speed will be off\n",
+                      info.samprate, kA2dpSampleRate);
+        s_mp3_rate_warned = true;
+    }
+
+    const size_t bytes = len * sizeof(short);
+    const size_t written = bt_audio_write_pcm(reinterpret_cast<const uint8_t*>(pcm_buffer), bytes);
+    if (written < bytes) {
+        Serial.printf("[bt] mp3 decode: pcm buffer full dropped=%uB\n", (unsigned)(bytes - written));
+    }
+}
+
+static MP3DecoderHelix s_mp3(mp3_data_callback);
+
+bool bt_audio_feed_mp3(const uint8_t* data, size_t len)
+{
+    if (!s_mp3_started) {
+        s_mp3.begin();
+        s_mp3_started = true;
+    }
+    return s_mp3.write(data, len) == len;
+}
+
+void bt_audio_reset_mp3(void)
+{
+    if (s_mp3_started) {
+        s_mp3.end();
+        s_mp3_started = false;
+    }
+    s_mp3_rate_warned = false;
 }

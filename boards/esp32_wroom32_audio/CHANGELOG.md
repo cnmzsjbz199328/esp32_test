@@ -47,3 +47,34 @@ Pipeline app skeleton for the ESP32-WROOM-32 Audio Bridge.
 - `STREAM_PLAY` can pump direct PCM-like streams into A2DP. MP3/AAC streams are
   detected and logged, but the decoder boundary is intentionally left explicit
   for the next step.
+
+# [0.3.0] - 2026-08-13
+
+### Fixed
+
+- `resolve_podcast()` now joins a host-relative `url` field (as returned by
+  the current backend, e.g. `/api/radio/stream?id=...`) against
+  `BSP_RADIO_BACKEND_BASE_URL` before opening it. `HTTPClient::begin()`
+  rejects any URL without a `scheme://` outright, so this previously made
+  `STREAM_PLAY` fail every attempt against the real backend.
+- `BSP_BT_SPEAKER_NAME` default wired to the real target speaker
+  (`anko43650682`) as a build flag on `[env:esp32_wroom32_audio]`.
+
+### Added
+
+- On-device MP3 decode path: `bt_audio_feed_mp3()` wraps
+  `arduino-libhelix`'s `MP3DecoderHelix`, decoding compressed frames to PCM
+  and pushing them into the existing ring buffer. `podcast_app.cpp` routes
+  `audio/mpeg` streams here instead of idling with a "decoder not wired" log.
+
+### 未验证 / 遗留
+
+- A2DP source output is fixed at 44.1kHz stereo 16-bit; there is no
+  resampler. A stream encoded at any other rate plays back at the wrong
+  pitch/speed (`bt_audio.cpp` logs a warning once per stream if this
+  happens, but does not correct it).
+- AAC (`audio/aac`, `audio/aacp`) is still unsupported — only MP3 has a
+  decoder wired.
+- The full pipeline (WiFi -> resolve -> BT connect -> MP3 decode -> audible
+  playback) has not yet been verified on real hardware against a paired
+  speaker; only build success and static gates have been checked.

@@ -19,3 +19,10 @@ const char* bt_audio_state_name(BtAudioState state);
 size_t bt_audio_write_pcm(const uint8_t* data, size_t len);
 size_t bt_audio_buffered_bytes(void);
 void bt_audio_clear_buffer(void);
+
+// Feeds compressed MP3 bytes through an on-device decoder; decoded PCM is
+// pushed into the same ring buffer as bt_audio_write_pcm(). Call
+// bt_audio_reset_mp3() whenever a new stream is opened (discards any
+// partially-decoded frame state from the previous stream).
+bool bt_audio_feed_mp3(const uint8_t* data, size_t len);
+void bt_audio_reset_mp3(void);

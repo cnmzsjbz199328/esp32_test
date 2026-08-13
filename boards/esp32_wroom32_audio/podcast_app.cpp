@@ -41,7 +41,13 @@ static String s_stream_content_type;
 static WiFiClientSecure s_secure_client;
 static HTTPClient s_stream_http;
 static bool s_stream_open = false;
-static bool s_stream_pcm_compatible = false;
+
+enum class StreamCodec {
+    Unsupported,
+    Pcm,
+    Mp3,
+};
+static StreamCodec s_stream_codec = StreamCodec::Unsupported;
 static bool s_boot_prev = false;
 static uint32_t s_boot_down_ms = 0;
 static bool s_long_press_fired = false;
@@ -94,6 +100,12 @@ static bool content_type_pcm_compatible(const String& content_type)
            content_type_has(content_type, "audio/wav") ||
            content_type_has(content_type, "audio/x-wav") ||
            content_type_has(content_type, "application/octet-stream");
+}
+
+static bool content_type_mp3(const String& content_type)
+{
+    return content_type_has(content_type, "audio/mpeg") ||
+           content_type_has(content_type, "audio/mp3");
 }
 
 static void schedule_retry(AppStage target)
@@ -219,18 +231,26 @@ static bool open_stream()
         s_stream_content_type = header_content_type;
     }
 
-    s_stream_pcm_compatible = content_type_pcm_compatible(s_stream_content_type);
-    Serial.printf("[stream] status=%d content-type=\"%s\" pcm_direct=%s\n",
+    if (content_type_pcm_compatible(s_stream_content_type)) {
+        s_stream_codec = StreamCodec::Pcm;
+    } else if (content_type_mp3(s_stream_content_type)) {
+        s_stream_codec = StreamCodec::Mp3;
+        bt_audio_reset_mp3();
+    } else {
+        s_stream_codec = StreamCodec::Unsupported;
+    }
+    Serial.printf("[stream] status=%d content-type=\"%s\" codec=%s\n",
                   status, s_stream_content_type.c_str(),
-                  s_stream_pcm_compatible ? "true" : "false");
+                  s_stream_codec == StreamCodec::Pcm ? "pcm" :
+                  s_stream_codec == StreamCodec::Mp3 ? "mp3" : "unsupported");
 
     if (status != 200 || !content_type_acceptable(s_stream_content_type)) {
         close_stream();
         return false;
     }
 
-    if (!s_stream_pcm_compatible) {
-        Serial.println("[stream] compressed stream resolved; MP3/AAC decoder is not wired in this skeleton");
+    if (s_stream_codec == StreamCodec::Unsupported) {
+        Serial.println("[stream] compressed stream resolved; only MP3 has a decoder wired (AAC does not)");
     }
 
     s_stream_open = true;
@@ -246,7 +266,7 @@ static void pump_stream()
         return;
     }
 
-    if (!s_stream_pcm_compatible) {
+    if (s_stream_codec == StreamCodec::Unsupported) {
         delay(20);
         return;
     }
@@ -267,6 +287,13 @@ static void pump_stream()
     const int want = min<int>(available, sizeof(buf));
     const int got = stream->readBytes(buf, want);
     if (got <= 0) return;
+
+    if (s_stream_codec == StreamCodec::Mp3) {
+        if (!bt_audio_feed_mp3(buf, got)) {
+            Serial.println("[stream] mp3 decoder rejected data");
+        }
+        return;
+    }
 
     const size_t written = bt_audio_write_pcm(buf, got);
     if (written < (size_t)got) {
