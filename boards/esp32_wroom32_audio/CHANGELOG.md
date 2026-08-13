@@ -24,3 +24,26 @@ ESP32（非 S3），无屏，价值定位是 Classic Bluetooth（SPP + A2DP Sour
 - Classic BT 仅验证栈能否 `begin()`，SPP/A2DP 收发、配对、播放测试均未实现。
 - BLE advertising、UART 命令协议（`audio.status` 等）、与
   `lib/ecosystem_protocol/` 的对接均未开始。
+# [0.2.0] - 2026-08-13
+
+Pipeline app skeleton for the ESP32-WROOM-32 Audio Bridge.
+
+### Added
+
+- `BSP_AUDIO_PIPELINE_APP` mode for `[env:esp32_wroom32_audio]`; boot now enters
+  the serial-logged app state machine instead of the generic BSP selftest path.
+- WiFi auto-connect state with `wifi_secret.h` credentials and 5s/10s/20s
+  retry backoff.
+- Podcast resolver for `/api/radio/resolve?id=bbc_global_podcast`, including
+  `success`, non-empty URL, and content-type validation.
+- `bt_audio.*` board module using ESP32-A2DP Source with a hard-coded target
+  name (`BSP_BT_SPEAKER_NAME`, default `"Your Speaker"`), reconnect handling,
+  and a small PCM ring buffer.
+- `podcast_app.*` state machine:
+  `BOOT -> WIFI_CONNECT -> PODCAST_RESOLVE -> BT_CONNECT -> STREAM_PLAY -> RETRY/ERROR`.
+
+### Notes
+
+- `STREAM_PLAY` can pump direct PCM-like streams into A2DP. MP3/AAC streams are
+  detected and logged, but the decoder boundary is intentionally left explicit
+  for the next step.

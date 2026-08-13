@@ -22,6 +22,10 @@ void bsp_mic_meter(void);
 bool bsp_touch_init(void);
 void bsp_touch_monitor(void);
 void bsp_epaper_154_interactive_test_app(void);
+#if defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP
+void podcast_app_begin(void);
+void podcast_app_loop(void);
+#endif
 bool bsp_imu_init(void);
 bool bsp_interactive_test_active(void);
 void bsp_interactive_test_step(void);
@@ -78,6 +82,11 @@ void setup()
     while (!Serial && millis() - t0 < 2000) delay(10);   // 等 USB CDC
 
     Serial.println(bsp_version_string());
+
+#if defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP
+    podcast_app_begin();
+    return;
+#endif
 
 #if BSP_HAS_DISPLAY && BSP_DISPLAY_BOOT_CALIBRATION && !(defined(BSP_EPAPER_INTERACTIVE_TEST_APP) && BSP_EPAPER_INTERACTIVE_TEST_APP)
 #if defined(BSP_HAS_EPD_VISIBLE_SMOKE_TEST) && BSP_HAS_EPD_VISIBLE_SMOKE_TEST
@@ -221,6 +230,13 @@ void setup()
 
 void loop()
 {
+#if defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP
+    podcast_app_loop();
+    esp_task_wdt_reset();
+    delay(1);
+    return;
+#endif
+
     ecp_ble_loop();
     esp_task_wdt_reset();  // Feed the watchdog
 #if BSP_UI_REALTIME
