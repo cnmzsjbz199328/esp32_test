@@ -1,7 +1,10 @@
 #include <Arduino.h>
 #include <esp_task_wdt.h>
 #include "bsp.h"
-#include "ecosystem_ble.h"
+#if !(defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP)
+#define ECOSYSTEM_BLE_HEADER "ecosystem_ble.h"
+#include ECOSYSTEM_BLE_HEADER
+#endif
 
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
 // 调用点一律包在 #if BSP_HAS_* / #if BSP_UI_REALTIME 内
@@ -151,6 +154,7 @@ void setup()
      * can distinguish "BLE never started" from "BLE started then died". */
     {
         bool ble_ok = false;
+#if !(defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP)
         for (int attempt = 1; attempt <= 3 && !ble_ok; attempt++) {
             ble_ok = ecp_ble_begin();
             if (!ble_ok) {
@@ -158,6 +162,7 @@ void setup()
                 delay(500 * attempt);  // exponential backoff: 500, 1000, 1500ms
             }
         }
+#endif
         if (!ble_ok) {
             Serial.println("[BLE] ALL ATTEMPTS FAILED - device unreachable via BLE");
 #if BSP_HAS_DISPLAY
@@ -198,6 +203,7 @@ void setup()
      * can distinguish "BLE never started" from "BLE started then died". */
     {
         bool ble_ok = false;
+#if !(defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP)
         for (int attempt = 1; attempt <= 3 && !ble_ok; attempt++) {
             ble_ok = ecp_ble_begin();
             if (!ble_ok) {
@@ -205,6 +211,7 @@ void setup()
                 delay(500 * attempt);  // exponential backoff: 500, 1000, 1500ms
             }
         }
+#endif
         if (!ble_ok) {
             Serial.println("[BLE] ALL ATTEMPTS FAILED - device unreachable via BLE");
 #if BSP_HAS_DISPLAY
@@ -237,7 +244,9 @@ void loop()
     return;
 #endif
 
+#if !(defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP)
     ecp_ble_loop();
+#endif
     esp_task_wdt_reset();  // Feed the watchdog
 #if BSP_UI_REALTIME
 #if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS

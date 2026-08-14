@@ -1,14 +1,11 @@
 #include "podcast_app.h"
 
 #include <Arduino.h>
-#include <ArduinoJson.h>
 #include <HTTPClient.h>
 #include <WiFi.h>
-#include <WiFiClientSecure.h>
 #include "bsp.h"
 #include "bsp_pins.h"
 #include "bt_audio.h"
-#include "web_status.h"
 
 #if __has_include("wifi_secret.h")
 #include "wifi_secret.h"
@@ -20,6 +17,10 @@
 
 #ifndef BSP_RADIO_ID
 #define BSP_RADIO_ID "bbc_global_podcast"
+#endif
+
+#ifndef BSP_RADIO_STREAM_URL
+#define BSP_RADIO_STREAM_URL "http://esp32-cyber-backend.tj15982183241.workers.dev/api/radio/stream?id=bbc_global_podcast"
 #endif
 
 enum class AppStage {
@@ -39,7 +40,7 @@ static uint32_t s_next_action_ms = 0;
 static uint32_t s_retry_delay_ms = 5000;
 static String s_stream_url;
 static String s_stream_content_type;
-static WiFiClientSecure s_secure_client;
+static WiFiClient s_plain_client;
 static HTTPClient s_stream_http;
 static bool s_stream_open = false;
 
@@ -67,36 +68,11 @@ static const char* stage_name(AppStage stage)
     return "?";
 }
 
-static WebStatusStage to_web_stage(AppStage stage)
-{
-    switch (stage) {
-        case AppStage::Boot: return WebStatusStage::Boot;
-        case AppStage::WifiConnect: return WebStatusStage::WifiConnect;
-        case AppStage::PodcastResolve: return WebStatusStage::PodcastResolve;
-        case AppStage::BtConnect: return WebStatusStage::BtConnect;
-        case AppStage::StreamPlay: return WebStatusStage::StreamPlay;
-        case AppStage::Retry: return WebStatusStage::Retry;
-        case AppStage::Error: return WebStatusStage::Error;
-    }
-    return WebStatusStage::Error;
-}
-
-static WebStatusStreamCodec to_web_codec(StreamCodec codec)
-{
-    switch (codec) {
-        case StreamCodec::Unsupported: return WebStatusStreamCodec::Unsupported;
-        case StreamCodec::Pcm: return WebStatusStreamCodec::Pcm;
-        case StreamCodec::Mp3: return WebStatusStreamCodec::Mp3;
-    }
-    return WebStatusStreamCodec::None;
-}
-
 static void enter_stage(AppStage stage)
 {
     s_stage = stage;
     s_stage_entered_ms = millis();
-    web_status_set_stage(to_web_stage(stage));
-    Serial.printf("[app] stage=%s\n", stage_name(stage));
+    Serial.printf("[app] stage=%s free_heap=%u\n", stage_name(stage), (unsigned)ESP.getFreeHeap());
 }
 
 static bool content_type_has(const String& content_type, const char* needle)
@@ -138,7 +114,6 @@ static void schedule_retry(AppStage target)
 {
     s_retry_target = target;
     s_next_action_ms = millis() + s_retry_delay_ms;
-    web_status_set_retry(to_web_stage(target), s_retry_delay_ms);
     Serial.printf("[app] retry target=%s in %ums\n",
                   stage_name(target), (unsigned)s_retry_delay_ms);
     s_retry_delay_ms = min<uint32_t>(s_retry_delay_ms * 2, 20000);
@@ -148,15 +123,17 @@ static void schedule_retry(AppStage target)
 static void reset_retry_delay()
 {
     s_retry_delay_ms = 5000;
-    web_status_clear_retry();
 }
 
 static void close_stream()
 {
-    if (!s_stream_open) return;
+    // Always end() the HTTPClient, even on the "opened begin()/GET() but never
+    // reached s_stream_open=true" failure path, or its WiFiClient stays held
+    // and later WiFiClientSecure allocations in resolve_podcast() start
+    // failing under heap pressure.
     s_stream_http.end();
+    if (!s_stream_open) return;
     s_stream_open = false;
-    web_status_set_stream(false, WebStatusStreamCodec::None, "");
 }
 
 static bool wifi_start_or_poll()
@@ -179,7 +156,6 @@ static bool wifi_start_or_poll()
                       WiFi.localIP().toString().c_str(), WiFi.RSSI());
         begun = false;
         reset_retry_delay();
-        web_status_start_server();
         return true;
     }
 
@@ -196,15 +172,22 @@ static bool wifi_start_or_poll()
 #endif
 }
 
+#if 0
 static bool resolve_podcast()
 {
-    WiFiClientSecure client;
-    client.setInsecure();
+    // Reuse the shared secure client instead of a local one: resolve_podcast()
+    // runs before open_stream() ever touches s_secure_client, and allocating a
+    // fresh WiFiClientSecure (new TLS context) on every retry was the heap
+    // pressure source behind the resolve-path allocation failures.
+    s_secure_client.setInsecure();
 
     HTTPClient http;
-    const String url = String(BSP_RADIO_BACKEND_BASE_URL) + "/api/radio/resolve?id=" + BSP_RADIO_ID;
+    String url = String(BSP_RADIO_BACKEND_BASE_URL) + "/api/radio/resolve?id=" + BSP_RADIO_ID;
+#ifdef BSP_RADIO_FORCE_HTTP_STREAM
+    url += "&transport=http";
+#endif
     Serial.printf("[resolve] GET %s\n", url.c_str());
-    if (!http.begin(client, url)) {
+    if (!http.begin(s_secure_client, url)) {
         Serial.println("[resolve] HTTP begin failed");
         web_status_set_resolve(0, false, "", "HTTP begin failed");
         return false;
@@ -246,17 +229,31 @@ static bool resolve_podcast()
     web_status_set_resolve(status, ok, s_stream_content_type, ok ? nullptr : (err ? err.c_str() : "resolve failed"));
     return ok;
 }
+#endif
+
+static bool use_fixed_stream()
+{
+    s_stream_url = BSP_RADIO_STREAM_URL;
+    s_stream_content_type = "";
+    Serial.printf("[stream] fixed url_len=%u\n", (unsigned)s_stream_url.length());
+    return s_stream_url.startsWith("http://");
+}
 
 static bool open_stream()
 {
     close_stream();
-    s_secure_client.setInsecure();
+    Serial.println("[stream] transport=http");
     Serial.printf("[stream] open %s\n", s_stream_url.c_str());
-    if (!s_stream_http.begin(s_secure_client, s_stream_url)) {
+    const bool began = s_stream_http.begin(s_plain_client, s_stream_url);
+    if (!began) {
         Serial.println("[stream] HTTP begin failed");
-        web_status_set_stream(false, WebStatusStreamCodec::None, s_stream_content_type);
         return false;
     }
+
+    // HTTPClient::header() only returns headers registered via collectHeaders();
+    // without this, Content-Type is silently empty even though the server sent it.
+    static const char* kCollectedHeaders[] = {"Content-Type"};
+    s_stream_http.collectHeaders(kCollectedHeaders, 1);
 
     const int status = s_stream_http.GET();
     const String header_content_type = s_stream_http.header("Content-Type");
@@ -276,7 +273,6 @@ static bool open_stream()
                   status, s_stream_content_type.c_str(),
                   s_stream_codec == StreamCodec::Pcm ? "pcm" :
                   s_stream_codec == StreamCodec::Mp3 ? "mp3" : "unsupported");
-    web_status_set_stream(false, to_web_codec(s_stream_codec), s_stream_content_type);
 
     if (status != 200 || !content_type_acceptable(s_stream_content_type)) {
         close_stream();
@@ -288,7 +284,6 @@ static bool open_stream()
     }
 
     s_stream_open = true;
-    web_status_set_stream(true, to_web_codec(s_stream_codec), s_stream_content_type);
     return true;
 }
 
@@ -296,7 +291,7 @@ static void pump_stream()
 {
     if (!s_stream_open) {
         if (!open_stream()) {
-            schedule_retry(AppStage::PodcastResolve);
+            schedule_retry(AppStage::StreamPlay);
         }
         return;
     }
@@ -313,7 +308,7 @@ static void pump_stream()
         if (!stream->connected()) {
             Serial.println("[stream] disconnected");
             close_stream();
-            schedule_retry(AppStage::PodcastResolve);
+            schedule_retry(AppStage::StreamPlay);
         }
         delay(5);
         return;
@@ -379,27 +374,15 @@ static void poll_boot_button()
 void podcast_app_begin(void)
 {
     Serial.println("[app] esp32_wroom32_audio podcast pipeline");
-    Serial.println("[app] BOOT->WIFI_CONNECT->PODCAST_RESOLVE->BT_CONNECT->STREAM_PLAY->RETRY/ERROR");
-    s_secure_client.setInsecure();
+    Serial.println("[app] BOOT->WIFI_CONNECT->BT_CONNECT->STREAM_PLAY->RETRY/ERROR");
+
     pinMode(BSP_PIN_BTN_BOOT, INPUT_PULLUP);
-    web_status_begin();
     enter_stage(AppStage::Boot);
     enter_stage(AppStage::WifiConnect);
 }
 
 void podcast_app_loop(void)
 {
-    switch (web_status_take_control_action()) {
-        case WebControlAction::ReconnectBt:
-            reconnect_bt();
-            break;
-        case WebControlAction::RestartPipeline:
-            reset_pipeline();
-            break;
-        case WebControlAction::None:
-            break;
-    }
-
     poll_boot_button();
     bt_audio_loop();
 
@@ -415,21 +398,28 @@ void podcast_app_loop(void)
             enter_stage(AppStage::WifiConnect);
             break;
         case AppStage::WifiConnect:
-            if (wifi_start_or_poll()) enter_stage(AppStage::PodcastResolve);
+            if (wifi_start_or_poll()) {
+                if (use_fixed_stream()) {
+                    enter_stage(AppStage::BtConnect);
+                } else {
+                    enter_stage(AppStage::Error);
+                }
+            }
             break;
         case AppStage::PodcastResolve:
-            if (resolve_podcast()) {
-                reset_retry_delay();
-                enter_stage(AppStage::BtConnect);
-            } else {
-                schedule_retry(AppStage::PodcastResolve);
-            }
+            if (use_fixed_stream()) enter_stage(AppStage::BtConnect);
+            else enter_stage(AppStage::Error);
             break;
         case AppStage::BtConnect:
             if (!bt_audio_begin()) {
                 enter_stage(AppStage::Error);
                 break;
             }
+            // Prime the MP3 decoder's buffers here: after the A2DP/BT controller's
+            // own init has claimed the heap it needs (doing this before BT start
+            // starved that init and crashed with StoreProhibited), but before
+            // StreamPlay's WiFi/HTTP/AsyncWebServer churn fragments things further.
+            bt_audio_init_decoder();
             if (bt_audio_state() == BtAudioState::Connected || millis() - s_stage_entered_ms > 30000) {
                 Serial.printf("[bt] proceeding with state=%s\n", bt_audio_state_name(bt_audio_state()));
                 enter_stage(AppStage::StreamPlay);

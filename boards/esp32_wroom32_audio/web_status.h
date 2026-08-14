@@ -27,6 +27,8 @@ enum class WebControlAction {
 
 void web_status_begin(void);
 void web_status_start_server(void);
+void web_status_pause_server(void);
+void web_status_resume_server(void);
 
 void web_status_set_stage(WebStatusStage stage);
 void web_status_set_retry(WebStatusStage target, uint32_t delay_ms);

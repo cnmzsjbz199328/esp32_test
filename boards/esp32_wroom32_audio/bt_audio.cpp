@@ -188,21 +188,46 @@ static void mp3_data_callback(MP3FrameInfo& info, short* pcm_buffer, size_t len,
 
 static MP3DecoderHelix s_mp3(mp3_data_callback);
 
+// begin() allocates a fixed set of buffers: ~2KB frame buffer, ~5KB PCM
+// buffer, plus the helix decoder's internal state (MP3InitDecoder()). On
+// this no-PSRAM board, doing this lazily on first MP3 byte -- i.e. after
+// WiFi+TLS and Classic BT A2DP have already been running and churning the
+// heap for tens of seconds -- was failing: libhelix could not find one
+// contiguous ~4.6KB block even when getFreeHeap() reported ~17KB free
+// (fragmentation, not exhaustion).
+//
+// The fix is NOT "as early as possible": calling this before bt_audio_begin()
+// (i.e. before the Classic BT/A2DP controller's own init) starved that init
+// of heap it needs and crashed with Guru Meditation StoreProhibited instead
+// (an unchecked malloc-returned-NULL write inside the BT stack). The safe
+// window is after bt_audio_begin() has started the controller but before
+// StreamPlay's WiFi/HTTP/AsyncWebServer activity resumes and refragments the
+// heap -- see the BtConnect case in podcast_app.cpp.
+void bt_audio_init_decoder(void)
+{
+    if (s_mp3_started) return;
+    Serial.printf("[bt] mp3 decoder init free_heap=%u\n", (unsigned)ESP.getFreeHeap());
+    s_mp3_started = s_mp3.begin();
+    Serial.printf("[bt] mp3 decoder init %s free_heap=%u\n",
+                  s_mp3_started ? "ok" : "FAILED", (unsigned)ESP.getFreeHeap());
+}
+
 bool bt_audio_feed_mp3(const uint8_t* data, size_t len)
 {
     if (!s_mp3_started) {
-        s_mp3.begin();
-        s_mp3_started = true;
+        bt_audio_init_decoder();
+        if (!s_mp3_started) return false;
     }
     return s_mp3.write(data, len) == len;
 }
 
 void bt_audio_reset_mp3(void)
 {
-    if (s_mp3_started) {
-        s_mp3.end();
-        s_mp3_started = false;
-    }
+    // Deliberately does not call s_mp3.end()/begin(): that would free and
+    // reallocate the same buffers bt_audio_init_decoder() front-loaded, right
+    // back into a heap that has since been fragmented by WiFi/BT activity --
+    // the exact failure this function's caller is meant to avoid. A new
+    // stream only needs stale bookkeeping cleared, not a fresh allocation.
     s_mp3_rate_warned = false;
     s_mp3_sample_rate = 0;
 }

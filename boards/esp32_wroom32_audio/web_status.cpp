@@ -466,13 +466,35 @@ void web_status_begin(void)
     });
 }
 
+static bool s_server_started = false;
+static bool s_server_paused = false;
+
 void web_status_start_server(void)
 {
-    static bool started = false;
-    if (started) return;
-    started = true;
+    if (s_server_started) return;
+    s_server_started = true;
     s_server.begin();
     Serial.println("[web] debug console listening on http://<board-ip>/");
+}
+
+// STREAM_PLAY is the tightest point in the board's heap budget (WiFi + Classic
+// BT A2DP + libhelix MP3 decode all resident at once); AsyncTCP/AsyncWebServer
+// connection state is the one consumer here that can be shed for that window
+// without losing anything the user is actually using the board for.
+void web_status_pause_server(void)
+{
+    if (!s_server_started || s_server_paused) return;
+    s_server_paused = true;
+    s_server.end();
+    Serial.println("[web] debug console paused for STREAM_PLAY");
+}
+
+void web_status_resume_server(void)
+{
+    if (!s_server_started || !s_server_paused) return;
+    s_server_paused = false;
+    s_server.begin();
+    Serial.println("[web] debug console resumed");
 }
 
 void web_status_set_stage(WebStatusStage stage)
