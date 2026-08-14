@@ -3,6 +3,36 @@
 #include "bsp_pins.h"
 #include "bsp.h"
 
+#if defined(BSP_HOST_SIM)
+#include <lgfx/v1/platforms/sdl/Panel_sdl.hpp>
+
+// Real board.cpp (which owns the backlight GPIO/ledc) isn't part of this
+// build, so it never gets to define bsp_backlight — the host build has no
+// backlight to drive.
+void bsp_backlight(bool) {}
+
+// Host stand-in for the real board: same BspLGFX interface, but the panel
+// is an SDL window instead of the GC9107 over SPI. Everything below that
+// draws through `lcd.*` is unchanged either way.
+class BspLGFX : public lgfx::LGFX_Device {
+    lgfx::Panel_sdl _panel;
+public:
+    BspLGFX() {
+        auto cfg = _panel.config();
+        cfg.memory_width  = BSP_LCD_MEM_W;
+        cfg.memory_height = BSP_LCD_MEM_H;
+        cfg.panel_width   = BSP_LCD_W;
+        cfg.panel_height  = BSP_LCD_H;
+        cfg.offset_x      = BSP_LCD_OFFSET_X;
+        cfg.offset_y      = BSP_LCD_OFFSET_Y;
+        _panel.config(cfg);
+        _panel.setScaling(3, 3); // 128x128 panel is tiny on a desktop monitor
+        setPanel(&_panel);
+    }
+};
+
+#else
+
 void bsp_backlight(bool on);
 
 class BspLGFX : public lgfx::LGFX_Device {
@@ -39,6 +69,8 @@ public:
         setPanel(&_panel);
     }
 };
+
+#endif
 
 extern BspLGFX lcd;
 BspLGFX lcd;
@@ -105,7 +137,11 @@ void bsp_ui_printf(const char* fmt, ...)
      * 而那行是 EVALUATION.md B2 的判读锚点、B3 逐行 diff 的对照物。
      * 只镜像 bsp_ui_printf：bsp_ui_status() 是 500ms 一次的刷新行，
      * 镜像它会把日志淹掉。 */
+#if defined(BSP_HOST_SIM)
+    printf("%s", buf);
+#else
     Serial.print(buf);
+#endif
 }
 
 void bsp_ui_status(int line, const char* fmt, ...)
