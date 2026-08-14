@@ -7,7 +7,7 @@ things and don't overlap:
 | | covers | boards |
 |---|---|---|
 | **Wokwi** | boot, `bsp_selftest_*`, serial logs, BLE advertising, button/input logic | all 5 |
-| **Native SDL sim** | pixel-accurate UI rendering | `lcd_085` (full board pilot), `amoled_206` (Runner + Racing games only); `touch_lcd_154` is a straightforward repeat, others need refactors first — see [Roadmap](#roadmap--whats-not-done) |
+| **Native SDL sim** | pixel-accurate UI rendering | `lcd_085` (full board pilot), `amoled_206` (Runner, Racing, WiFi setup, Notepad — one feature per sim); `touch_lcd_154` is a straightforward repeat, others need refactors first — see [Roadmap](#roadmap--whats-not-done) |
 
 Neither requires touching a real board. Both produce output as plain files
 (serial logs, screenshots) that an agent can `Read` directly — that's the
@@ -76,39 +76,50 @@ setup and usage. Short version: `pio run -e lcd_085_sim -j 1` then run
 `.pio\build\lcd_085_sim\program.exe` — opens a real window rendering the
 exact same `bsp_ui_*`/`bsp_display_*` code the hardware build uses.
 
-## Native SDL simulators (`amoled_206`, Runner + Racing games)
+## Native SDL simulators (`amoled_206`, four one-feature sims)
 
 See [boards/amoled_206/sim/README.md](../boards/amoled_206/sim/README.md).
-Short version: `pio run -e amoled_206_sim -j 1` then run
-`.pio\build\amoled_206_sim\program.exe` — opens a window running the dino-
-jump Runner game's real physics/collision (`runner_logic.cpp`) and real
-drawing (`ui_pages/runner_page.cpp`); or `pio run -e amoled_206_sim_racing
--j 1` then run `.pio\build\amoled_206_sim_racing\program.exe` for the
-tilt-steered Racing game (`racing_logic.cpp` +
-`ui_pages/racing_page.cpp`, Left/Right arrow keys substituting for
-Cardputer BLE tilt), both extracted out of `interactive_test.cpp` so they
-have no WiFi/BLE/SD/audio/IMU/touch dependency. Unlike `lcd_085`, neither
-is a whole-app simulator — one game page each. No on-screen text (see that
-README for why and what it means in practice). The README also documents
-three jump/collision bugs found and fixed via user playtesting on the
-Runner sim (hitbox wider than the sprite, jump too short for the tallest
-obstacle, and randomized obstacle height instead of the fixed-height/
-ramping-speed convention this genre actually uses) — the Racing game
-reused that fixed-size-obstacle convention from the start.
+Short version: `pio run -e <env> -j 1` then run
+`.pio\build\<env>\program.exe`, for `<env>` in:
+
+- `amoled_206_sim` — dino-jump Runner (`runner_logic.cpp` +
+  `ui_pages/runner_page.cpp`).
+- `amoled_206_sim_racing` — tilt-steered Racing (`racing_logic.cpp` +
+  `ui_pages/racing_page.cpp`, Left/Right arrow keys substitute for
+  Cardputer BLE tilt).
+- `amoled_206_sim_wifi` — WiFi-setup state machine (`wifi_setup_logic.cpp`,
+  a sim-only simplified renderer since the real `render_wifi_modal` still
+  depends on `AmoledButton`; C/F keys substitute for a real connect
+  result).
+- `amoled_206_sim_note` — Notepad buffer (`note_logic.cpp` +
+  `ui_pages/note_page.cpp`, with line wrap).
+
+All four are extracted out of `interactive_test.cpp` so each has no
+WiFi/BLE/SD/audio/IMU/touch dependency beyond what its own feature needs.
+Unlike `lcd_085`, none is a whole-app simulator — one feature page each. No
+on-screen text (see that README for why and what it means in practice).
+The README also documents bugs found and fixed via user playtesting on
+these sims: three in Runner (hitbox wider than the sprite, jump too short
+for the tallest obstacle, randomized obstacle height instead of the
+fixed-height/ramping-speed convention this genre actually uses — Racing
+reused that fixed-size-obstacle convention from the start), and in
+WiFi setup, a password silently wiped before a local submit could use it.
 
 ## Roadmap / what's not done
 
 - **`touch_lcd_154` native sim** — same LovyanGFX/`Panel_sdl` pattern as
   `lcd_085`; repeat the steps in `boards/lcd_085/sim/README.md` against
   `boards/touch_lcd_154/`.
-- **`amoled_206` full-app native sim** — only the Runner and Racing games
-  are covered today. Extending this to the home menu/settings/WiFi pages
-  would need a host stub for `AmoledButton`'s animation code
-  (`ui_widget.cpp`, which calls more `Arduino_GFX` methods than
-  `host_gfx.h` currently implements) plus stand-ins for Arduino
-  `String`/`millis()`/`WiFi`/`SD_MMC`/BLE used throughout
-  `interactive_test.cpp`. Not attempted — the per-game slice
-  was enough to debug the reported bug.
+- **`amoled_206` full-app native sim** — Runner, Racing, WiFi setup, and
+  Notepad are covered today, each as its own one-feature sim. Extending
+  this to a single combined home-menu/settings shell would need a host
+  stub for `AmoledButton`'s animation code (`ui_widget.cpp`, which calls
+  more `Arduino_GFX` methods than `host_gfx.h` currently implements) plus
+  stand-ins for Arduino `millis()`/`WiFi`/`SD_MMC`/BLE used throughout
+  `interactive_test.cpp` (note: `String` is no longer a blocker for the
+  WiFi/Notepad state itself — both were converted to plain `char[]`
+  precisely so they didn't need a `String` stand-in). Not attempted — one
+  sim per feature was enough to debug each reported issue.
 - **`epaper_154` / `geek` native sim** — blocked on a real refactor first:
   both currently interleave raw ESP-IDF/bit-banged SPI calls directly with
   the framebuffer drawing math in the same files, with no "compute buffer"

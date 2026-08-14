@@ -1,3 +1,37 @@
+# [0.18.3] - 2026-08-14
+
+Finish WiFi setup and Notepad — both were previously half-built and stalled in a flash-debug-fatigue loop. Extracted both into host-portable state machines (`wifi_setup_logic.h`/`.cpp`, `note_logic.h`/`.cpp`) with dedicated PC sims, same pattern used for Runner/Racing, plus a small `config.volume.set` UI-sync fix found while auditing which BLE protocol ops actually have on-device feedback.
+
+**Level decision**: PATCH. No pin value, `BSP_HAS_*`, `BSP_CAP_*`, or public `bsp_*` contract changed — `BSP_CAP_INPUT_REMOTE_TEXT`/`BSP_CAP_CONFIG_WIFI`/`BSP_CAP_CONFIG_VOLUME` were already declared 1; this only fixes/completes the logic behind them. `config.brightness.set` stays correctly UNSUPPORTED (see Not Verified / Remaining) — not touched.
+
+### Changed
+
+- `boards/amoled_206/wifi_setup_logic.h`/`.cpp` (new): host-portable WiFi-setup state machine (`wifi_setup_reset`, `wifi_setup_append_char`/`_backspace`, `wifi_setup_set_focus`, `wifi_setup_set_ssid_text`/`_pass_text`, `wifi_setup_begin_connect`, `wifi_setup_on_connect_result`), plain `char[97]` fields instead of Arduino `String`. Replaces the previous `s_wifi_ssid`/`s_wifi_pass`/`s_wifi_field_focus`/`s_wifi_text_event_seen`/`s_wifi_direct_key_seen` loose globals in `interactive_test.cpp` with one `WifiSetupState`.
+- **Bug fix**: `bsp_remote_text_event`'s `wifi.password` branch used to wipe the field (`s_wifi_pass = final ? "" : text`) the instant a BLE `input.text` session arrived with `final=true`, before a later local Enter-triggered submit could use it — silently connecting with an empty password. The field is now only cleared on modal Back, where clearing was already correct and intentional.
+- **New**: WiFi connect-result feedback. `submit_wifi_credentials()` now calls `wifi_setup_begin_connect()` before `WiFi.begin()`; a new `step_wifi_connect()`, ticked once per frame while on the WiFi modal, polls `WiFi.status()` and reports the result via `wifi_setup_on_connect_result()`. `render_wifi_modal()` (`ui_pages.cpp`) gains a status line showing Idle/Connecting/Connected/Failed — previously the modal only showed which input channel was typing, never whether the connect attempt actually succeeded.
+- `boards/amoled_206/note_logic.h`/`.cpp` (new): host-portable Notepad buffer (`note_reset`, `note_append_char`, `note_backspace`, `note_set_text`), `char[161]` instead of `String`.
+- **Bug fix / feature gap**: local Cardputer keys only supported `backspace` on the Notepad page — typing new text required a connected BLE peer sending `input.text`. Added the missing local `char` branch (symmetric with WiFi's existing `append_wifi_char`), so typing on the Cardputer itself now works.
+- `boards/amoled_206/ui_pages/note_page.cpp` (new): `render_note_app()`, extracted out of `ui_pages.cpp` like `render_runner_app()`/`render_racing_app()`, now taking `const char*` instead of `const String&`, plus fixed-width line wrapping (previously a single fixed-position line with no wrap — text past one line was invisible with no way to see it).
+- `lib/ecosystem_ble/ecosystem_ble.cpp` / `boards/amoled_206/interactive_test.cpp`: new weak `bsp_remote_volume_event(uint8_t)` hook, same convention as `bsp_remote_key_event`/`bsp_remote_imu_event`. `handle_config_volume_set()` now calls it instead of `bsp_audio_set_volume()` directly, so a BLE-driven volume change updates the Settings screen's `s_volume` instead of leaving it stale until the next local Left/Right keypress.
+- `platformio.ini` / `boards/amoled_206/sim/`: new `[env:amoled_206_sim_wifi]` + `sim/wifi_sim_main.cpp` (sim-only simplified renderer, since the real `render_wifi_modal` is still `AmoledButton`-based and not host-portable — only the state machine is shared) and `[env:amoled_206_sim_note]` + `sim/note_sim_main.cpp` (reuses the real `render_note_app` unchanged).
+
+### Explicit non-goals this round
+
+- `config.brightness.set` — left UNSUPPORTED. `bsp_display_set_brightness()` is a real no-op pending CO5300 backlight driver wiring, a hardware task unrelated to this round's protocol-logic work.
+- `lib/ecosystem_ble/ecosystem_ble.cpp`'s `AppState`-based WiFi auto-connect on `input.text` final (a second, independent `WiFi.begin()` trigger separate from the board's own submit path) was left alone — real architectural duplication, but touches shared cross-board code, out of scope for an amoled_206-only pass.
+
+### Verification
+
+- `pio run -e amoled_206_sim_wifi -j 1` and `pio run -e amoled_206_sim_note -j 1` built and ran; WiFi field typing/focus/submit and the Idle→Connecting→Connected/Failed states (via the sim's C/F keys) playtested, as did Notepad typing/backspace/wrap.
+- `pio run -e amoled_206_sim -j 1` and `pio run -e amoled_206_sim_racing -j 1` rebuilt clean (no regression from the `ui_pages.h`/`ui_draw_utils.h` changes shared with those sims).
+- `pio run -e amoled_206` passed. RAM/Flash 41.8%/17.3%, up ~0.1%/~2.6KB from the 0.18.2 baseline (new state machines + wrap rendering).
+- `python tools/check_layering.py` and `python tools/check_status_sync.py` both passed.
+
+### Not Verified / Remaining
+
+- No on-device flashing was done in this round. Submitting WiFi credentials against a real AP and confirming the on-screen status reaches Connected, typing a note via the Cardputer's actual local keyboard, and sending a real `config.volume.set` BLE command to confirm the Settings screen updates — none of this has been confirmed on real amoled_206 hardware yet, only on the PC sims.
+- `config.brightness.set` remains genuinely unimplemented (not attempted this round, see non-goals above).
+
 # [0.18.2] - 2026-08-14
 
 Implement the Racing minigame (`AmoledUIPage::RacingApp`) — previously a static text placeholder with no game state and a BLE IMU path (`handle_input_imu()`) that parsed tilt and threw it away.

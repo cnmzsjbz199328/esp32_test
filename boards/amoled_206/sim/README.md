@@ -1,8 +1,8 @@
-# amoled_206 desktop simulators (env:amoled_206_sim, env:amoled_206_sim_racing)
+# amoled_206 desktop simulators (env:amoled_206_sim*)
 
-Two separate SDL-window sims, one per minigame, each running the real
-physics/collision and drawing code the hardware build uses instead of the
-CO5300 AMOLED panel:
+Four separate SDL-window sims, one per feature, each running the real
+logic and drawing code the hardware build uses instead of the CO5300
+AMOLED panel:
 
 - **`amoled_206_sim`** — dino-jump Runner
   (`boards/amoled_206/runner_logic.cpp` +
@@ -14,22 +14,38 @@ CO5300 AMOLED panel:
   substitute for the Cardputer's BLE tilt input (held = fixed tilt
   magnitude, released = neutral). Use this to iterate on steering/spawn
   tuning without a real Cardputer connected over BLE.
+- **`amoled_206_sim_wifi`** — WiFi-setup state machine
+  (`boards/amoled_206/wifi_setup_logic.cpp`, rendered by a sim-only
+  simplified panel in `sim/wifi_sim_main.cpp` — real hardware keeps its
+  own `AmoledButton`-based `render_wifi_modal` in `ui_pages.cpp`, not
+  reused here, since that render function is still `AmoledButton`/
+  `Palette`-dependent and not host-portable; only the *state machine* is
+  shared). Type to enter SSID/password, Tab to switch fields, Enter to
+  submit. Since a PC can't do a real WiFi association, while the state is
+  `Connecting` press **C**/**F** to simulate a connect success/failure —
+  everything else (field text, focus, the Idle/Connecting/Connected/Failed
+  states themselves) is the real logic, not a mock.
+- **`amoled_206_sim_note`** — Notepad buffer
+  (`boards/amoled_206/note_logic.cpp` +
+  `boards/amoled_206/ui_pages/note_page.cpp`, wrap included). Type to enter
+  text (SDL text input substitutes for the Cardputer's local
+  `input.key` char events), Backspace to delete.
 
-**Scope: one game each.** Neither is a full-app simulator — the home menu,
-settings, WiFi, audio, IMU, touch, and BLE parts of `interactive_test.cpp`
-are not built or runnable here. See `docs/PC_SIMULATION.md` for why (that
-file's global-state UI machine is not practically portable to host; each
-game was split out specifically because its logic and rendering were
-self-contained enough to extract).
+**Scope: one feature each.** None of these are a full-app simulator — the
+home menu, settings shell, audio, IMU, touch, and BLE parts of
+`interactive_test.cpp` are not built or runnable here. See
+`docs/PC_SIMULATION.md` for why (that file's global-state UI machine is not
+practically portable to host; each feature was split out specifically
+because its logic and rendering were self-contained enough to extract).
 
 ## One-time setup (Windows / MSYS2)
 
 Same SDL2 requirement as the `lcd_085` sim — see
 [boards/lcd_085/sim/README.md](../../lcd_085/sim/README.md) for the
-`pacman -S mingw-w64-x86_64-SDL2` step. Both `[env:amoled_206_sim]` and
-`[env:amoled_206_sim_racing]` in `platformio.ini` point at
-`C:/msys64/mingw64/include/SDL2` and `C:/msys64/mingw64/lib`; edit those
-paths if your MSYS2 install lives elsewhere.
+`pacman -S mingw-w64-x86_64-SDL2` step. All four `[env:amoled_206_sim*]`
+entries in `platformio.ini` point at `C:/msys64/mingw64/include/SDL2` and
+`C:/msys64/mingw64/lib`; edit those paths if your MSYS2 install lives
+elsewhere.
 
 Building via PlatformIO from a plain `bash`/git-bash shell has been seen to
 fail `cc1plus`/the assembler silently (exit 1, zero stderr) even though
@@ -55,6 +71,20 @@ pio run -e amoled_206_sim_racing -j 1
 .\.pio\build\amoled_206_sim_racing\program.exe
 ```
 
+WiFi setup:
+
+```powershell
+pio run -e amoled_206_sim_wifi -j 1
+.\.pio\build\amoled_206_sim_wifi\program.exe
+```
+
+Notepad:
+
+```powershell
+pio run -e amoled_206_sim_note -j 1
+.\.pio\build\amoled_206_sim_note\program.exe
+```
+
 `-j 1` for the same reason as `lcd_085_sim`: parallel MinGW/SCons builds
 are flaky on this toolchain, not a code issue.
 
@@ -63,6 +93,13 @@ Runner controls: **Space / Enter / Up** = jump (or restart after a crash),
 
 Racing controls: **Left / Right** (held) = steer, **Space / Enter** =
 start/retry, **Esc** or closing the window = exit.
+
+WiFi setup controls: type to enter text, **Tab** = switch SSID/Password
+field, **Enter** = submit (begin connect), **C** / **F** while Connecting =
+simulate connect success/failure, **Esc** or closing the window = exit.
+
+Notepad controls: type to enter text, **Backspace** = delete, **Esc** or
+closing the window = exit.
 
 ## Known limitation: no on-screen text
 
@@ -106,9 +143,29 @@ ignore the radius argument) — cosmetic only, doesn't affect hitboxes.
   loop, Left/Right key down/up → a held `tilt_ax` value fed to
   `racing_set_tilt()`, `racing_step()` each tick,
   `render_racing_app()` when a redraw is needed.
+- `boards/amoled_206/wifi_setup_logic.h`/`.cpp` — the WiFi-setup state
+  machine (`wifi_setup_reset`, `wifi_setup_append_char`/`_backspace`,
+  `wifi_setup_set_focus`, `wifi_setup_set_ssid_text`/`_pass_text`,
+  `wifi_setup_begin_connect`, `wifi_setup_on_connect_result`), plain
+  `char[]` fields instead of Arduino `String` so it has zero Arduino/BSP
+  dependency. Unlike Runner/Racing, the real board's `render_wifi_modal`
+  (in `ui_pages.cpp`) was **not** made host-portable — it's still
+  `AmoledButton`/`Palette`-based and unchanged in shape, just now reads
+  from `WifiSetupState`'s `char*` fields instead of `String&`. The sim
+  gets its own simplified renderer (`render_wifi_sim` inside
+  `sim/wifi_sim_main.cpp`) built from `ui_draw_utils.h` primitives
+  directly. Only the state machine is shared between hardware and sim,
+  not the on-screen look.
+- `boards/amoled_206/note_logic.h`/`.cpp` — the Notepad buffer
+  (`note_reset`, `note_append_char`, `note_backspace`, `note_set_text`),
+  same `char[]`-based shape. `boards/amoled_206/ui_pages/note_page.cpp` —
+  `render_note_app()`, extracted out of `ui_pages.cpp` the same way as
+  Runner/Racing, now taking `const char*` instead of `const String&` so it
+  compiles for both targets unchanged, plus fixed-width line wrapping
+  (previously a single fixed-position line with no wrap).
 - `[env:amoled_206]` (real hardware) excludes `boards/amoled_206/sim/` from
-  its `build_src_filter` — don't remove that exclusion, or `sim_main.cpp`'s/
-  `racing_sim_main.cpp`'s `main()` collides with Arduino's.
+  its `build_src_filter` — don't remove that exclusion, or any of the four
+  sim `main()` functions collides with Arduino's.
 
 ## Jump/collision bug: found and fixed via user playtesting on the sim
 

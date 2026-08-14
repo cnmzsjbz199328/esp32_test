@@ -23,6 +23,7 @@ extern "C" {
 __attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
 __attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text, bool final) {}
 __attribute__((weak)) void bsp_remote_imu_event(int16_t ax, int16_t ay, int16_t az) {}
+__attribute__((weak)) void bsp_remote_volume_event(uint8_t volume) {}
 __attribute__((weak)) void bsp_app_state_json(JsonObject& app) {}
 __attribute__((weak)) void bsp_text_prompt_state(JsonObject& state) {}
 }
@@ -582,7 +583,7 @@ void handle_config_volume_set(uint32_t rid, JsonDocument& request)
     }
 #if defined(BSP_CAP_CONFIG_VOLUME) && BSP_CAP_CONFIG_VOLUME
     ecp::settings::set_volume(static_cast<uint8_t>(vol));
-    bsp_audio_set_volume(vol);
+    bsp_remote_volume_event(static_cast<uint8_t>(vol));
 #if BSP_HAS_DISPLAY
     bsp_ui_printf("[AUDIO] Volume set: %d%%\n", vol);
     bsp_ui_flush();

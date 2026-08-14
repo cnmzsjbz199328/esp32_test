@@ -1,5 +1,7 @@
 #include "ui_pages.h"
 
+#include <string.h>
+
 #include "ui_draw_utils.h"
 #include "ui_fonts.h"
 #include "ui_icons.h"
@@ -16,20 +18,22 @@ void set_wifi_focus(AmoledButton fields[2], int field_focus, bool immediate)
 }
 
 void render_wifi_modal(Arduino_GFX& gfx, Palette& palette, AmoledButton fields[2],
-                       String& ssid, const String& pass, int field_focus,
-                       bool& widgets_ready, bool text_event_seen, bool direct_key_seen)
+                       const char* ssid, const char* pass, int field_focus,
+                       bool& widgets_ready, bool text_event_seen, bool direct_key_seen,
+                       WifiConnectStatus connect_status)
 {
     ui_text(gfx, 12, 48, "WiFi Setup", YELLOW, FONT_TITLE);
     gfx.fillRoundRect(10, 64, gfx.width() - 20, 180, 10, c565(gfx, 17, 24, 39));
     gfx.drawRoundRect(10, 64, gfx.width() - 20, 180, 10, c565(gfx, 56, 189, 248));
 
     char masked_pass[48];
-    const size_t mask_len = min((size_t)pass.length(), sizeof(masked_pass) - 1);
+    const size_t pass_len = strlen(pass);
+    const size_t mask_len = pass_len < sizeof(masked_pass) - 1 ? pass_len : sizeof(masked_pass) - 1;
     for (size_t i = 0; i < mask_len; i++) masked_pass[i] = '*';
     masked_pass[mask_len] = '\0';
 
     fields[0].configure(20, 82, gfx.width() - 40, 48, "SSID Field",
-                        ssid.c_str(), &ICON_WIFI, &palette);
+                        ssid, &ICON_WIFI, &palette);
     fields[1].configure(20, 138, gfx.width() - 40, 48, "Password Field",
                         mask_len > 0 ? masked_pass : "(empty)", &ICON_GEAR, &palette);
     widgets_ready = true;
@@ -43,8 +47,28 @@ void render_wifi_modal(Arduino_GFX& gfx, Palette& palette, AmoledButton fields[2
                                   (direct_key_seen ? c565(gfx, 245, 158, 11) :
                                                      c565(gfx, 148, 163, 184));
     ui_pixel_text(gfx, 20, 202, status, status_color, c565(gfx, 17, 24, 39));
-    ui_pixel_text(gfx, 20, 220, "Cardputer / BLE keyboard...", c565(gfx, 148, 163, 184),
-                  c565(gfx, 17, 24, 39));
+
+    const char* connect_text;
+    uint16_t connect_color;
+    switch (connect_status) {
+        case WifiConnectStatus::Connecting:
+            connect_text = "Connect: connecting...";
+            connect_color = c565(gfx, 245, 158, 11);
+            break;
+        case WifiConnectStatus::Connected:
+            connect_text = "Connect: connected";
+            connect_color = c565(gfx, 52, 211, 153);
+            break;
+        case WifiConnectStatus::Failed:
+            connect_text = "Connect: failed, Enter to retry";
+            connect_color = c565(gfx, 248, 113, 113);
+            break;
+        default:
+            connect_text = "Connect: idle (Enter to submit)";
+            connect_color = c565(gfx, 148, 163, 184);
+            break;
+    }
+    ui_pixel_text(gfx, 20, 220, connect_text, connect_color, c565(gfx, 17, 24, 39));
     ui_pixel_text(gfx, 12, 276, "Up/Down Field   Esc Back", c565(gfx, 148, 163, 184));
 }
 
@@ -96,15 +120,6 @@ void render_touch_test(Arduino_GFX& gfx)
 
     text(gfx, 25, 240, "Tap anywhere to test click!", WHITE);
     text(gfx, 12, 276, "[Esc / Tap Top Bar] Exit Test", c565(gfx, 148, 163, 184));
-}
-
-void render_note_app(Arduino_GFX& gfx, const String& note_text)
-{
-    text(gfx, 12, 32, "Notepad App", YELLOW, 2);
-    gfx.fillRoundRect(10, 64, gfx.width() - 20, 180, 10, c565(gfx, 17, 24, 39));
-    gfx.drawRoundRect(10, 64, gfx.width() - 20, 180, 10, c565(gfx, 56, 189, 248));
-    text(gfx, 20, 80, note_text.isEmpty() ? "Type on keyboard..." : note_text.c_str(), WHITE);
-    text(gfx, 12, 276, "[Esc] Exit to Home", c565(gfx, 148, 163, 184));
 }
 
 }  // namespace pages
