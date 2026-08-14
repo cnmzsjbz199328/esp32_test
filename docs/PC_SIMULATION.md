@@ -7,7 +7,7 @@ things and don't overlap:
 | | covers | boards |
 |---|---|---|
 | **Wokwi** | boot, `bsp_selftest_*`, serial logs, BLE advertising, button/input logic | all 5 |
-| **Native SDL sim** | pixel-accurate UI rendering | `lcd_085` only (pilot); `touch_lcd_154` is a straightforward repeat, others need refactors first — see [Roadmap](#roadmap--whats-not-done) |
+| **Native SDL sim** | pixel-accurate UI rendering | `lcd_085` (full board pilot), `amoled_206` (Runner game only); `touch_lcd_154` is a straightforward repeat, others need refactors first — see [Roadmap](#roadmap--whats-not-done) |
 
 Neither requires touching a real board. Both produce output as plain files
 (serial logs, screenshots) that an agent can `Read` directly — that's the
@@ -76,18 +76,33 @@ setup and usage. Short version: `pio run -e lcd_085_sim -j 1` then run
 `.pio\build\lcd_085_sim\program.exe` — opens a real window rendering the
 exact same `bsp_ui_*`/`bsp_display_*` code the hardware build uses.
 
+## Native SDL simulator (`amoled_206`, Runner game only)
+
+See [boards/amoled_206/sim/README.md](../boards/amoled_206/sim/README.md).
+Short version: `pio run -e amoled_206_sim -j 1` then run
+`.pio\build\amoled_206_sim\program.exe` — opens a window running the dino-
+jump game's real physics/collision (`runner_logic.cpp`) and real drawing
+(`ui_pages/runner_page.cpp`), extracted out of `interactive_test.cpp` so
+they have no WiFi/BLE/SD/audio/IMU/touch dependency. Unlike `lcd_085`,
+this is **not** a whole-app simulator — only the Runner page. No on-screen
+text (see that README for why and what it means in practice). The README
+also documents three jump/collision bugs found and fixed via user
+playtesting on the sim (hitbox wider than the sprite, jump too short for
+the tallest obstacle, and randomized obstacle height instead of the
+fixed-height/ramping-speed convention this genre actually uses).
+
 ## Roadmap / what's not done
 
 - **`touch_lcd_154` native sim** — same LovyanGFX/`Panel_sdl` pattern as
   `lcd_085`; repeat the steps in `boards/lcd_085/sim/README.md` against
   `boards/touch_lcd_154/`.
-- **`amoled_206` native sim** — this board uses Arduino_GFX, not
-  LovyanGFX, and has no bundled SDL backend. Needs a custom host canvas
-  shim so `ui_pages.cpp`'s `render_*(Arduino_GFX&, ...)` functions can draw
-  somewhere on the desktop, plus stubs for Arduino `String`/`millis()` used
-  in `ui_widget.cpp`'s button-animation code. This is the board the
-  dino-jump runner game lives on — it's the one that would benefit most,
-  and is the natural next step if UI iteration on that game is the goal.
+- **`amoled_206` full-app native sim** — only the Runner game is covered
+  today. Extending this to the home menu/settings/WiFi pages would need a
+  host stub for `AmoledButton`'s animation code (`ui_widget.cpp`, which
+  calls more `Arduino_GFX` methods than `host_gfx.h` currently implements)
+  plus stand-ins for Arduino `String`/`millis()`/`WiFi`/`SD_MMC`/BLE used
+  throughout `interactive_test.cpp`. Not attempted — the Runner-only slice
+  was enough to debug the reported bug.
 - **`epaper_154` / `geek` native sim** — blocked on a real refactor first:
   both currently interleave raw ESP-IDF/bit-banged SPI calls directly with
   the framebuffer drawing math in the same files, with no "compute buffer"

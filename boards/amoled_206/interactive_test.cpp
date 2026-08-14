@@ -14,6 +14,7 @@
 #include "ui_widget.h"
 #include "ui_draw_utils.h"
 #include "ui_pages/ui_pages.h"
+#include "runner_logic.h"
 
 #include <SD_MMC.h>
 #include <ArduinoJson.h>
@@ -147,66 +148,7 @@ static const char* s_settings_descs[5] = {
     "HW diagnostics",
 };
 
-struct RunnerState {
-    bool playing;
-    bool game_over;
-    bool needs_full_redraw;
-    uint32_t last_step_ms;
-    uint32_t score;
-    uint32_t best_score;
-    uint32_t rng;
-    float dino_y;
-    float dino_vy;
-    float obstacle_x;
-    int obstacle_w;
-    int obstacle_h;
-    float speed;
-};
-
 static RunnerState s_runner = {};
-
-static uint32_t runner_rand(void)
-{
-    s_runner.rng = s_runner.rng * 1664525UL + 1013904223UL;
-    return s_runner.rng;
-}
-
-static void runner_spawn_obstacle(void)
-{
-    s_runner.obstacle_x = 250.0f + (float)(runner_rand() % 58);
-    s_runner.obstacle_w = 12 + (int)(runner_rand() % 8);
-    s_runner.obstacle_h = 24 + (int)(runner_rand() % 18);
-}
-
-static void runner_reset(bool start_playing)
-{
-    s_runner.playing = start_playing;
-    s_runner.game_over = false;
-    s_runner.needs_full_redraw = true;
-    s_runner.last_step_ms = millis();
-    s_runner.score = 0;
-    if (s_runner.rng == 0) s_runner.rng = millis() ^ 0xA2065EEDUL;
-    s_runner.dino_y = 188.0f;
-    s_runner.dino_vy = 0.0f;
-    s_runner.speed = 96.0f;
-    runner_spawn_obstacle();
-}
-
-static void runner_jump(void)
-{
-    const float ground_dino_y = 188.0f;
-    if (s_runner.game_over) {
-        runner_reset(true);
-        return;
-    }
-    if (!s_runner.playing) {
-        s_runner.playing = true;
-        s_runner.last_step_ms = millis();
-    }
-    if (s_runner.dino_y >= ground_dino_y - 0.5f) {
-        s_runner.dino_vy = -235.0f;
-    }
-}
 
 extern "C" void bsp_app_state_json(JsonObject& app) {
     app["page"] = (int)s_ui_page;
@@ -598,46 +540,7 @@ static bool step_runner_app(void)
         render_amoled_ui();
         return true;
     }
-    if (now - s_runner.last_step_ms < 33) return false;
-
-    float dt = (now - s_runner.last_step_ms) / 1000.0f;
-    s_runner.last_step_ms = now;
-    if (dt > 0.08f) dt = 0.08f;
-
-    const float ground_dino_y = 188.0f;
-    if (s_runner.playing && !s_runner.game_over) {
-        s_runner.dino_vy += 720.0f * dt;
-        s_runner.dino_y += s_runner.dino_vy * dt;
-        if (s_runner.dino_y > ground_dino_y) {
-            s_runner.dino_y = ground_dino_y;
-            s_runner.dino_vy = 0.0f;
-        }
-
-        s_runner.speed += 3.5f * dt;
-        s_runner.obstacle_x -= s_runner.speed * dt;
-        if (s_runner.obstacle_x + s_runner.obstacle_w < -6.0f) {
-            s_runner.score += 10;
-            runner_spawn_obstacle();
-        }
-
-        const int dino_x = 34;
-        const int dino_y = (int)s_runner.dino_y;
-        const int dino_w = 28;
-        const int dino_h = 32;
-        const int obstacle_x = (int)s_runner.obstacle_x;
-        const int obstacle_y = 220 - s_runner.obstacle_h;
-        const bool hit = dino_x + dino_w - 4 > obstacle_x &&
-                         dino_x + 4 < obstacle_x + s_runner.obstacle_w &&
-                         dino_y + dino_h > obstacle_y + 2 &&
-                         dino_y + 2 < 220;
-        if (hit) {
-            s_runner.game_over = true;
-            s_runner.playing = false;
-            if (s_runner.score > s_runner.best_score) s_runner.best_score = s_runner.score;
-        } else {
-            s_runner.score += 1;
-        }
-    }
+    if (!runner_step(s_runner, now)) return false;
 
     amoled_ui::pages::render_runner_app(*gfx, (int)s_runner.dino_y,
                                         (int)s_runner.obstacle_x, s_runner.obstacle_w,
@@ -752,7 +655,7 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         else if (strcmp(key, "enter") == 0) {
             if (s_home_focus == 0) s_ui_page = AmoledUIPage::Settings;
             else if (s_home_focus == 1) {
-                runner_reset(false);
+                runner_reset(s_runner, false, millis());
                 s_ui_page = AmoledUIPage::RunnerApp;
             }
             else if (s_home_focus == 2) s_ui_page = AmoledUIPage::RacingApp;
@@ -795,7 +698,7 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         }
     } else if (s_ui_page == AmoledUIPage::RunnerApp) {
         if (strcmp(key, "enter") == 0 || strcmp(key, "space") == 0 || strcmp(key, "up") == 0) {
-            runner_jump();
+            runner_jump(s_runner, millis());
             force_redraw = true;
         } else if (strcmp(key, "back") == 0) {
             s_ui_page = AmoledUIPage::Home;

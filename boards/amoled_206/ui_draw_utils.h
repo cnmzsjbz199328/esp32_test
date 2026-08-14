@@ -4,7 +4,11 @@
 // interactive_test.cpp (implicit global gfx) and ui_pages/*.cpp (explicit gfx param)
 // draw through one implementation instead of maintaining parallel copies.
 
+#if defined(BSP_HOST_SIM)
+#include "host_gfx.h"
+#else
 #include "Arduino_GFX_Library.h"
+#endif
 
 namespace amoled_ui {
 
