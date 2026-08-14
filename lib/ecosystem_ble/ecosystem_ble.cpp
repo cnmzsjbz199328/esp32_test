@@ -22,6 +22,7 @@ bool bsp_charge_raw(void);
 extern "C" {
 __attribute__((weak)) void bsp_remote_key_event(const char* key, const char* event, const char* char_val) {}
 __attribute__((weak)) void bsp_remote_text_event(const char* session, const char* text, bool final) {}
+__attribute__((weak)) void bsp_remote_imu_event(int16_t ax, int16_t ay, int16_t az) {}
 __attribute__((weak)) void bsp_app_state_json(JsonObject& app) {}
 __attribute__((weak)) void bsp_text_prompt_state(JsonObject& state) {}
 }
@@ -520,6 +521,10 @@ void handle_input_imu(uint32_t rid, JsonDocument& request)
         return;
     }
 #if defined(BSP_CAP_INPUT_REMOTE_IMU) && BSP_CAP_INPUT_REMOTE_IMU
+    const int16_t ax = (int16_t)(int)request["ax"];
+    const int16_t ay = (int16_t)(int)request["ay"];
+    const int16_t az = (int16_t)(int)request["az"];
+    bsp_remote_imu_event(ax, ay, az);
     notify_empty_ok(rid);
 #else
     notify_response(rid, false, ecp::CODE_UNSUPPORTED, ecp::OP_INPUT_IMU);

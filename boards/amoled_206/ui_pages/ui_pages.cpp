@@ -98,14 +98,6 @@ void render_touch_test(Arduino_GFX& gfx)
     text(gfx, 12, 276, "[Esc / Tap Top Bar] Exit Test", c565(gfx, 148, 163, 184));
 }
 
-void render_racing_app(Arduino_GFX& gfx)
-{
-    text(gfx, 12, 32, "Racing Demo", MAGENTA, 2);
-    text(gfx, 12, 120, "Receiving Cardputer IMU", WHITE, 2);
-    text(gfx, 12, 160, "Tilt steering active...", c565(gfx, 52, 211, 153));
-    text(gfx, 12, 276, "[Esc] Exit to Home", c565(gfx, 148, 163, 184));
-}
-
 void render_note_app(Arduino_GFX& gfx, const String& note_text)
 {
     text(gfx, 12, 32, "Notepad App", YELLOW, 2);

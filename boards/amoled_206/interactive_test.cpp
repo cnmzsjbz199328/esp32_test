@@ -15,6 +15,7 @@
 #include "ui_draw_utils.h"
 #include "ui_pages/ui_pages.h"
 #include "runner_logic.h"
+#include "racing_logic.h"
 
 #include <SD_MMC.h>
 #include <ArduinoJson.h>
@@ -149,6 +150,31 @@ static const char* s_settings_descs[5] = {
 };
 
 static RunnerState s_runner = {};
+static RacingState s_racing = {};
+
+// Latest tilt sample from bsp_remote_imu_event (BLE from a connected
+// Cardputer), with a timestamp so stale/absent data (no Cardputer
+// connected) reads as neutral instead of a stuck last value.
+static int16_t s_imu_tilt_ax = 0;
+static uint32_t s_imu_tilt_ms = 0;
+// Keyboard steering fallback: a left/right press sets a short-lived
+// override so the desktop sim and hardware without a connected Cardputer
+// still work, same idea as Runner accepting Space/Enter as jump.
+static int16_t s_key_tilt_ax = 0;
+static uint32_t s_key_tilt_expire_ms = 0;
+
+extern "C" void bsp_remote_imu_event(int16_t ax, int16_t ay, int16_t az) {
+    (void)ay;
+    (void)az;
+    s_imu_tilt_ax = ax;
+    s_imu_tilt_ms = millis();
+}
+
+static int16_t current_racing_tilt(uint32_t now) {
+    if (now < s_key_tilt_expire_ms) return s_key_tilt_ax;
+    if (s_imu_tilt_ms != 0 && now - s_imu_tilt_ms < 1000) return s_imu_tilt_ax;
+    return 0;
+}
 
 extern "C" void bsp_app_state_json(JsonObject& app) {
     app["page"] = (int)s_ui_page;
@@ -159,6 +185,13 @@ extern "C" void bsp_app_state_json(JsonObject& app) {
         runner["best"] = s_runner.best_score;
         runner["playing"] = s_runner.playing;
         runner["game_over"] = s_runner.game_over;
+    }
+    if (s_ui_page == AmoledUIPage::RacingApp) {
+        JsonObject racing = app["racing"].to<JsonObject>();
+        racing["score"] = s_racing.score;
+        racing["best"] = s_racing.best_score;
+        racing["playing"] = s_racing.playing;
+        racing["game_over"] = s_racing.game_over;
     }
 }
 
@@ -550,6 +583,29 @@ static bool step_runner_app(void)
     return true;
 }
 
+static bool step_racing_app(void)
+{
+    Arduino_GFX* gfx = bsp_amoled_gfx();
+    if (!gfx || s_ui_page != AmoledUIPage::RacingApp) return false;
+
+    const uint32_t now = millis();
+    if (s_racing.needs_full_redraw) {
+        s_racing.needs_full_redraw = false;
+        render_amoled_ui();
+        return true;
+    }
+    racing_set_tilt(s_racing, current_racing_tilt(now));
+    if (!racing_step(s_racing, now)) return false;
+
+    amoled_ui::pages::render_racing_app(*gfx, (int)s_racing.car_x,
+                                        (int)s_racing.obstacle_x, (int)s_racing.obstacle_y,
+                                        s_racing.obstacle_w, s_racing.obstacle_h,
+                                        s_racing.score, s_racing.best_score,
+                                        s_racing.playing, s_racing.game_over,
+                                        (now / 120) % 2 == 0);
+    return true;
+}
+
 static void render_amoled_ui(void)
 {
     Arduino_GFX* gfx = bsp_amoled_gfx();
@@ -617,7 +673,12 @@ static void render_amoled_ui(void)
                                             s_runner.best_score, s_runner.playing,
                                             s_runner.game_over, (millis() / 120) % 2 == 0);
     } else if (s_ui_page == AmoledUIPage::RacingApp) {
-        amoled_ui::pages::render_racing_app(*gfx);
+        amoled_ui::pages::render_racing_app(*gfx, (int)s_racing.car_x,
+                                            (int)s_racing.obstacle_x, (int)s_racing.obstacle_y,
+                                            s_racing.obstacle_w, s_racing.obstacle_h,
+                                            s_racing.score, s_racing.best_score,
+                                            s_racing.playing, s_racing.game_over,
+                                            (millis() / 120) % 2 == 0);
     } else if (s_ui_page == AmoledUIPage::NoteApp) {
         amoled_ui::pages::render_note_app(*gfx, s_note_text);
     }
@@ -658,7 +719,10 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
                 runner_reset(s_runner, false, millis());
                 s_ui_page = AmoledUIPage::RunnerApp;
             }
-            else if (s_home_focus == 2) s_ui_page = AmoledUIPage::RacingApp;
+            else if (s_home_focus == 2) {
+                racing_reset(s_racing, false, millis());
+                s_ui_page = AmoledUIPage::RacingApp;
+            }
             else if (s_home_focus == 3) {
                 s_ui_page = AmoledUIPage::NoteApp;
                 ecp_ble_notify_state_now();  // let peer open the text session without waiting for the periodic tick
@@ -700,6 +764,19 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         if (strcmp(key, "enter") == 0 || strcmp(key, "space") == 0 || strcmp(key, "up") == 0) {
             runner_jump(s_runner, millis());
             force_redraw = true;
+        } else if (strcmp(key, "back") == 0) {
+            s_ui_page = AmoledUIPage::Home;
+        }
+    } else if (s_ui_page == AmoledUIPage::RacingApp) {
+        if (strcmp(key, "enter") == 0 || strcmp(key, "space") == 0) {
+            if (!s_racing.playing) racing_reset(s_racing, true, millis());
+            force_redraw = true;
+        } else if (strcmp(key, "left") == 0) {
+            s_key_tilt_ax = -600;
+            s_key_tilt_expire_ms = millis() + 200;
+        } else if (strcmp(key, "right") == 0) {
+            s_key_tilt_ax = 600;
+            s_key_tilt_expire_ms = millis() + 200;
         } else if (strcmp(key, "back") == 0) {
             s_ui_page = AmoledUIPage::Home;
         }
@@ -2027,6 +2104,17 @@ void bsp_interactive_test_step(void)
             render_amoled_ui();
         } else {
             step_runner_app();
+        }
+        return;
+    }
+
+    if (s_ui_page == AmoledUIPage::RacingApp) {
+        if (s_need_redraw) {
+            s_need_redraw = false;
+            s_racing.needs_full_redraw = false;
+            render_amoled_ui();
+        } else {
+            step_racing_app();
         }
         return;
     }

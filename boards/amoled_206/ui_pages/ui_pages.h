@@ -29,8 +29,11 @@ void render_runner_app(Arduino_GFX& gfx, int dino_y, int obstacle_x, int obstacl
                        int obstacle_h, uint32_t score, uint32_t best_score,
                        bool playing, bool game_over, bool blink);
 
+void render_racing_app(Arduino_GFX& gfx, int car_x, int obstacle_x, int obstacle_y,
+                       int obstacle_w, int obstacle_h, uint32_t score, uint32_t best_score,
+                       bool playing, bool game_over, bool blink);
+
 #if !defined(BSP_HOST_SIM)
-void render_racing_app(Arduino_GFX& gfx);
 void render_note_app(Arduino_GFX& gfx, const String& note_text);
 #endif
 

@@ -1,3 +1,27 @@
+# [0.18.2] - 2026-08-14
+
+Implement the Racing minigame (`AmoledUIPage::RacingApp`) — previously a static text placeholder with no game state and a BLE IMU path (`handle_input_imu()`) that parsed tilt and threw it away.
+
+**Level decision**: PATCH. No pin value, `BSP_HAS_*`, `BSP_CAP_*`, or public `bsp_*` contract (`lib/bsp_api/`) changed — `BSP_CAP_INPUT_REMOTE_IMU` was already declared 1 since an earlier release; this only makes the data path behind it do something. The new `bsp_remote_imu_event()` hook follows the same weak-symbol convention as the pre-existing `bsp_remote_key_event()`/`bsp_remote_text_event()` (declared in `lib/ecosystem_ble/ecosystem_ble.cpp`, not in `lib/bsp_api/`), so it isn't a versioned-contract addition either.
+
+### Changed
+
+- `lib/ecosystem_ble/ecosystem_ble.cpp`: `handle_input_imu()` now forwards `ax/ay/az` to a new weak `bsp_remote_imu_event(int16_t, int16_t, int16_t)` hook before ACKing, mirroring `handle_input_key()` → `bsp_remote_key_event()`.
+- `boards/amoled_206/racing_logic.h`/`.cpp` (new): host-portable lane-dodge state/physics (`racing_reset`, `racing_set_tilt`, `racing_step`), same shape as `runner_logic.h`/`.cpp` — steering axis instead of jump physics, fixed obstacle size with speed as the only difficulty ramp (reusing the lesson from the Runner collision bugfix in 0.17.x).
+- `boards/amoled_206/ui_pages/racing_page.cpp` (new): `render_racing_app()`, extracted the same way `render_runner_app()` was, so it compiles standalone for the host sim.
+- `boards/amoled_206/interactive_test.cpp`: defines `bsp_remote_imu_event()`, storing the latest tilt with a timestamp so stale/absent data (no Cardputer connected) reads as neutral; owns `s_racing`; Home→RacingApp entry resets it; a dedicated per-frame branch steers/steps/redraws; `back` returns to Home; `left`/`right` key presses are a short-lived steering fallback for hardware without a connected Cardputer and for local keyboard testing.
+- `platformio.ini` / `boards/amoled_206/sim/`: new `[env:amoled_206_sim_racing]` + `sim/racing_sim_main.cpp`, mirroring `[env:amoled_206_sim]` — Left/Right arrow keys (held) substitute for Cardputer tilt.
+
+### Verification
+
+- `pio run -e amoled_206_sim_racing -j 1` built and ran; steering/collision/score playtested via arrow-key tilt substitution.
+- `pio run -e amoled_206` passed. RAM/Flash 41.7%/17.3%, unchanged from the 0.18.1 baseline (within noise).
+- `python tools/check_layering.py` and `python tools/check_status_sync.py` both passed.
+
+### Not Verified / Remaining
+
+- No on-device flashing was done in this round. A connected Cardputer's real BLE tilt stream (TAB to enable IMU streaming) actually steering the car has not been confirmed on real amoled_206 hardware — only the arrow-key substitute path in the sim was playtested.
+
 # [0.18.1] - 2026-08-12
 
 Implement the next amoled_206 menu UI refactor step from `docs/UI_REFACTOR_PLAN.md` phase 2.
