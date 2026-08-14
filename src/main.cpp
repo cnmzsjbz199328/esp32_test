@@ -2,8 +2,7 @@
 #include <esp_task_wdt.h>
 #include "bsp.h"
 #if !(defined(BSP_AUDIO_PIPELINE_APP) && BSP_AUDIO_PIPELINE_APP)
-#define ECOSYSTEM_BLE_HEADER "ecosystem_ble.h"
-#include ECOSYSTEM_BLE_HEADER
+#include "ecosystem_ble.h"
 #endif
 
 // 板级可选能力声明（bsp.h 未收录的部分，供 main 组合）
