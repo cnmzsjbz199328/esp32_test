@@ -13,7 +13,7 @@
 
 #define BSP_HAS_DISPLAY         1
 #define BSP_HAS_BACKLIGHT       0
-#define BSP_DISPLAY_BOOT_CALIBRATION 0
+#define BSP_DISPLAY_BOOT_CALIBRATION 1
 #define BSP_UI_REALTIME         1
 // v0.6.0：补入 FT3168 最小 bsp_touch_* 轮询接口后置 1；v0.7.0 实机确认坐标跟手与 TP_INT。
 #define BSP_HAS_TOUCH           1

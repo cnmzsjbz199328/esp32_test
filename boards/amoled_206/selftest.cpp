@@ -48,7 +48,13 @@ void test_i2c_pre_power(void)
     bool has_axp = (strstr(s_i2c_pre_scan, "34") != NULL);
 
     if (!has_axp) {
-        bsp_selftest_report(BSP_SELFTEST_FAIL, "I2C", "0x34 (AXP2101) 缺失，I2C总线不通 [%s]", s_i2c_pre_scan);
+        pinMode(BSP_PIN_I2C_SDA, INPUT_PULLUP);
+        pinMode(BSP_PIN_I2C_SCL, INPUT_PULLUP);
+        delay(2);
+        const int sda = digitalRead(BSP_PIN_I2C_SDA);
+        const int scl = digitalRead(BSP_PIN_I2C_SCL);
+        bsp_selftest_report(BSP_SELFTEST_FAIL, "I2C", "0x34 missing scan[%s] SDA=%d SCL=%d",
+                            s_i2c_pre_scan, sda, scl);
     } else {
         bsp_selftest_report(BSP_SELFTEST_PASS, "I2C", "预扫 %d 器件: %s", found, s_i2c_pre_scan);
     }
