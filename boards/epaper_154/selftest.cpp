@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <driver/i2c.h>
 #include <driver/gpio.h>
+#include <esp_task_wdt.h>
 
 #include "bsp.h"
 #include "bsp_pins.h"
@@ -403,6 +404,7 @@ static void test_touch_press_window(void)
     uint16_t best_x = 0, best_y = 0;
 
     while (millis() - start < 8000) {
+        esp_task_wdt_reset();  // this runs on loopTask before setup() ever reaches loop()'s own feed
         uint8_t n = 0, g = 0;
         uint16_t x = 0, y = 0;
         if (!touch_read_point(&n, &x, &y, &g)) {
@@ -454,6 +456,7 @@ static void test_touch_quadrants(void)
     uint16_t last_x = 0, last_y = 0;
     uint8_t last_n = 0;
     while (millis() - start < 20000 && mask != 0x0F) {
+        esp_task_wdt_reset();  // this runs on loopTask before setup() ever reaches loop()'s own feed
         uint8_t n = 0, g = 0;
         uint16_t x = 0, y = 0;
         if (touch_read_point(&n, &x, &y, &g) && n > 0 && x < BSP_EPD_W && y < BSP_EPD_H) {
@@ -766,6 +769,7 @@ static void test_buttons_dynamic(void)
     bool boot_seen = false;
     bool pwr_seen = false;
     while (millis() - start < 12000 && (!boot_seen || !pwr_seen)) {
+        esp_task_wdt_reset();  // this runs on loopTask before setup() ever reaches loop()'s own feed
         if (digitalRead(BSP_PIN_BTN_BOOT) == LOW) boot_seen = true;
         if (digitalRead(BSP_PIN_BAT_KEY) == LOW) pwr_seen = true;
         delay(20);
@@ -961,20 +965,40 @@ void bsp_epaper_154_interactive_test_app(void)
 
 void bsp_selftest_board_specific(void)
 {
+    // Belt-and-suspenders: the touch/button tests above already feed the
+    // watchdog inside their own wait loops, but a WiFi scan + 3s audio
+    // record/playback in between can still add up toward the 30s loopTask
+    // timeout (esp_task_wdt_init in src/main.cpp), so also feed it between
+    // every test here.
     test_psram();
+    esp_task_wdt_reset();
     test_flash();
+    esp_task_wdt_reset();
     test_epd_control();
+    esp_task_wdt_reset();
     test_i2c();
+    esp_task_wdt_reset();
     test_touch_registers();
+    esp_task_wdt_reset();
     test_touch_press_window();
+    esp_task_wdt_reset();
     test_touch_quadrants();
+    esp_task_wdt_reset();
     test_rtc_registers();
+    esp_task_wdt_reset();
     test_shtc3_sensor();
+    esp_task_wdt_reset();
     test_es8311_id();
+    esp_task_wdt_reset();
     test_audio_record_playback();
+    esp_task_wdt_reset();
     test_battery_adc();
+    esp_task_wdt_reset();
     test_sd_mmc_rw();
+    esp_task_wdt_reset();
     test_buttons_dynamic();
+    esp_task_wdt_reset();
     test_wifi();
+    esp_task_wdt_reset();
     test_buttons_idle();
 }

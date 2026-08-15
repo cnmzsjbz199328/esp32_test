@@ -5,8 +5,8 @@
 #define BSP_BOARD_MODULE        "ESP32-S3-PICO-1-N8R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     7
-#define BSP_BOARD_VER_PATCH     10
+#define BSP_BOARD_VER_MINOR     8
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -24,7 +24,21 @@
 #define BSP_HAS_PWR_LATCH       0
 #define BSP_HAS_WIFI            1
 
-#define BSP_EPAPER_INTERACTIVE_TEST_APP 1
+// v0.8.0: 由 1 降为 0。该应用是 setup() 里的 while(true)，只在触摸翻页等待
+// 时服务 ecp_ble_loop()，每页刷新期间（两次全刷，各约 1.755s）BLE 完全不被
+// 服务，导致 BLE 协议回归测试间歇性超时（见 baseline/BLE_PROTOCOL_V0_4_EPAPER_154_REGRESSION_20260815.md）。
+// 关闭后走与其它板一致的常驻 loop()：自检只跑一次，BLE 全程可用。
+// 代码本身保留，需要时可临时置回 1 做人工目视自检。
+#define BSP_EPAPER_INTERACTIVE_TEST_APP 0
+
+// src/main.cpp 里 BSP_DISPLAY_BOOT_CALIBRATION 未定义时默认值是 1（给了
+// amoled_206 那种正常做法）；这块板此前一直靠 BSP_EPAPER_INTERACTIVE_TEST_APP=1
+// 把 main.cpp:93 的整段 #if 短路掉，从没显式表过态。关掉交互 app 后这条默认值
+// 露出来了：epd_visible_smoke_test() 会在每次开机时跑一遍，里面有 15 秒触摸
+// 等待窗口（ui.cpp epd_wait_right_touch）+ delay(3000)，BLE 因此还是要等
+// 快 18 秒才起来。同 amoled_206（bsp_caps.h:16 的注释）一样的理由：正常开机
+// 不该停在人工目视诊断图案上，显式关掉。
+#define BSP_DISPLAY_BOOT_CALIBRATION 0
 
 // BLE v0.4 Capabilities (Discrete Page-Flip, No IMU, No Brightness)
 #define BSP_CAP_INPUT_REMOTE_KEY  1
