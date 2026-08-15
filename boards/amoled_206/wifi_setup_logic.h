@@ -13,6 +13,20 @@
 
 enum class WifiConnectStatus { Idle, Connecting, Connected, Failed };
 
+// Local Cardputer flow: scan -> pick a network from the list -> type a
+// password only if it's secured -> connect. BLE automation (input.text /
+// config.wifi.set) bypasses this entirely by writing ssid/pass directly
+// (see wifi_setup_set_ssid_text/_pass_text) and is not gated by phase.
+enum class WifiUiPhase { List, Password };
+
+constexpr int kWifiScanMax = 8;
+
+struct WifiScanEntry {
+    char ssid[33];  // 802.11 SSID max is 32 bytes + NUL
+    int8_t rssi;
+    bool secure;
+};
+
 struct WifiSetupState {
     char ssid[97];
     char pass[97];
@@ -21,9 +35,39 @@ struct WifiSetupState {
     bool direct_key_seen;     // a local input.key char/backspace has landed
     WifiConnectStatus connect_status;
     uint32_t connect_started_ms;
+
+    WifiUiPhase phase;
+    bool scanning;             // caller-owned WiFi.scanNetworks() is in flight
+    WifiScanEntry scan_results[kWifiScanMax];
+    int scan_count;
+    int scan_selected;         // cursor into scan_results while phase == List
 };
 
 void wifi_setup_reset(WifiSetupState& s, uint32_t now_ms);
+
+// Marks a scan as in flight; caller (interactive_test.cpp) owns the actual
+// WiFi.scanNetworks() call and polls WiFi.scanComplete() itself.
+void wifi_setup_scan_started(WifiSetupState& s);
+
+// Caller-collected scan results (entries may be nullptr if count is 0, e.g.
+// scan failed or found nothing). Clears `scanning`, resets the cursor to 0,
+// stays in/returns to phase == List.
+void wifi_setup_set_scan_results(WifiSetupState& s, const WifiScanEntry* entries, int count);
+
+// Moves the list cursor by delta, clamped to [0, scan_count-1]. No-op if
+// scan_count is 0.
+void wifi_setup_move_selection(WifiSetupState& s, int delta);
+
+// Copies the selected scan entry's SSID into s.ssid and clears s.pass.
+// Returns true if the network is open (caller should call
+// wifi_setup_begin_connect immediately); false if it's secured (state moves
+// to phase == Password so the caller can collect a password first). No-op
+// (returns false) if the cursor is out of range, e.g. an empty list.
+bool wifi_setup_select_network(WifiSetupState& s);
+
+// Esc from phase == Password: clears the typed password and returns to the
+// list without re-scanning.
+void wifi_setup_back_to_list(WifiSetupState& s);
 
 // Local Cardputer keyboard path (input.key char/backspace), mirrors the
 // pre-existing append_wifi_char/remove_wifi_char behavior.

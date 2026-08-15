@@ -28,6 +28,60 @@ void wifi_setup_reset(WifiSetupState& s, uint32_t now_ms)
     s.direct_key_seen = false;
     s.connect_status = WifiConnectStatus::Idle;
     s.connect_started_ms = 0;
+
+    s.phase = WifiUiPhase::List;
+    s.scanning = false;
+    s.scan_count = 0;
+    s.scan_selected = 0;
+}
+
+void wifi_setup_scan_started(WifiSetupState& s)
+{
+    s.scanning = true;
+    s.phase = WifiUiPhase::List;
+    s.scan_count = 0;
+    s.scan_selected = 0;
+}
+
+void wifi_setup_set_scan_results(WifiSetupState& s, const WifiScanEntry* entries, int count)
+{
+    s.scanning = false;
+    s.phase = WifiUiPhase::List;
+    if (count < 0) count = 0;
+    if (count > kWifiScanMax) count = kWifiScanMax;
+    for (int i = 0; i < count; i++) s.scan_results[i] = entries[i];
+    s.scan_count = count;
+    s.scan_selected = 0;
+}
+
+void wifi_setup_move_selection(WifiSetupState& s, int delta)
+{
+    if (s.scan_count <= 0) return;
+    s.scan_selected += delta;
+    if (s.scan_selected < 0) s.scan_selected = 0;
+    if (s.scan_selected >= s.scan_count) s.scan_selected = s.scan_count - 1;
+}
+
+bool wifi_setup_select_network(WifiSetupState& s)
+{
+    if (s.scan_selected < 0 || s.scan_selected >= s.scan_count) return false;
+    const WifiScanEntry& entry = s.scan_results[s.scan_selected];
+    s.ssid[0] = '\0';
+    append_capped(s.ssid, entry.ssid);
+    s.pass[0] = '\0';
+    if (entry.secure) {
+        s.phase = WifiUiPhase::Password;
+        s.field_focus = 1;
+        return false;
+    }
+    return true;
+}
+
+void wifi_setup_back_to_list(WifiSetupState& s)
+{
+    s.pass[0] = '\0';
+    s.phase = WifiUiPhase::List;
+    s.field_focus = 0;
 }
 
 void wifi_setup_append_char(WifiSetupState& s, const char* char_val)

@@ -117,7 +117,9 @@ using amoled_ui::AmoledButton;
 static amoled_ui::Palette s_menu_palette;
 static AmoledButton s_home_buttons[amoled_ui::layout::kHomeItemCount];
 static AmoledButton s_settings_buttons[amoled_ui::layout::kSettingsItemCount];
-static AmoledButton s_wifi_fields[2];
+// Only the password field is drawn as an AmoledButton now -- SSID comes
+// from picking a scan result, not typing it (see wifi_setup_logic.h).
+static AmoledButton s_wifi_password_field;
 static bool s_home_widgets_ready = false;
 static bool s_settings_widgets_ready = false;
 static bool s_wifi_widgets_ready = false;
@@ -158,6 +160,13 @@ static RacingState s_racing = {};
 // same pattern as the gravity-balls touch test's s_grav_buf.
 static Arduino_Canvas* s_game_canvas = nullptr;
 
+// Forward-declared: draws the top status bar strip (time/wifi/battery),
+// defined further down. render_runner_app()/render_racing_app() only paint
+// from y=25 down, so without seeding this strip into a freshly allocated
+// canvas too, its uninitialized top rows would overwrite the real panel's
+// (correctly drawn) status bar with garbage on every flush.
+static void draw_status_bar(Arduino_GFX& gfx);
+
 static Arduino_GFX* ensure_game_canvas(void)
 {
     if (s_game_canvas) return s_game_canvas;
@@ -167,7 +176,9 @@ static Arduino_GFX* ensure_game_canvas(void)
     if (!s_game_canvas->begin(GFX_SKIP_OUTPUT_BEGIN)) {
         delete s_game_canvas;
         s_game_canvas = nullptr;
+        return nullptr;
     }
+    draw_status_bar(*s_game_canvas);
     return s_game_canvas;
 }
 
@@ -185,7 +196,11 @@ static uint32_t s_key_tilt_expire_ms = 0;
 extern "C" void bsp_remote_imu_event(int16_t ax, int16_t ay, int16_t az) {
     (void)ay;
     (void)az;
-    s_imu_tilt_ax = ax;
+    // Negated: on-device playtesting showed tilting the Cardputer left
+    // steered the car right (and vice versa) -- the Cardputer IMU's raw ax
+    // sign is opposite the on-screen left/right convention racing_logic.cpp
+    // expects (positive tilt_ax steers right, per racing_step's steer_vx).
+    s_imu_tilt_ax = -ax;
     s_imu_tilt_ms = millis();
 }
 
@@ -285,6 +300,46 @@ static void append_wifi_char(const char* char_val)
                   (unsigned)strlen(s_wifi.ssid), (unsigned)strlen(s_wifi.pass));
 }
 
+static void start_wifi_scan(void)
+{
+    WiFi.mode(WIFI_STA);
+    WiFi.scanNetworks(true /* async */, false /* show_hidden */);
+    wifi_setup_scan_started(s_wifi);
+}
+
+// Polls WiFi.scanComplete() once per frame while a scan is in flight;
+// no-op otherwise. Called from the WifiModal branch of the main tick,
+// alongside step_wifi_connect().
+static void step_wifi_scan(void)
+{
+    if (!s_wifi.scanning) return;
+    const int16_t n = WiFi.scanComplete();
+    if (n == WIFI_SCAN_RUNNING) return;
+    WifiScanEntry entries[kWifiScanMax];
+    int count = 0;
+    if (n > 0) {
+        for (int i = 0; i < n && count < kWifiScanMax; i++) {
+            String ssid = WiFi.SSID(i);
+            if (ssid.isEmpty()) continue;  // skip blank/hidden entries
+            WifiScanEntry& e = entries[count];
+            const size_t cap = sizeof(e.ssid) - 1;
+            const size_t len = ssid.length() < cap ? ssid.length() : cap;
+            memcpy(e.ssid, ssid.c_str(), len);
+            e.ssid[len] = '\0';
+            int32_t rssi = WiFi.RSSI(i);
+            if (rssi < -128) rssi = -128;
+            if (rssi > 127) rssi = 127;
+            e.rssi = (int8_t)rssi;
+            e.secure = WiFi.encryptionType(i) != WIFI_AUTH_OPEN;
+            count++;
+        }
+        WiFi.scanDelete();
+    }
+    wifi_setup_set_scan_results(s_wifi, entries, count);
+    Serial.printf("[amoled-ui] WiFi scan complete: %d network(s)\n", count);
+    s_need_redraw = true;
+}
+
 static void remove_wifi_char(void)
 {
     wifi_setup_backspace(s_wifi);
@@ -335,17 +390,14 @@ static void init_menu_palette(void)
     s_menu_palette.shadow = c565(3, 7, 18);
 }
 
-static void draw_status_bar(void)
+static void draw_status_bar(Arduino_GFX& gfx)
 {
-    Arduino_GFX* gfx = bsp_amoled_gfx();
-    if (!gfx) return;
-
-    gfx->fillRect(0, 0, gfx->width(), amoled_ui::layout::kStatusBarHeight, c565(9, 12, 20));
-    ui_pixel_text(10, 4, "10:42 AM", c565(148, 163, 184), c565(9, 12, 20), 2);
-    gfx->drawBitmap(gfx->width() - 84, 4, amoled_ui::ICON_WIFI.bits,
-                    amoled_ui::ICON_WIFI.width, amoled_ui::ICON_WIFI.height, c565(56, 189, 248));
-    ui_pixel_text(gfx->width() - 42, 4, "98%", c565(56, 189, 248), c565(9, 12, 20), 2);
-    gfx->drawFastHLine(0, amoled_ui::layout::kStatusBarHeight, gfx->width(), c565(30, 41, 59));
+    gfx.fillRect(0, 0, gfx.width(), amoled_ui::layout::kStatusBarHeight, c565(9, 12, 20));
+    amoled_ui::ui_pixel_text(gfx, 10, 4, "10:42 AM", c565(148, 163, 184), c565(9, 12, 20), 2);
+    gfx.drawBitmap(gfx.width() - 84, 4, amoled_ui::ICON_WIFI.bits,
+                   amoled_ui::ICON_WIFI.width, amoled_ui::ICON_WIFI.height, c565(56, 189, 248));
+    amoled_ui::ui_pixel_text(gfx, gfx.width() - 42, 4, "98%", c565(56, 189, 248), c565(9, 12, 20), 2);
+    gfx.drawFastHLine(0, amoled_ui::layout::kStatusBarHeight, gfx.width(), c565(30, 41, 59));
 }
 
 static void home_button_bounds(int index, int focus, int16_t& x, int16_t& y, int16_t& w, int16_t& h)
@@ -593,8 +645,8 @@ static bool tick_menu_widgets(void)
         if (active) draw_settings_track(false);
         return active;
     }
-    if (s_ui_page == AmoledUIPage::WifiModal && s_wifi_widgets_ready) {
-        for (int i = 0; i < 2; i++) active = s_wifi_fields[i].tick(*gfx, now) || active;
+    if (s_ui_page == AmoledUIPage::WifiModal && s_wifi.phase == WifiUiPhase::Password && s_wifi_widgets_ready) {
+        active = s_wifi_password_field.tick(*gfx, now) || active;
     }
     return active;
 }
@@ -702,7 +754,7 @@ static void render_amoled_ui(void)
                                s_ui_page == AmoledUIPage::Settings);
     if (!content_only) {
         gfx->fillScreen(BLACK);
-        draw_status_bar();
+        draw_status_bar(*gfx);
     }
 
     if (s_ui_page == AmoledUIPage::Home) {
@@ -710,10 +762,8 @@ static void render_amoled_ui(void)
     } else if (s_ui_page == AmoledUIPage::Settings) {
         draw_settings_track(!content_only);
     } else if (s_ui_page == AmoledUIPage::WifiModal) {
-        amoled_ui::pages::render_wifi_modal(*gfx, s_menu_palette, s_wifi_fields, s_wifi.ssid,
-                                            s_wifi.pass, s_wifi.field_focus, s_wifi_widgets_ready,
-                                            s_wifi.text_event_seen, s_wifi.direct_key_seen,
-                                            s_wifi.connect_status);
+        amoled_ui::pages::render_wifi_modal(*gfx, s_menu_palette, s_wifi_password_field, s_wifi,
+                                            s_wifi_widgets_ready);
     } else if (s_ui_page == AmoledUIPage::SysInfoModal) {
         amoled_ui::pages::render_sysinfo_modal(*gfx, s_scanning_hw);
     } else if (s_ui_page == AmoledUIPage::TouchTest) {
@@ -750,7 +800,8 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
     const AmoledUIPage old_page = s_ui_page;
     const int old_home_focus = s_home_focus;
     const int old_settings_focus = s_settings_focus;
-    const int old_wifi_field_focus = s_wifi.field_focus;
+    const WifiUiPhase old_wifi_phase = s_wifi.phase;
+    const int old_wifi_scan_selected = s_wifi.scan_selected;
     const uint8_t old_brightness = s_brightness;
     const uint8_t old_volume = s_volume;
     const size_t old_note_len = s_note.len;
@@ -793,11 +844,8 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
             bsp_audio_set_volume(s_volume);
         } else if (strcmp(key, "enter") == 0) {
             if (s_settings_focus == 0) {
-                s_wifi.pass[0] = '\0';
-                s_wifi.field_focus = 0;
-                s_wifi.text_event_seen = false;
-                s_wifi.direct_key_seen = false;
-                s_wifi.connect_status = WifiConnectStatus::Idle;
+                wifi_setup_reset(s_wifi, millis());
+                start_wifi_scan();
                 s_ui_page = AmoledUIPage::WifiModal;
                 ecp_ble_notify_state_now();  // let peer see the text_prompt without waiting for the periodic tick
             }
@@ -834,9 +882,16 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
             s_ui_page = AmoledUIPage::Home;
         }
     } else {
-        if (s_ui_page == AmoledUIPage::WifiModal && (strcmp(key, "up") == 0 || strcmp(key, "down") == 0)) {
-            wifi_setup_set_focus(s_wifi, 1 - s_wifi.field_focus);
-            ecp_ble_notify_state_now();  // prompt's session/label changed, push it now
+        // Local Cardputer keys drive the scan-and-select flow (List phase:
+        // Up/Down moves the cursor; Password phase: a single field, no
+        // toggle needed). BLE automation (input.text) writes s_wifi.ssid/
+        // pass directly regardless of phase -- text_event_seen marks that
+        // path so Enter still submits those fields straight through instead
+        // of trying to interpret the cursor as a list selection.
+        const bool wifi_list = s_ui_page == AmoledUIPage::WifiModal &&
+                               s_wifi.phase == WifiUiPhase::List && !s_wifi.text_event_seen;
+        if (wifi_list && (strcmp(key, "up") == 0 || strcmp(key, "down") == 0)) {
+            wifi_setup_move_selection(s_wifi, strcmp(key, "up") == 0 ? -1 : 1);
         }
         if (s_ui_page == AmoledUIPage::WifiModal && strcmp(key, "char") == 0) {
             append_wifi_char(char_val);
@@ -851,21 +906,36 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
             note_backspace(s_note);
         }
         if (s_ui_page == AmoledUIPage::WifiModal && strcmp(key, "enter") == 0) {
-            submit_wifi_credentials();
+            if (wifi_list) {
+                if (wifi_setup_select_network(s_wifi)) {
+                    submit_wifi_credentials();  // open network, no password needed
+                } else {
+                    ecp_ble_notify_state_now();  // moved to Password phase, prompt changed
+                }
+            } else {
+                submit_wifi_credentials();
+            }
             force_redraw = true;
         }
         if (strcmp(key, "back") == 0) {
             const bool was_wifi_modal = (s_ui_page == AmoledUIPage::WifiModal);
-            if (was_wifi_modal) {
-                s_wifi.pass[0] = '\0';
-            }
-            if (s_ui_page == AmoledUIPage::WifiModal || s_ui_page == AmoledUIPage::SysInfoModal || s_ui_page == AmoledUIPage::TouchTest) {
-                s_ui_page = AmoledUIPage::Settings;
+            if (was_wifi_modal && s_wifi.phase == WifiUiPhase::Password) {
+                // Back out to the network list instead of leaving the modal.
+                wifi_setup_back_to_list(s_wifi);
+                force_redraw = true;
+                ecp_ble_notify_state_now();
             } else {
-                s_ui_page = AmoledUIPage::Home;
-            }
-            if (was_wifi_modal) {
-                ecp_ble_notify_state_now();  // text_prompt disappeared, tell the peer immediately
+                if (was_wifi_modal) {
+                    s_wifi.pass[0] = '\0';
+                }
+                if (s_ui_page == AmoledUIPage::WifiModal || s_ui_page == AmoledUIPage::SysInfoModal || s_ui_page == AmoledUIPage::TouchTest) {
+                    s_ui_page = AmoledUIPage::Settings;
+                } else {
+                    s_ui_page = AmoledUIPage::Home;
+                }
+                if (was_wifi_modal) {
+                    ecp_ble_notify_state_now();  // text_prompt disappeared, tell the peer immediately
+                }
             }
         }
     }
@@ -891,14 +961,10 @@ extern "C" void bsp_remote_key_event(const char* key, const char* event, const c
         s_need_redraw = true;
         return;
     }
-    if (s_ui_page == AmoledUIPage::WifiModal && s_wifi.field_focus != old_wifi_field_focus) {
-        amoled_ui::pages::set_wifi_focus(s_wifi_fields, s_wifi.field_focus, false);
-        return;
-    }
-
     if (force_redraw || s_brightness != old_brightness || s_volume != old_volume ||
         s_note.len != old_note_len || strlen(s_wifi.ssid) != old_wifi_ssid_len ||
-        strlen(s_wifi.pass) != old_wifi_pass_len) {
+        strlen(s_wifi.pass) != old_wifi_pass_len ||
+        s_wifi.phase != old_wifi_phase || s_wifi.scan_selected != old_wifi_scan_selected) {
         s_need_redraw = true;
     }
 }
@@ -2182,6 +2248,7 @@ void bsp_interactive_test_step(void)
     }
 
     if (s_ui_page == AmoledUIPage::WifiModal) {
+        step_wifi_scan();
         step_wifi_connect();
     }
 
