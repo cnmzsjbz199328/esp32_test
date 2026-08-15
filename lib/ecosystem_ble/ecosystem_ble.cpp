@@ -125,6 +125,14 @@ const char* firmware_without_board_prefix()
     return version;
 }
 
+const char* firmware_short_version()
+{
+    static char version[16];
+    snprintf(version, sizeof(version), "v%d.%d.%d",
+             BSP_BOARD_VER_MAJOR, BSP_BOARD_VER_MINOR, BSP_BOARD_VER_PATCH);
+    return version;
+}
+
 void fill_device_info(JsonObject info)
 {
     info["v"] = ecp::PROTOCOL_VERSION;
@@ -132,6 +140,18 @@ void fill_device_info(JsonObject info)
     info["type"] = BSP_BOARD_ID;
     info["firmware"] = firmware_without_board_prefix();
     add_capabilities(info["capabilities"].to<JsonArray>());
+}
+
+void fill_sys_info(JsonObject info)
+{
+    info["v"] = ecp::PROTOCOL_VERSION;
+    info["id"] = device_id();
+    info["type"] = BSP_BOARD_ID;
+    info["firmware"] = firmware_short_version();
+    // The full canonical capability list lives in INFO_UUID.  Keeping
+    // sys.info compact prevents its response notification from exceeding
+    // MTU-3 on capability-rich v0.4 boards such as amoled_206.
+    info["capabilities_ref"] = "device_info";
 }
 
 String info_payload()
@@ -291,7 +311,7 @@ void notify_info(uint32_t rid)
     doc["rid"] = rid;
     doc["ok"] = true;
     doc["code"] = ecp::CODE_OK;
-    fill_device_info(doc["body"].to<JsonObject>());
+    fill_sys_info(doc["body"].to<JsonObject>());
     String payload;
     serializeJson(doc, payload);
     emit_response(payload, rid, ecp::CODE_OK);
