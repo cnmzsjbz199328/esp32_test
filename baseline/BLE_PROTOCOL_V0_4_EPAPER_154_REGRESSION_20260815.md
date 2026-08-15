@@ -7,33 +7,32 @@ Runner: `tools/ble_protocol_regression.py`
 
 | Board | USB port | BLE address | Advertised name | Firmware |
 |---|---:|---|---|---|
-| `epaper_154` | COM9 | `AC:27:6E:D1:E8:BD` | `ECO-epaper_154-6E27AC` | `v0.7.10 (draft) / api 1.0 / built Aug 15 2026` |
+| `epaper_154` | COM9 | `AC:27:6E:D1:E8:BD` | `ECO-epaper_154-6E27AC` | `v0.8.0 (draft) / api 1.0 / built Aug 15 2026` |
 
-Build/flash: **OK**. `check_layering.py` / `check_status_sync.py`: **PASS**.
+Negotiated MTU: 259.
 
 ## Advertised capabilities (`sys.info` / `device_info`)
 
-`display, touch, audio.out, audio.in, storage.sd, battery, wifi, input.remote.key, input.remote.text, config.wifi, ui.nav, app.demo` (12) — matches `bsp_caps.h`. Confirmed correct in the one run that got far enough to receive it.
+`display, touch, audio.out, audio.in, storage.sd, battery, wifi, input.remote.key, input.remote.text, config.wifi, ui.nav, app.demo` (12) — matches `bsp_caps.h`.
+
+## Commands covered
+
+Full v0.4 command set (`sys.*`, `state.get`, `ui.message`, `display.clear`, `led.set` (UNSUPPORTED, expected — no `led.rgb`), malformed-input cases, `device.reboot`/`device.poweroff` confirm gate, `input.key`/`input.text`/`input.imu` (UNSUPPORTED, expected — no `input.remote.imu`), `config.wifi.set`, `config.volume.set`/`config.brightness.set` (UNSUPPORTED, expected — neither capability declared)). Every stored response stayed within the negotiated MTU. Result ends with `PASS: BLE protocol v0.4 regression` at the script's **default** 3.0s response timeout — no widening needed after the fixes below.
 
 ## Result
 
-**NOT PASSED — known, board-specific blocker, not a flashing/connectivity problem.**
+**PASS.** This board previously could not complete the regression at all (see prior revision of this file / git history). Root-caused and fixed on real hardware this session — three separate, real bugs, not one:
 
-Three attempts (default 3.0s response timeout, then a widened 6.0s timeout) all failed with a client-side response timeout, dying either right after connecting or partway through the fixed command sequence (consistently around/at `display.clear`).
+1. **Boot never reached the normal `loop()`.** `setup()` unconditionally handed off to `bsp_epaper_154_interactive_test_app()`, a `while(true)` 16-page selftest that only services `ecp_ble_loop()` between pages, not during each page's ~1.755s EPD refresh. Fixed by setting `BSP_EPAPER_INTERACTIVE_TEST_APP` to `0` in `bsp_caps.h` (v0.8.0).
+2. **A leftover default then took over.** With the interactive app off, `src/main.cpp`'s `BSP_DISPLAY_BOOT_CALIBRATION` default (`1` when unset) kicked in, running a 15s touch-wait + `delay(3000)` on every boot before BLE even started. Fixed by explicitly setting `BSP_DISPLAY_BOOT_CALIBRATION 0` in `bsp_caps.h`, matching `amoled_206`'s existing convention.
+3. **The one-time selftest could crash-loop.** `test_touch_press_window()` (8s wait), `test_touch_quadrants()` (20s wait), and `test_buttons_dynamic()` (12s wait) in `boards/epaper_154/selftest.cpp` never fed the task watchdog (`esp_task_wdt_init(30s, panic=true)` in `src/main.cpp`) during their blocking wait loops. Unattended, cumulative selftest time exceeded 30s and the board hard-aborted and rebooted — repeatedly, forever. Fixed by adding `esp_task_wdt_reset()` inside each wait loop, plus between every test call in `bsp_selftest_board_specific()` as a second line of defense.
+4. **A real protocol-layer race, shared by all boards.** `lib/ecosystem_ble/ecosystem_ble.cpp`'s command handoff used a single-slot pending buffer (`s_cmd_pending`). Several handlers (`handle_ui_message`, `handle_display_clear`) ack the command with `notify_empty_ok()` *before* doing their own slow follow-up work (a physical display flush), but `process_pending_command()` only cleared the pending flag after the handler fully returned. A client that immediately sends its next command after receiving the ack would have that write land while the slot was still "occupied" by the still-flushing previous command, and it was silently dropped (`[ecp] cmd dropped (queue full)`) with no response ever sent. Every board has this code path; only `epaper_154`'s ~1.755s EPD refresh made the window wide enough to reliably lose the very next command. Fixed by converting the single-slot buffer into a 3-slot lock-free SPSC ring queue in `ecosystem_ble.cpp` (`CMD_QUEUE_SLOTS = 3`) — no board-specific or handler-level changes needed.
 
-## Root cause
+## Verification of the shared fix (item 4) across the fleet
 
-`epaper_154`'s `setup()` (`src/main.cpp:173`) hands off unconditionally to `bsp_epaper_154_interactive_test_app()` (`boards/epaper_154/selftest.cpp:945`), a `while(true)` app that reruns its full 16-page selftest on every entry and never returns to the normal `loop()`. Within `run_test_page()`, a single page entry does **two** sequential full-panel EPD refreshes (~1.755s busy-wait each, confirmed via serial capture using `tools/capture_round.py`) — one for the page header, one for the page's own test — before control reaches `wait_nav_touch()`, the only point in this app that services `ecp_ble_loop()` (every ~40ms). Raising the regression script's per-command timeout to 6s (see `--response-timeout`, added to `tools/ble_protocol_regression.py` this session) did not resolve it, so the failure is not fully explained by simple queueing latency across a single refresh window — something more specific is stalling delivery, most likely BLE notification service being starved during the SPI-bus-heavy portions of the refresh rather than during the yielding busy-wait itself.
+`lcd_085`, `touch_lcd_154`, and `geek` were rebuilt, reflashed, and re-run through the full regression after the `ecosystem_ble.cpp` change; all three still end in `PASS: BLE protocol v0.4 regression` with no behavior change (their refreshes are fast enough that the original bug never manifested for them). `amoled_206` and `cardputer` were confirmed to still build cleanly (`cardputer` does not link `ecosystem_ble` at all, since it's a BLE central, not a peripheral).
 
-The actual physical EPD write path (`boards/epaper_154/epd_factory.cpp`) is explicitly documented in its own header comment as a byte-for-byte vendor reference kept deliberately unmodified beyond a listed set of exceptions, for diagnostic integrity — it was intentionally **not** patched to poll BLE mid-refresh as part of this pass.
+## Notes
 
-## Recommendation
-
-Treat as a known gap requiring a dedicated follow-up, not something to fix inside a verification-only pass:
-- Decide whether `epd_factory.cpp`'s "don't touch" constraint can be relaxed for a BLE-service hook, or
-- Restructure `bsp_epaper_154_interactive_test_app()` to service BLE between the header-draw and test-run refreshes (a smaller, non-`epd_factory.cpp` change), or
-- Accept that this board's BLE protocol conformance can only be verified while it's *not* running the interactive selftest app (e.g., a future `epaper_154_ble_test`-style build variant that skips straight to the normal `loop()`).
-
-## Tooling change made this session
-
-`tools/ble_protocol_regression.py` gained a `--response-timeout` flag (default unchanged at 3.0s) to support boards with slower blocking operations. Used here at `6.0`; did not resolve the failure, but is retained as a generically useful option for future runs.
+- `state.get` reported `wifi.configured: false` throughout — no real stored WiFi credentials were at risk from the `input.text` `wifi.ssid` regression case on this board.
+- The now-unused `bsp_epaper_154_interactive_test_app()` code path (16-page manual on-device selftest with touch nav) is still present and can be re-enabled by flipping `BSP_EPAPER_INTERACTIVE_TEST_APP` back to `1` for manual visual bring-up/diagnosis.

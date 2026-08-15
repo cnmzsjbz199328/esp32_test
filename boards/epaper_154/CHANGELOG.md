@@ -1,3 +1,72 @@
+# [0.8.0] - 2026-08-15
+
+BLE protocol conformance restored on real hardware. This board could not
+complete `tools/ble_protocol_regression.py` before this release; it now
+passes cleanly at the script's default response timeout.
+
+### Level decision
+
+MINOR (board is `draft`, so behavior-changing fixes are recorded as MINOR
+per `docs/VERSIONING.md`, not MAJOR). No `BSP_HAS_*`/`BSP_CAP_*`/pin
+changes to the public `bsp_*` contract.
+
+### Changed
+
+- `bsp_caps.h`: `BSP_EPAPER_INTERACTIVE_TEST_APP` 1 -> 0. The always-on
+  16-page interactive selftest app only served `ecp_ble_loop()` between
+  pages, not during each page's ~1.755s EPD refresh, so BLE commands
+  intermittently timed out. Boot now runs the normal one-time selftest
+  and enters the standard `loop()`, matching every other board; BLE stays
+  responsive full-time. The interactive app's code is unchanged and can
+  still be re-enabled (set the macro back to `1`) for manual on-device
+  visual bring-up/diagnosis.
+- `bsp_caps.h`: `BSP_DISPLAY_BOOT_CALIBRATION` explicitly set to `0`
+  (previously unset, silently inheriting `src/main.cpp`'s default of `1`).
+  That default only became reachable once the interactive app above was
+  turned off, and it ran a 15s touch-wait + `delay(3000)` on every boot
+  before BLE could start. Same rationale as `amoled_206`'s existing use
+  of this macro: a normal boot should not sit on a manual visual
+  diagnostic pattern.
+- `selftest.cpp`: `test_touch_press_window()` (8s wait),
+  `test_touch_quadrants()` (20s wait), and `test_buttons_dynamic()` (12s
+  wait) now call `esp_task_wdt_reset()` inside their polling loops;
+  `bsp_selftest_board_specific()` also feeds the watchdog between every
+  individual test call. Unattended (no one touching the panel/buttons),
+  these loops' cumulative time could exceed the 30s task watchdog timeout
+  configured in `src/main.cpp`, hard-aborting and rebooting the board in
+  an infinite loop that never reached BLE init. This was previously
+  masked because the board never ran `bsp_selftest_board_specific()` at
+  all -- the interactive test app above always intercepted `setup()`
+  first.
+- `lib/ecosystem_ble/ecosystem_ble.cpp` (shared, not epaper_154-only):
+  converted the single-slot pending-command buffer into a 3-slot
+  lock-free SPSC ring queue. Root cause: `handle_ui_message` and
+  `handle_display_clear` ack a command with `notify_empty_ok()` *before*
+  their own slow follow-up work (a physical display flush); the client
+  sees the ack and may already send its next command while the previous
+  command's handler is still running, but the old single-slot buffer
+  treated that as "queue full" and silently dropped it, so no response
+  was ever sent. Every board has this code path; only epaper_154's
+  ~1.755s EPD refresh made the window wide enough to reliably lose the
+  very next command (observed as `display.clear` timing out every run).
+  See `baseline/BLE_PROTOCOL_V0_4_EPAPER_154_REGRESSION_20260815.md` for
+  the full trace that led to this finding.
+
+### Verification snapshot
+
+- `pio run -e epaper_154` / `-t upload --upload-port COM9`: PASS.
+- `python tools/check_layering.py` / `check_status_sync.py`: PASS.
+- `python tools/ble_protocol_regression.py --name ECO-epaper_154 --expect-type epaper_154`: **PASS** at default 3.0s response timeout (previously failed even at 6s/8s/20s before the fixes above).
+- `pio run -e lcd_085 -e touch_lcd_154 -e geek -e amoled_206 -e cardputer`: all build cleanly against the shared `ecosystem_ble.cpp` change.
+- `lcd_085`, `touch_lcd_154`, `geek`: reflashed and re-ran the full BLE regression after the shared-code change; all three still PASS with no behavior change.
+
+### Unverified / outstanding
+
+- The interactive 16-page selftest app is now dormant by default; if kept around long-term, it should get its own attention to feed the watchdog / service BLE per-page rather than only between pages, in case it's ever turned back on for extended unattended use.
+- `amoled_206` was build-checked only (not reflashed/reverified) since it is out of scope for this pass.
+
+Verified-On: Waveshare ESP32-S3-1.54-ePaper (epaper_154), COM9, 2026-08-15, PASS
+
 # [0.7.10] - 2026-08-09
 
 Add an interactive all-test app for ePaper-1.54.

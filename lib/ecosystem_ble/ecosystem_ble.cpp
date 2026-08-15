@@ -29,11 +29,23 @@ __attribute__((weak)) void bsp_text_prompt_state(JsonObject& state) {}
 }
 
 namespace {
-/* ── Command queue: fixed buffer to avoid String/heap in BLE callback ─ */
+/* ── Command queue: fixed buffers to avoid String/heap in BLE callback ─
+ * Lock-free SPSC ring: onWrite() (NimBLE stack task) is the sole producer,
+ * process_pending_command() (Arduino loop task) is the sole consumer.
+ * More than one slot matters because several handlers ack a command with
+ * notify_empty_ok() *before* doing their own slow follow-up work (e.g. a
+ * physical display flush) -- the client sees the ack and may already have
+ * written the next command while that slot is technically still "in
+ * flight" until the handler returns. A single-slot buffer treated that as
+ * "queue full" and silently dropped the next command; boards with a fast
+ * flush never noticed, epaper_154's ~1.755s EPD refresh made the window
+ * wide enough to lose every follow-up command. */
 static const size_t CMD_BUF_SIZE = ecp::MAX_MESSAGE_BYTES + 1;
-static char         s_cmd_buf[CMD_BUF_SIZE];
-static size_t       s_cmd_len = 0;
-static volatile bool s_cmd_pending = false;
+static const size_t CMD_QUEUE_SLOTS = 3;
+static char           s_cmd_buf[CMD_QUEUE_SLOTS][CMD_BUF_SIZE];
+static size_t         s_cmd_len[CMD_QUEUE_SLOTS] = {0};
+static volatile size_t s_cmd_head = 0;  // next slot to consume
+static volatile size_t s_cmd_tail = 0;  // next slot to produce
 
 NimBLECharacteristic* s_response = nullptr;
 NimBLECharacteristic* s_state = nullptr;
@@ -675,13 +687,15 @@ const CommandEntry* find_command(const char* op)
 
 static void process_pending_command()
 {
-    if (!s_cmd_pending) return;
+    if (s_cmd_head == s_cmd_tail) return;  // queue empty
+
+    const size_t slot = s_cmd_head;
 
     /* Parse and dispatch in main-loop context where heap alloc is safe */
     JsonDocument request;
-    if (deserializeJson(request, s_cmd_buf, s_cmd_len)) {
+    if (deserializeJson(request, s_cmd_buf[slot], s_cmd_len[slot])) {
         notify_response(0, false, ecp::CODE_BAD_REQUEST, "invalid json");
-        s_cmd_pending = false;
+        s_cmd_head = (s_cmd_head + 1) % CMD_QUEUE_SLOTS;
         return;
     }
     const uint32_t rid = request["rid"] | 0;
@@ -694,7 +708,11 @@ static void process_pending_command()
     } else {
         notify_response(rid, false, ecp::CODE_UNKNOWN_COMMAND, op);
     }
-    s_cmd_pending = false;
+    // Advance past this slot only now that the handler (including any of its
+    // own slow follow-up work, e.g. a display flush) has fully returned --
+    // request[] may hold pointers into s_cmd_buf[slot] (ArduinoJson parses
+    // in place), so the slot must stay untouched by the producer until here.
+    s_cmd_head = (s_cmd_head + 1) % CMD_QUEUE_SLOTS;
 }
 
 class CommandCallbacks final : public NimBLECharacteristicCallbacks {
@@ -705,17 +723,18 @@ class CommandCallbacks final : public NimBLECharacteristicCallbacks {
             notify_response(0, false, ecp::CODE_BAD_REQUEST, "message size");
             return;
         }
-        /* Copy to fixed buffer – no heap allocation in BLE callback context.
-         * If a previous command hasn't been processed yet, drop this one
-         * rather than blocking the BLE stack. */
-        if (s_cmd_pending) {
+        /* Copy to a fixed buffer slot -- no heap allocation in BLE callback
+         * context. If every slot is still awaiting consumption, drop this
+         * one rather than blocking the BLE stack. */
+        const size_t next_tail = (s_cmd_tail + 1) % CMD_QUEUE_SLOTS;
+        if (next_tail == s_cmd_head) {
             Serial.println("[ecp] cmd dropped (queue full)");
             return;
         }
-        memcpy(s_cmd_buf, raw.c_str(), raw.size());
-        s_cmd_buf[raw.size()] = '\0';
-        s_cmd_len = raw.size();
-        s_cmd_pending = true;
+        memcpy(s_cmd_buf[s_cmd_tail], raw.c_str(), raw.size());
+        s_cmd_buf[s_cmd_tail][raw.size()] = '\0';
+        s_cmd_len[s_cmd_tail] = raw.size();
+        s_cmd_tail = next_tail;
     }
 };
 
