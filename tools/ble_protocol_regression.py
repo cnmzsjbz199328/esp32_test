@@ -107,7 +107,7 @@ async def run(args: argparse.Namespace) -> None:
         ) -> None:
             print("->", label, payload[:80])
             await client.write_gatt_char(COMMAND_UUID, payload, response=gatt_response)
-            await wait_for(notifications, predicate)
+            await wait_for(notifications, predicate, timeout=args.response_timeout)
             stored_response = bytes(await client.read_gatt_char(RESPONSE_UUID))
             print(f"{label} stored response: {len(stored_response)} bytes")
             require(
@@ -400,6 +400,13 @@ def main() -> int:
         "Windows often omits the advertised local name",
     )
     parser.add_argument("--scan-seconds", type=float, default=8.0)
+    parser.add_argument(
+        "--response-timeout",
+        type=float,
+        default=3.0,
+        help="per-command response wait timeout in seconds; raise for boards with slow "
+        "blocking operations (e.g. epaper_154's full-panel refresh can run ~2s)",
+    )
     parser.add_argument("--reboot", action="store_true", help="test device.reboot with confirm:true (will cause node restart)")
     args = parser.parse_args()
     try:
