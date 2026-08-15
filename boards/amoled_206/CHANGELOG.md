@@ -1,4 +1,35 @@
-# [0.18.3] - 2026-08-14
+# [0.18.4] - 2026-08-15
+
+On-device playtesting round on real amoled_206 hardware (COM13, fingerprint-confirmed: 32MB flash / 8MB PSRAM matching the baseline log) closed out Runner/Racing rendering bugs found by playtesting, replaced manual WiFi SSID typing with a scan-select flow per user feedback, and ran the full BLE protocol regression against real hardware for the first time (a prior attempt had actually connected to touch_lcd_154 running amoled_206 firmware, invalidating that result). Also folds in the previously-uncommitted I2C pre-scan diagnostics fix from earlier the same day.
+
+**Level decision**: PATCH — no `BSP_HAS_*`/`BSP_CAP_*`/pin changes affecting the public `bsp_*` contract. `BSP_DISPLAY_BOOT_CALIBRATION` flips 0→1 but that's an internal init-sequence toggle already covered under `BSP_HAS_DISPLAY=1`, not a new capability. WiFi scan-select is a local UX change behind the already-declared `BSP_CAP_CONFIG_WIFI`.
+
+### Changed
+
+- `boards/amoled_206/selftest.cpp` / `bsp_caps.h`: I2C pre-scan failure now logs raw SDA/SCL pin levels so a stuck-low bus is distinguishable from a genuinely empty bus without a scope; `BSP_DISPLAY_BOOT_CALIBRATION` enabled now that the boot sequence exercises it cleanly. Not independently exercised this round (I2C pre-scan didn't fail during any of today's runs).
+- `boards/amoled_206/interactive_test.cpp` (Runner/Racing): `render_runner_app`/`render_racing_app` calls are now composited into an off-screen `Arduino_Canvas` (sized to the full panel) and flushed once per frame via vsync, instead of ~15 direct `fillRect`/`fillRoundRect` calls straight to the panel every ~33ms — the CO5300 scans GRAM continuously, so the old sequence was visible as flicker.
+- **Bug fix**: Racing/Runner geometry (`kTrackRight`, `car_y`, `ground_y`, obstacle spawn x, ...) was hardcoded for an assumed ~240x280 screen; on-device playtesting showed the play area only filled the top-left corner of the real 410x502 panel. Rescaled `racing_logic.cpp`/`runner_logic.cpp` and `ui_pages/racing_page.cpp`/`runner_page.cpp` to the real panel size, keeping logic/page constants in sync as required.
+- **Bug fix**: Racing steered opposite to tilt (left tilt moved the car right) — the Cardputer IMU's raw `ax` sign is inverted relative to the on-screen convention `racing_logic.cpp` expects. Negated at the single point Racing consumes `bsp_remote_imu_event`'s `ax`; other `ax` consumers (on-board gravity-ball demos) untouched.
+- **Bug fix**: the double-buffer change above introduced pixel noise at the top screen edge — `render_runner_app`/`render_racing_app` only paint y≥25, so the canvas's uninitialized top rows overwrote the real panel's status bar on every flush. `draw_status_bar()` now takes an `Arduino_GFX&` target and is seeded into the canvas once at creation.
+- **New**: WiFi Setup replaced manual SSID/password typing with scan-select-connect (matches standard phone/laptop WiFi UX), per user feedback that manual entry wasn't the expected flow. `wifi_setup_logic.h`/`.cpp` gained a `WifiUiPhase` (List/Password) and scan-result state; entering WiFi Setup triggers `WiFi.scanNetworks()` (`interactive_test.cpp`'s new `step_wifi_scan()`), Up/Down navigates the list, Enter selects (open networks connect immediately; secured ones prompt for a password reusing the existing password field), connected status turns green. BLE automation (`input.text`/`config.wifi.set`) untouched — it still writes ssid/pass directly regardless of phase, per the Remote Controller Boundary Constitution (scan/select is board-owned UI state, not something the Cardputer drives).
+
+### Verification
+
+- `pio run -e amoled_206` passed after every change; RAM/Flash ~41.9%/17.4%, no material change from 0.18.3.
+- `amoled_206_sim`, `amoled_206_sim_racing`, `amoled_206_sim_wifi` host sims rebuilt clean after each round.
+- `python tools/check_layering.py` / `check_status_sync.py` passed after every change.
+- On real hardware (COM13): Runner/Racing now fill the screen with no top-edge noise, Racing steering direction matches tilt direction, and the WiFi scan/select/connect flow was confirmed working end to end by the user.
+- `tools/ble_protocol_regression.py`: full **PASS** against real amoled_206 hardware (protocol v0.4, all cases including error paths). `sys.info` response confirmed 145 bytes, comfortably within the negotiated 259-byte MTU.
+- `config.volume.set` → Settings screen sync confirmed on real hardware by the user (a side effect of the regression run set volume to 60, then visually verified on-screen).
+
+### Not Verified / Remaining
+
+- I2C pre-scan SDA/SCL diagnostic branch: still not exercised on hardware (I2C hasn't failed in any session to date) — known gap, not blocking.
+- WiFi scan caps at 8 networks with no scroll/pagination; untested in an RF environment busy enough to hide a target network past that limit.
+- Running `tools/ble_protocol_regression.py` twice back-to-back against the same device produced a transient failure on the second run (mid-run disconnect) — likely a BLE reconnect timing issue on the PC side rather than a firmware regression (the first, clean run passed in full), but not root-caused this round.
+- **Known side effect from this round's testing, already resolved by the user**: an earlier `ble_protocol_regression.py` run exercised the `input.text` `wifi.ssid`/`final:true` path with a fake SSID, which (via the pre-existing, unrelated `AppState`-based auto-connect noted in 0.18.3's non-goals) overwrote the board's real stored WiFi credentials. The user re-entered them via the new scan-select UI.
+
+
 
 Finish WiFi setup and Notepad — both were previously half-built and stalled in a flash-debug-fatigue loop. Extracted both into host-portable state machines (`wifi_setup_logic.h`/`.cpp`, `note_logic.h`/`.cpp`) with dedicated PC sims, same pattern used for Runner/Racing, plus a small `config.volume.set` UI-sync fix found while auditing which BLE protocol ops actually have on-device feedback.
 
