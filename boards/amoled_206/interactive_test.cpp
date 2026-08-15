@@ -150,6 +150,27 @@ static const char* s_settings_descs[5] = {
 static RunnerState s_runner = {};
 static RacingState s_racing = {};
 
+// Runner/Racing redraw every ~33ms with many small direct-to-panel fill
+// calls; the CO5300 scans GRAM continuously, so that sequence is visible as
+// flicker. Composite each frame into an off-screen canvas (sized to the
+// whole panel so racing_page.cpp/runner_page.cpp's existing panel-absolute
+// coordinates need no translation) and flush it as one vsync-timed burst,
+// same pattern as the gravity-balls touch test's s_grav_buf.
+static Arduino_Canvas* s_game_canvas = nullptr;
+
+static Arduino_GFX* ensure_game_canvas(void)
+{
+    if (s_game_canvas) return s_game_canvas;
+    Arduino_GFX* panel = bsp_amoled_gfx();
+    if (!panel) return nullptr;
+    s_game_canvas = new Arduino_Canvas(panel->width(), panel->height(), panel);
+    if (!s_game_canvas->begin(GFX_SKIP_OUTPUT_BEGIN)) {
+        delete s_game_canvas;
+        s_game_canvas = nullptr;
+    }
+    return s_game_canvas;
+}
+
 // Latest tilt sample from bsp_remote_imu_event (BLE from a connected
 // Cardputer), with a timestamp so stale/absent data (no Cardputer
 // connected) reads as neutral instead of a stuck last value.
@@ -593,11 +614,17 @@ static bool step_runner_app(void)
     }
     if (!runner_step(s_runner, now)) return false;
 
-    amoled_ui::pages::render_runner_app(*gfx, (int)s_runner.dino_y,
+    Arduino_GFX* canvas = ensure_game_canvas();
+    Arduino_GFX* target = canvas ? canvas : gfx;
+    amoled_ui::pages::render_runner_app(*target, (int)s_runner.dino_y,
                                         (int)s_runner.obstacle_x, s_runner.obstacle_w,
                                         s_runner.obstacle_h, s_runner.score,
                                         s_runner.best_score, s_runner.playing,
                                         s_runner.game_over, (now / 120) % 2 == 0);
+    if (canvas) {
+        bsp_amoled_wait_vsync();
+        ((Arduino_Canvas*)canvas)->flush();
+    }
     return true;
 }
 
@@ -615,12 +642,18 @@ static bool step_racing_app(void)
     racing_set_tilt(s_racing, current_racing_tilt(now));
     if (!racing_step(s_racing, now)) return false;
 
-    amoled_ui::pages::render_racing_app(*gfx, (int)s_racing.car_x,
+    Arduino_GFX* canvas = ensure_game_canvas();
+    Arduino_GFX* target = canvas ? canvas : gfx;
+    amoled_ui::pages::render_racing_app(*target, (int)s_racing.car_x,
                                         (int)s_racing.obstacle_x, (int)s_racing.obstacle_y,
                                         s_racing.obstacle_w, s_racing.obstacle_h,
                                         s_racing.score, s_racing.best_score,
                                         s_racing.playing, s_racing.game_over,
                                         (now / 120) % 2 == 0);
+    if (canvas) {
+        bsp_amoled_wait_vsync();
+        ((Arduino_Canvas*)canvas)->flush();
+    }
     return true;
 }
 
