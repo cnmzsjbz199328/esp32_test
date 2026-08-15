@@ -530,11 +530,6 @@ void handle_device_key(char c, bool is_enter, bool is_backspace, bool is_fn)
         return;
     }
 
-    if (c == '\t') { // TAB key toggles IMU stream
-        s_imu_active = !s_imu_active;
-        return;
-    }
-
     // Outside a text session, backspace has no directional/char mapping of
     // its own -- forward it as an explicit "backspace" key so a peer running
     // its own char-fallback text entry (no session established yet) can
@@ -564,6 +559,14 @@ void handle_keys()
     bool is_enter = keys.enter;
     bool is_backspace = keys.del;
     bool is_fn = keys.fn;
+    bool is_tab = keys.tab;
+
+    // TAB is a special key like Enter/Backspace: the keyboard driver flags
+    // it via keys.tab and never puts '\t' in keys.word, so it must be read
+    // here rather than matched inside the word-char loop below.
+    if (is_tab && s_page == Page::ConnectedPassThrough) {
+        s_imu_active = !s_imu_active;
+    }
 
     if (is_backspace && s_page != Page::Scan) {
         // DEL is a separate physical key from `word`; dispatch it on its own so
