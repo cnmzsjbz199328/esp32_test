@@ -11,11 +11,14 @@ static uint32_t racing_rand(RacingState& s)
 // silently extends past the drawn sprite on one side. Kept as literal
 // constants here rather than shared #defines to match the runner_logic.cpp
 // convention (dino_x/dino_w are likewise duplicated in runner_page.cpp).
+// Track/car geometry sized for the real CO5300 panel (410x502, see
+// board.cpp) -- these were previously sized for an assumed ~240x280 screen,
+// which left the right/bottom of the actual panel blank.
 static const float kTrackLeft = 20.0f;
-static const float kTrackRight = 220.0f;
+static const float kTrackRight = 390.0f;
 static const int kCarW = 28;
 static const int kCarH = 34;
-static const float kCarY = 238.0f;
+static const float kCarY = 408.0f;
 static const int kObstacleW = 28;
 // Fixed obstacle size (only spawn lane/x-offset varies) -- same "speed is
 // the only difficulty ramp" convention as runner_logic.cpp's obstacle

@@ -23,11 +23,15 @@ void render_racing_app(Arduino_GFX& gfx, int car_x, int obstacle_x, int obstacle
     const uint16_t accent = c565(gfx, 56, 189, 248);
     const uint16_t danger = c565(gfx, 248, 113, 113);
     const uint16_t amber = c565(gfx, 245, 158, 11);
+    // Must match racing_logic.cpp's kTrackLeft/kTrackRight/kCarY: sized for
+    // the real 410x502 panel, not the ~240x280 screen this was originally
+    // guessed for.
     const int track_left = 20;
-    const int track_right = 220;
+    const int track_right = 390;
     const int car_w = 28;
     const int car_h = 34;
-    const int car_y = 238;
+    const int car_y = 408;
+    const int track_bottom = 462;
 
     gfx.fillRect(0, 25, gfx.width(), gfx.height() - 25, bg);
 
@@ -43,16 +47,17 @@ void render_racing_app(Arduino_GFX& gfx, int car_x, int obstacle_x, int obstacle
     ui_pixel_text(gfx, 184, 40, "BEST", muted, panel);
     ui_pixel_text(gfx, 184, 54, line, amber, panel, 1);
 
-    gfx.fillRoundRect(track_left - 4, 82, (track_right - track_left) + 8, 178, 6, c565(gfx, 9, 12, 20));
-    gfx.drawFastVLine(track_left, 82, 178, grid);
-    gfx.drawFastVLine(track_right, 82, 178, grid);
-    for (int y = -((int)(score * 2) % 20); y < 260; y += 20) {
+    const int track_h = track_bottom - 82;
+    gfx.fillRoundRect(track_left - 4, 82, (track_right - track_left) + 8, track_h, 6, c565(gfx, 9, 12, 20));
+    gfx.drawFastVLine(track_left, 82, track_h, grid);
+    gfx.drawFastVLine(track_right, 82, track_h, grid);
+    for (int y = -((int)(score * 2) % 20); y < track_h; y += 20) {
         gfx.drawFastHLine(track_left + 2, 82 + y, (track_right - track_left) - 4, c565(gfx, 20, 28, 43));
     }
 
     const int ox = obstacle_x;
     const int oy = obstacle_y;
-    if (oy + obstacle_h >= 82 && oy < 260) {
+    if (oy + obstacle_h >= 82 && oy < track_bottom) {
         gfx.fillRoundRect(ox, oy, obstacle_w, obstacle_h, 3, danger);
         gfx.fillRect(ox + 3, oy - 4, obstacle_w - 6, 4, danger);
     }
@@ -76,7 +81,7 @@ void render_racing_app(Arduino_GFX& gfx, int car_x, int obstacle_x, int obstacle
                       WHITE, panel);
     }
 
-    ui_pixel_text(gfx, 12, 276, "[Esc] Home  Left/Right/Tilt Steer", muted, bg);
+    ui_pixel_text(gfx, 12, gfx.height() - 24, "[Esc] Home  Left/Right/Tilt Steer", muted, bg);
 }
 
 }  // namespace pages

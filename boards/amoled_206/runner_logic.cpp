@@ -8,7 +8,9 @@ static uint32_t runner_rand(RunnerState& s)
 
 static void runner_spawn_obstacle(RunnerState& s)
 {
-    s.obstacle_x = 250.0f + (float)(runner_rand(s) % 58);
+    // Spawns just off the right edge of the 410px-wide panel (see
+    // runner_page.cpp/board.cpp) so it scrolls into view.
+    s.obstacle_x = 420.0f + (float)(runner_rand(s) % 58);
     s.obstacle_w = 12 + (int)(runner_rand(s) % 8);
     // Fixed height (only width/spacing vary) -- classic runner convention:
     // jump height only ever needs to clear one known obstacle height, and
@@ -26,7 +28,7 @@ void runner_reset(RunnerState& s, bool start_playing, uint32_t now_ms)
     s.last_step_ms = now_ms;
     s.score = 0;
     if (s.rng == 0) s.rng = now_ms ^ 0xA2065EEDUL;
-    s.dino_y = 188.0f;
+    s.dino_y = 410.0f;
     s.dino_vy = 0.0f;
     s.speed = 96.0f;
     runner_spawn_obstacle(s);
@@ -34,7 +36,9 @@ void runner_reset(RunnerState& s, bool start_playing, uint32_t now_ms)
 
 void runner_jump(RunnerState& s, uint32_t now_ms)
 {
-    const float ground_dino_y = 188.0f;
+    // Must match runner_page.cpp's ground_y (442): sized for the real
+    // 410x502 panel, not the ~240x280 screen this was originally guessed for.
+    const float ground_dino_y = 410.0f;
     if (s.game_over) {
         runner_reset(s, true, now_ms);
         return;
@@ -59,7 +63,9 @@ bool runner_step(RunnerState& s, uint32_t now_ms)
     s.last_step_ms = now_ms;
     if (dt > 0.08f) dt = 0.08f;
 
-    const float ground_dino_y = 188.0f;
+    // Must match runner_page.cpp's ground_y (442): sized for the real
+    // 410x502 panel, not the ~240x280 screen this was originally guessed for.
+    const float ground_dino_y = 410.0f;
     if (s.playing && !s.game_over) {
         s.dino_vy += 720.0f * dt;
         s.dino_y += s.dino_vy * dt;
@@ -82,11 +88,13 @@ bool runner_step(RunnerState& s, uint32_t now_ms)
         const int dino_w = 24;
         const int dino_h = 32;
         const int obstacle_x = (int)s.obstacle_x;
-        const int obstacle_y = 220 - s.obstacle_h;
+        // ground_y in runner_page.cpp == ground_dino_y + dino_h.
+        const int ground_y = (int)ground_dino_y + dino_h;
+        const int obstacle_y = ground_y - s.obstacle_h;
         const bool hit = dino_x + dino_w - 4 > obstacle_x &&
                          dino_x + 4 < obstacle_x + s.obstacle_w &&
                          dino_y + dino_h > obstacle_y + 2 &&
-                         dino_y + 2 < 220;
+                         dino_y + 2 < ground_y;
         if (hit) {
             s.game_over = true;
             s.playing = false;

@@ -22,7 +22,10 @@ void render_runner_app(Arduino_GFX& gfx, int dino_y, int obstacle_x, int obstacl
     const uint16_t accent = c565(gfx, 52, 211, 153);
     const uint16_t danger = c565(gfx, 248, 113, 113);
     const uint16_t amber = c565(gfx, 245, 158, 11);
-    const int ground_y = 220;
+    // Must match runner_logic.cpp's ground_dino_y (410) + dino_h (32):
+    // sized for the real 410x502 panel, not the ~240x280 screen this was
+    // originally guessed for.
+    const int ground_y = 442;
     const int dino_x = 34;
     const int dino_w = 24;
     const int dino_h = 32;
@@ -42,7 +45,7 @@ void render_runner_app(Arduino_GFX& gfx, int dino_y, int obstacle_x, int obstacl
     ui_pixel_text(gfx, 184, 54, line, amber, panel, 1);
 
     for (int x = (score / 3) % 24; x < gfx.width(); x += 24) {
-        gfx.drawFastVLine(x, 86, 134, c565(gfx, 13, 20, 34));
+        gfx.drawFastVLine(x, 86, ground_y - 86, c565(gfx, 13, 20, 34));
     }
     gfx.drawFastHLine(0, ground_y, gfx.width(), grid);
     gfx.drawFastHLine(0, ground_y + 1, gfx.width(), c565(gfx, 56, 189, 248));
@@ -80,7 +83,7 @@ void render_runner_app(Arduino_GFX& gfx, int dino_y, int obstacle_x, int obstacl
                       WHITE, panel);
     }
 
-    ui_pixel_text(gfx, 12, 276, "[Esc] Home   Space/Enter/Up Jump", muted, bg);
+    ui_pixel_text(gfx, 12, gfx.height() - 24, "[Esc] Home   Space/Enter/Up Jump", muted, bg);
 }
 
 }  // namespace pages
