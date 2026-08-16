@@ -1,0 +1,17 @@
+[PASS] WiFi   6 APs, RSSI -32
+9 PASS / 3 WARN / 0 FAIL
+[  8217][E][Preferences.cpp:483] getString(): nvs_get_str len fail: wifi_ssid NOT_FOUND
+[  8225][E][Preferences.cpp:483] getString(): nvs_get_str len fail: wifi_pass NOT_FOUND
+[  8234][I][ECP] advertising name=ECO-geek-49FD8C service=7e0d0001-7b83-4b74-9d5c-6b5851120001
+[interactive] launcher active - local input and BLE remote both drive the same UI
+[ui] clear
+geek v0.7.0 (draft) / api 1.0 / built Aug 16 2026
+geek
+
+> Settings
+
+(BLE remote only; local BOOT keeps its calibration/probe role)
+[probe] 四边(A) 套开始：共 12 个试次，顺序 #1，每次屏幕上只有一条带子。
+[probe] 规则：y=看见 / n=没看见 / x=中止。坐标不告诉你，答完全部才判读 —— 这是有意的。
+[probe] 试次 1/12 —— 看见带子了吗？看见发 y，没看见发 n；看见的话请连着说出颜色
+[probe] 已中止，本批不判读。
