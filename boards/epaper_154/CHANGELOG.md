@@ -1,3 +1,70 @@
+# [0.9.0] - 2026-08-16
+
+Adds the Settings screen + BLE remote control "generic parts" of the
+amoled_206/lcd_085 UI pattern (`docs/BLE_INPUT_AND_UI_ROADMAP.md` Phase 4).
+No standalone demo app this round (no LEDs/IMU on this board -- user
+explicitly scoped this round to the generic parts only).
+
+### Level decision
+
+MINOR② (new board-specific interface: `boards/epaper_154/interactive_test.cpp`
+and its `bsp_remote_key_event`/`bsp_app_state_json`/`bsp_text_prompt_state`
+hooks). No pin or `BSP_HAS_*` changes.
+
+### 新增
+
+- `src/main.cpp`：`BSP_INTERACTIVE_LAUNCHER` 的调用点从 `#if BSP_UI_REALTIME`
+  内部挪到外面。本板 `BSP_UI_REALTIME=0`，若不挪，`bsp_interactive_test_step()`
+  永远不会被调用——`BSP_UI_REALTIME` 管的是「要不要跑那些连续环境效果」
+  （跑马灯、麦克风电平条、重力小球），Settings 启动器是事件驱动的，跟这些
+  东西不是一回事，理应独立于该开关。
+- `boards/epaper_154/bsp_caps.h`：`BSP_INTERACTIVE_LAUNCHER=1`。
+- `boards/epaper_154/interactive_test.cpp`（新文件）：
+  - **Settings 启动器**：Home（单一入口 Settings）→ Settings（WiFi /
+    About & HW Diag——本板未声明 `BSP_CAP_CONFIG_VOLUME/BRIGHTNESS`，故
+    Settings 只有这两项）。About 页读真实 `bsp_selftest_count()`。
+  - **WiFi**：扫描 + 屏上列表选台 + 密码框，密码框建在 `input.key`
+    （`char`/`backspace`）上，不走 `input.text`，与 `lcd_085` v0.12.0 同一
+    理由（`CLAUDE.md` Remote Controller Boundary Constitution）。
+  - **刷新经济**（本板与 lcd_085 最大的设计差异）：`bsp_ui_flush()` 是
+    唯一真正刷屏的出口，一次 ~1.7–3.5s 阻塞，且计入面板额定刷新寿命
+    （`board.cpp` 的 `track_refresh()`）。因此本文件里任何状态机转换只在
+    「确实需要换一屏内容」时才调一次 `bsp_ui_flush()`——WiFi 连接流程从
+    lcd_085 的「每 400ms 轮询重绘一次状态行」改成「开始连接画一次、连接
+    结果（成功/失败/超时）出来再画一次，中途静默轮询 `WiFi.status()`
+    不刷屏」，全程恰好两次刷新，不管连接花多久。
+  - 只实现了 `bsp_remote_key_event`/`bsp_app_state_json`/
+    `bsp_text_prompt_state` 三个弱符号——本板未声明
+    `BSP_CAP_INPUT_REMOTE_IMU`/`CONFIG_VOLUME`/`CONFIG_BRIGHTNESS`，对应
+    的 `bsp_remote_imu_event`/`bsp_remote_volume_event` 均未实现（回落到
+    `lib/ecosystem_ble/ecosystem_ble.cpp` 的 weak no-op）。
+  - 本地输入沿用 lcd_085 的两键方案，但用 `BOOT`+`PWR`（本板没有 KEY 键）：
+    `BOOT` 单击 = down/切换，`PWR` 单击 = enter，`PWR` 长按 = back。这两个
+    键在本板 `BSP_UI_REALTIME=0` 下此前均未被 `loop()` 占用（PWR 长按关机
+    那段代码本身就包在 `#if BSP_UI_REALTIME` 里，从未在本板跑过），故可以
+    自由复用。
+
+### 验证快照
+
+| | |
+|---|---|
+| 日期 | 2026-08-16 |
+| 硬件 | Waveshare ESP32-S3-Touch-ePaper-1.54 实物（COM9） |
+| platform | espressif32@7.0.1（arduino core 3.20017） |
+| 自检结果 | 13 PASS / 4 WARN / 0 FAIL（WARN 均为「无人配合触摸/按键交互测试窗口」，非固件回归——`Touch4`/`BtnDyn`/`Mic` 这类需要人在场的项目在自动化会话里预期是 WARN） |
+| 证据 | [baseline/selftest_epaper_154_v0.9.0_launcher.log](../../baseline/selftest_epaper_154_v0.9.0_launcher.log)（完整含 65s 自检 + 启动器首屏，日志末尾确认「launcher active」后**只多了一次** `UI flush`，对应 Home 页首绘）、[baseline/BLE_PROTOCOL_V0_4_EPAPER_154_REGRESSION_20260816.md](../../baseline/BLE_PROTOCOL_V0_4_EPAPER_154_REGRESSION_20260816.md) |
+| BLE 回归 | `tools/ble_protocol_regression.py --address AC:27:6E:D1:E8:BD --expect-type epaper_154` → `PASS` |
+
+### 未验证 / 遗留
+
+- WiFi 扫描列表、密码框逐字明码显示、连接结果两次刷新是否真的只刷两次
+  ——这几处的**视觉**效果本轮只在串口日志侧间接确认（日志里刷新次数计数
+  对得上），未配对真实 BLE 键盘（Cardputer）实测过手感。
+- 本板冷启动到 BLE 广播需要 ~65–70 秒，是 `bsp_selftest_board_specific()`
+  里多个人工判读等待窗口（8s 触摸 + 20s 四角触摸 + 12s 按键 + ~7s 录放音）
+  叠加的既有行为，与本轮改动无关，本轮未处理。
+- 既有遗留项（EPD 电源域归因、[OK] 引脚标记缺失、四麦等）不因本次改动关闭。
+
 # [0.8.0] - 2026-08-15
 
 BLE protocol conformance restored on real hardware. This board could not

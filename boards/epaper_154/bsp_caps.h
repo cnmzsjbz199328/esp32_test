@@ -5,7 +5,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3-PICO-1-N8R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     8
+#define BSP_BOARD_VER_MINOR     9
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -46,4 +46,15 @@
 #define BSP_CAP_CONFIG_WIFI       1
 #define BSP_CAP_UI_NAV            1
 #define BSP_CAP_APP_DEMO          1
+
+// Settings screen + BLE remote control (docs/BLE_INPUT_AND_UI_ROADMAP.md
+// Phase 4), same shared src/main.cpp switch amoled_206/lcd_085 use. Unlike
+// those boards, this one has BSP_UI_REALTIME=0, so src/main.cpp calls the
+// bsp_interactive_test_* hooks from a spot outside the BSP_UI_REALTIME guard
+// -- see that file's loop() comment. boards/epaper_154/interactive_test.cpp
+// is written to only ever call bsp_ui_flush() (a ~1.7-3.5s blocking full
+// panel refresh) in direct response to a state change, never on a timer --
+// the watchdog-starvation history that got BSP_EPAPER_INTERACTIVE_TEST_APP
+// disabled below is exactly the failure mode this must not repeat.
+#define BSP_INTERACTIVE_LAUNCHER 1
 
