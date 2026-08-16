@@ -1,3 +1,39 @@
+# [0.12.1] - 2026-08-16
+
+修复长按 PWR 键关机在本板完全失效的问题（用户实机复测发现）。
+
+### Level decision
+
+PATCH（修正不影响参数的实现 bug，无 `BSP_HAS_*`/`BSP_CAP_*`/引脚变化）。
+
+### 修复
+
+- `src/main.cpp`：v0.12.0 引入的 `bsp_interactive_test_active()` 恒真 +
+  `loop()` 提前 `return` 的组合，使得原本挂在 `#if BSP_UI_REALTIME` 块
+  末尾的 PWR 长按关机代码永远执行不到——本板自 v0.12.0 起就没有任何可用
+  的关机手段。修复方式是把 PWR 长按检测挪到 `loop()` 最前面、任何
+  app/启动器 `return` 之前无条件执行；下方两处重复实现随之删除，现在
+  全仓库只有一份 PWR 关机逻辑。
+- 这是共享代码修复，非本板专属；`amoled_206`（自它第一次接入交互式
+  启动器起就有同一缺陷，只是从未被人长按 PWR 复测过）与新引入启动器的
+  `epaper_154` 同批一并修复，各自 CHANGELOG 见对应条目。
+
+### 验证快照
+
+| | |
+|---|---|
+| 日期 | 2026-08-16 |
+| 硬件 | ESP32-S3-LCD-0.85 实物（COM7），USB 供电 |
+| 自检结果 | 10 PASS / 1 WARN / 0 FAIL（SD WARN 是本机无卡插入，机械原因，非回归） |
+| 证据 | [baseline/selftest_lcd_085.log](../../baseline/selftest_lcd_085.log) |
+| 关机验证 | 长按 PWR ~2-3 秒，用户目视确认屏幕出现 "BYE"（USB 供电下预期随后转入 "USB powered: latch off has no effect" 提示，未继续复核该后续画面） |
+
+### 未验证 / 遗留
+
+- 仅确认了 "BYE" 画面出现，未确认 USB 供电下的后续 "latch off has no
+  effect" 提示画面，也未在纯电池供电下验证真正断电。
+- 既有遗留项（电源锁存电池供电实战、充电检测、四麦 TDM）不因本次修复关闭。
+
 # [0.12.0] - 2026-08-16
 
 移植 `amoled_206` 的「静默自检 + Settings 启动器 + Cardputer BLE 遥控」范式到本板

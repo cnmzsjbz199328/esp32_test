@@ -1,5 +1,5 @@
-lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
-lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
+lcd_085 v0.12.1 (draft) / api 1.0 / built Aug 16 2026
+lcd_085 v0.12.1 (draft) / api 1.0 / built Aug 16 2026
 [audio] ready: 16000 Hz, vol=75
 [mic] ES7210 ready: MIC1+MIC2, gain=24dB
 [PASS] PSRAM  8386183 B (8.0MB) rw1023KB OK
@@ -7,9 +7,9 @@ lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
 [PASS] I2C    18 40
 [PASS] LCD    128x128 off0,32
 [WARN] SD     mount failed
-[PASS] WiFi   2 APs, RSSI -36
+[PASS] WiFi   2 APs, RSSI -62
 [PASS] Btn    idle B1 K1 P1
-[PASS] Bat    4146mV 100% raw0
+[PASS] Bat    4125mV 100% raw1
 [PASS] Audio  ES8311 @0x18
 [PASS] LED    8 x WS2812B
 [PASS] Mic    ES7210 @0x40
@@ -17,9 +17,4 @@ lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
 
 Note: SD WARN is a mechanical/no-card-inserted condition on this dev unit
 (sdmmc_init_ocr send_op_cond 0x107), not a firmware regression -- carried
-over from the prior v0.11.1 baseline where the same slot behaved the same
-way. See CHANGELOG.md [0.12.0].
-
-The pre-0.12.0 note about test_psram()'s capacity-only vs read/write-compare
-text no longer applies -- this log already reflects the current
-"rw<K>KB OK" format, so it is safe to diff future runs against directly.
+over from the prior v0.12.0 baseline. See CHANGELOG.md [0.12.1].
