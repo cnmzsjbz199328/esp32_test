@@ -1,3 +1,67 @@
+# [0.23.0] - 2026-08-16
+
+移植 `amoled_206`/`lcd_085`/`epaper_154` 的「静默自检 + Settings 启动器 +
+BLE 遥控」范式到本板（`docs/BLE_INPUT_AND_UI_ROADMAP.md` Phase 5）。
+
+### Level decision
+
+MINOR②（新增本板专属接口 `boards/touch_lcd_154/interactive_test.cpp`
+及其 `bsp_remote_key_event`/`bsp_remote_volume_event`/`bsp_app_state_json`/
+`bsp_text_prompt_state` 四个弱符号实现）。无引脚或 `BSP_HAS_*` 变化。
+
+### 新增
+
+- `boards/touch_lcd_154/bsp_caps.h`：`BSP_INTERACTIVE_LAUNCHER=1`。
+- `boards/touch_lcd_154/interactive_test.cpp`（新文件）：
+  - Home（Settings / Gravity Ball Demo 两项）→ Settings（WiFi / Brightness /
+    Volume / About & HW Diag，本板同时声明了 `CONFIG_VOLUME` 和
+    `CONFIG_BRIGHTNESS`，与 `lcd_085` 一致，比 `epaper_154` 多两项）。
+    About 页读真实 `bsp_selftest_count()`。
+  - WiFi 扫描 + 屏上列表选台 + 密码框（建在 `input.key` 的
+    `char`/`backspace` 上，不走 `input.text`，与另外三板同一理由）。
+  - **吸收既有的重力小球判读工具**（`demo_gravity.cpp`，验证 IMU 轴映射
+    唯一判据，v0.18.2 实机校准过）——启动器接入后
+    `bsp_interactive_test_active()` 恒真，`loop()` 里挂在
+    `#if BSP_DEMO_GRAVITY` 的 BOOT 边沿触发代码会变得不可达（与 PWR 关机
+    那次的根因完全一样，见 `src/main.cpp` 该处修复历史）。做法是把它做成
+    Home 的第二个入口，进入时调用既有的 `bsp_demo_gravity_toggle()`，
+    退出走两条路：`BOOT`（保留 demo 原有手感）或 `KEY` 长按（与本仓库
+    「hold=back」的通用手势一致）。demo 本身的物理/渲染代码未改一行。
+  - 未实现 `bsp_remote_imu_event`：`BSP_CAP_INPUT_REMOTE_IMU=1` 是本板
+    早就声明过的能力（早于本轮工作），但重力小球验的正是**本板自己的**
+    物理 IMU 轴映射，混入 BLE 转发的姿态数据会把这个判据搅浑，故意不接。
+
+### 踩坑记录：`state.get` 载荷超限导致 BLE 回归卡死
+
+`bsp_app_state_json()` 最初报 3 个字段（`page`/`settings_focus`/
+`home_focus`），本板 `state.get` 的完整载荷（WiFi SSID + 电池 + 设置 + app）
+叠加真实 SSID（非空字符串）后达到 268 字节，超过
+`lib/ecosystem_ble` 的 256 字节 notify 限制——通知被静默截断成不可解析的
+JSON，`tools/ble_protocol_regression.py` 卡在 `state.get` 上无限等待。
+去掉 `home_focus`（与另外三板一致，只报 2 个字段）后实测 252 字节，回归
+恢复通过。**教训**：`bsp_app_state_json()` 加字段前得心算一下本板
+`state.get` 的既有载荷有多满，尤其是带 WiFi SSID 的板子。
+
+### 验证快照
+
+| | |
+|---|---|
+| 日期 | 2026-08-16 |
+| 硬件 | Waveshare ESP32-S3-Touch-LCD-1.54 实物（COM10） |
+| platform | espressif32@7.0.1（arduino core 3.20017） |
+| 自检结果 | 10 PASS / 4 WARN / 0 FAIL（WARN 均为「需人工确认」类既有项——Touch/Audio/Mic/ImuInt，非本轮回归） |
+| 证据 | [baseline/selftest_touch_lcd_154_v0.23.0_launcher.log](../../baseline/selftest_touch_lcd_154_v0.23.0_launcher.log)、[baseline/BLE_PROTOCOL_V0_4_TOUCH_LCD_154_REGRESSION_20260816.md](../../baseline/BLE_PROTOCOL_V0_4_TOUCH_LCD_154_REGRESSION_20260816.md) |
+| BLE 回归 | `tools/ble_protocol_regression.py --address 28:84:85:56:EC:39 --expect-type touch_lcd_154` → `PASS`（含上述 `state.get` 载荷超限的先踩坑后修复） |
+
+### 未验证 / 遗留
+
+- WiFi 扫描列表、密码框逐字明码显示、Gravity Ball Demo 从 Home 进入退出的
+  手感，均只在串口日志侧间接确认，未配对真实 BLE 键盘（Cardputer）实测。
+- 触摸屏（`BSP_HAS_TOUCH=1`）未接入 Settings 导航，本板本地输入沿用
+  `lcd_085` 的 BOOT/KEY 两键方案——`docs/BLE_INPUT_AND_UI_ROADMAP.md`
+  Phase 5 原本设想的「触摸优先、键盘兜底」留给以后一并做。
+- 既有遗留项不因本次改动关闭。
+
 # [0.22.0] - 2026-08-07
 
 **阶段 2 实机判读收口，恢复正常自检固件。**
