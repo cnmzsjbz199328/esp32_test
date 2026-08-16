@@ -10,21 +10,22 @@
 //
 // Two things do NOT port over unchanged from epaper_154/lcd_085:
 //
-//   - No on-screen text. This board's bsp_ui_printf()/bsp_ui_clear()
-//     (board.cpp) predate this feature and only ever wrote to Serial --
-//     there is no font renderer on top of the raw ST7789 SPI driver, only
-//     the hand-built 3x5 digit glyph used by the visible-boundary probe
-//     suite's index overlay. Adding a general text font here would touch
-//     the same board.cpp that carries this board's hard-won, blind-probe-
-//     verified LCD geometry (bsp_pins.h's OFFSET_X/Y, MADCTL, the whole A-E
-//     probe history) -- not worth the re-verification risk for a Settings
-//     menu. So: Settings/About/WiFi content is legible over Serial (this
-//     board's established interaction channel, see hardware_config.md) and
-//     over BLE (a paired Cardputer renders app_state_json/text_prompt as
-//     text on ITS OWN screen -- the primary interaction path this whole
-//     feature exists for). The local LCD still responds to bsp_ui_clear()
-//     (goes to black) but shows no menu text; this is a known, accepted gap,
-//     not an oversight.
+//   - Text rendering does not go through bsp_ui_printf()/bsp_ui_clear()
+//     (board.cpp) the way the other boards' does. Those two remain
+//     Serial-only (used by the shared selftest reporter) -- this board never
+//     had a font renderer on top of the raw ST7789 SPI driver, only the
+//     hand-built 3x5 digit glyph used by the visible-boundary probe suite's
+//     index overlay. v0.7.1 added a small standalone one (board.cpp's
+//     FONT5X7/gfx_char/geek_gfx_text, exposed via gfx.h) purely additively,
+//     built only out of lcd_pixel() calls -- it does not touch lcd_init(),
+//     the geometry table, or any line the A-E probe history depends on.
+//     This file's render_*() functions call geek_gfx_text()/geek_gfx_fill()
+//     directly instead of the bsp_ui_* abstraction, same reason the LovyanGFX
+//     boards bypass bsp_ui_* too: real placement/highlight control. Serial
+//     logging is kept alongside (Serial.printf in draw_line()) since it's
+//     been this board's established debug channel since v0.1.0. Uppercase +
+//     digits + a handful of symbols only (see board.cpp's font comment);
+//     lowercase source text is uppercased at render time.
 //
 //   - Local BOOT button is NOT repurposed for launcher navigation. This
 //     board has exactly one button, and it is already committed to the
@@ -42,12 +43,14 @@
 //     bsp_button_monitor() itself every tick.
 #include <Arduino.h>
 #include <string.h>
+#include <stdarg.h>
 #include <WiFi.h>
 #include <ArduinoJson.h>
 
 #include "bsp.h"
 #include "ecosystem_ble.h"
 #include "nvs_settings.h"
+#include "gfx.h"
 
 // Implemented in board.cpp; not declared in lib/bsp_api/bsp.h because it's
 // a per-board loop() helper, not part of the cross-board contract (every
@@ -146,83 +149,128 @@ void wifi_poll_scan() {
 }
 
 // ---- rendering ------------------------------------------------------------
-// bsp_ui_printf()/bsp_ui_clear() (board.cpp) are Serial-only on this board --
-// see file header. bsp_ui_flush() is a no-op (matches every LCD board's
-// contract, bsp.h:75).
+// Real on-screen text via board.cpp's small 5x7 font (gfx.h) -- see file
+// header for why this bypasses bsp_ui_printf(). Screen is 240x135 landscape
+// (bsp_pins.h); at scale=1 a glyph cell is 6x8px, so a 9px line pitch (7px
+// glyph + 2px gap) gives room for 14 lines, more than any page below needs.
+// Serial output is kept alongside (this board's established debug channel).
+
+constexpr uint16_t COLOR_BG   = 0x0000;  // black
+constexpr uint16_t COLOR_FG   = 0xFFFF;  // white
+constexpr uint16_t COLOR_HI_BG = 0xFFFF; // selected-row highlight: inverted
+constexpr uint16_t COLOR_HI_FG = 0x0000;
+constexpr uint16_t LINE_PITCH = 9;
+constexpr uint16_t LEFT_MARGIN = 2;
+
+int s_render_row = 0;  // reset by begin_page(), advanced by draw_line()
+
+void begin_page(void) {
+    geek_gfx_fill(COLOR_BG);
+    s_render_row = 0;
+}
+
+void draw_line(bool selected, const char* fmt, ...) {
+    char buf[48];
+    va_list args;
+    va_start(args, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, args);
+    va_end(args);
+
+    const uint16_t y = (uint16_t)(LEFT_MARGIN + s_render_row * LINE_PITCH);
+    if (selected) {
+        geek_gfx_fill_rect(0, y, 240, LINE_PITCH, COLOR_HI_BG);
+        geek_gfx_text(LEFT_MARGIN, y, buf, COLOR_HI_FG, COLOR_HI_BG, 1);
+    } else {
+        geek_gfx_text(LEFT_MARGIN, y, buf, COLOR_FG, COLOR_BG, 1);
+    }
+    Serial.println(buf);
+    s_render_row++;
+}
+
+void blank_line(void) {
+    s_render_row++;
+}
 
 void render_home() {
-    bsp_ui_clear();
-    bsp_ui_printf("%s\n", bsp_version_string());
-    bsp_ui_printf("geek\n\n");
-    bsp_ui_printf("> Settings\n\n");
-    bsp_ui_printf("(BLE remote only; local BOOT keeps its calibration/probe role)\n");
+    begin_page();
+    draw_line(false, "%s", bsp_version_string());
+    draw_line(false, "GEEK");
+    blank_line();
+    draw_line(false, "> SETTINGS");
+    blank_line();
+    draw_line(false, "BLE REMOTE ONLY.");
+    draw_line(false, "LOCAL BOOT = CALIB/PROBE.");
 }
 
 void render_settings() {
-    bsp_ui_clear();
-    bsp_ui_printf("%s\n", bsp_version_string());
-    bsp_ui_printf("Settings\n\n");
-    bsp_ui_printf("%s WiFi: %s\n", s_settings_focus == SET_WIFI ? ">" : " ",
-                  WiFi.status() == WL_CONNECTED ? "connected" : "not set");
-    bsp_ui_printf("%s About & HW Diag\n", s_settings_focus == SET_ABOUT ? ">" : " ");
+    begin_page();
+    draw_line(false, "%s", bsp_version_string());
+    draw_line(false, "SETTINGS");
+    blank_line();
+    draw_line(s_settings_focus == SET_WIFI, "WIFI: %s",
+              WiFi.status() == WL_CONNECTED ? "CONNECTED" : "NOT SET");
+    draw_line(s_settings_focus == SET_ABOUT, "ABOUT & HW DIAG");
 }
 
 void render_wifi_modal() {
-    bsp_ui_clear();
-    bsp_ui_printf("%s\n", bsp_version_string());
-    bsp_ui_printf("WiFi Setup\n\n");
+    begin_page();
+    draw_line(false, "WIFI SETUP");
+    blank_line();
 
     if (s_wifi_phase == WifiPhase::List) {
         if (s_wifi_scanning) {
-            bsp_ui_printf("Scanning...\n");
+            draw_line(false, "SCANNING...");
         } else if (s_wifi_scan_count == 0) {
-            bsp_ui_printf("No networks found\n");
+            draw_line(false, "NO NETWORKS FOUND");
         } else {
             for (int i = 0; i < s_wifi_scan_count; i++) {
-                bsp_ui_printf("%s%s%s\n", i == s_wifi_scan_selected ? "> " : "  ",
-                              s_wifi_scan[i].ssid, s_wifi_scan[i].secure ? " *" : "");
+                draw_line(i == s_wifi_scan_selected, "%s%s",
+                          s_wifi_scan[i].ssid, s_wifi_scan[i].secure ? " *" : "");
             }
         }
         return;
     }
 
     if (s_wifi_phase == WifiPhase::Password) {
-        bsp_ui_printf("SSID: %s\n\n", s_wifi_selected_ssid);
-        bsp_ui_printf("Password (type via paired BLE keyboard):\n");
-        bsp_ui_printf("[%s_]\n", s_wifi_password_plain);  // live plaintext box, same as the other boards
+        draw_line(false, "SSID: %s", s_wifi_selected_ssid);
+        blank_line();
+        draw_line(false, "PASSWORD (BLE KEYBOARD):");
+        draw_line(false, "[%s_]", s_wifi_password_plain);  // live plaintext box, same as the other boards
         return;
     }
 
     // Connecting / result -- drawn exactly twice total, once on entry, once
     // when it resolves (see wifi_connect_result() callers below).
-    bsp_ui_printf("SSID: %s\n", s_wifi_selected_ssid);
-    if (s_wifi_password_plain[0]) bsp_ui_printf("Pass: %s\n", s_wifi_password_plain);
-    bsp_ui_printf("\n");
+    draw_line(false, "SSID: %s", s_wifi_selected_ssid);
+    if (s_wifi_password_plain[0]) draw_line(false, "PASS: %s", s_wifi_password_plain);
+    blank_line();
 
     switch (wifi_connect_result()) {
         case WifiConnectResult::Connected:
-            bsp_ui_printf("Connected!\n%s\n", WiFi.localIP().toString().c_str());
+            draw_line(false, "CONNECTED!");
+            draw_line(false, "%s", WiFi.localIP().toString().c_str());
             break;
         case WifiConnectResult::Failed:
-            bsp_ui_printf("Failed: %s\n", s_wifi_fail_reason);
+            draw_line(false, "FAILED: %s", s_wifi_fail_reason);
             break;
         case WifiConnectResult::Connecting:
-            bsp_ui_printf("Connecting...\n");
+            draw_line(false, "CONNECTING...");
             break;
     }
 }
 
 void render_about_modal() {
-    bsp_ui_clear();
-    bsp_ui_printf("%s\n", bsp_version_string());
-    bsp_ui_printf("About & HW Diag\n\n");
+    begin_page();
+    draw_line(false, "%s", bsp_version_string());
+    draw_line(false, "ABOUT & HW DIAG");
+    blank_line();
 
     const int pass = bsp_selftest_count(BSP_SELFTEST_PASS);
     const int warn = bsp_selftest_count(BSP_SELFTEST_WARN);
     const int fail = bsp_selftest_count(BSP_SELFTEST_FAIL);
-    bsp_ui_printf("%d PASS\n", pass);
-    bsp_ui_printf("%d WARN\n", warn);
-    bsp_ui_printf("%d FAIL\n", fail);
+    draw_line(false, "%d PASS", pass);
+    draw_line(false, "%d WARN", warn);
+    draw_line(false, "%d FAIL", fail);
 }
 
 void render(void) {
@@ -232,7 +280,6 @@ void render(void) {
         case Page::WifiModal:  render_wifi_modal(); break;
         case Page::AboutModal: render_about_modal(); break;
     }
-    bsp_ui_flush();
     s_need_redraw = false;
 }
 
