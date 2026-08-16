@@ -185,13 +185,13 @@ void setup()
     return;
 #endif
 
-#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+#if defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER
     bsp_selftest_set_silent(true);
 #endif
     bsp_selftest_begin();
     bsp_selftest_board_specific();
     bsp_selftest_summary();      // Keep "N PASS / M WARN / K FAIL" as the regression anchor.
-#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+#if defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER
     bsp_selftest_set_silent(false);
 #else
     bsp_ui_flush();
@@ -226,8 +226,8 @@ void setup()
     Serial.println("[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）");
 #endif
 
-#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
-    Serial.println("[interactive] tap left half for REC->PLAY, right half for 6-axis IMU/gyro");
+#if defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER
+    Serial.println("[interactive] launcher active - local input and BLE remote both drive the same UI");
     bsp_interactive_test_show_launcher();
 #else
     delay(5000);       // Leave time to read the visible self-test results.
@@ -248,7 +248,7 @@ void loop()
 #endif
     esp_task_wdt_reset();  // Feed the watchdog
 #if BSP_UI_REALTIME
-#if defined(BSP_AMOLED_INTERACTIVE_TESTS) && BSP_AMOLED_INTERACTIVE_TESTS
+#if defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER
     bsp_interactive_test_step();
     if (bsp_interactive_test_active()) return;
 #endif
