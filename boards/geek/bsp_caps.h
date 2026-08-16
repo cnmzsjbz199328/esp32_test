@@ -5,8 +5,8 @@
 #define BSP_BOARD_MODULE        "ESP32-S3-PICO-1-N8R8"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     6
-#define BSP_BOARD_VER_PATCH     3
+#define BSP_BOARD_VER_MINOR     7
+#define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -34,4 +34,19 @@
 #define BSP_CAP_CONFIG_WIFI       1
 #define BSP_CAP_UI_NAV            1
 #define BSP_CAP_APP_DEMO          1
+
+// Settings screen + BLE remote control (docs/BLE_INPUT_AND_UI_ROADMAP.md
+// Phase 5, deliberately scoped down -- see boards/geek/interactive_test.cpp's
+// file header). Same shared src/main.cpp switch amoled_206/lcd_085/
+// epaper_154/touch_lcd_154 use, and the same trap applies here: this board's
+// bsp_button_monitor() is the ONLY place that services the serial-driven
+// visible-boundary probe suite (board.cpp's geek_probe_poll()) and the
+// existing BOOT->calibration-pattern trigger. bsp_interactive_test_active()
+// being permanently true would make src/main.cpp's loop() return before ever
+// reaching bsp_button_monitor() -- same failure class the PWR-power-off fix
+// addressed, but worse here since it would silently kill this board's only
+// hardware-verification tool. Fixed by having interactive_test.cpp's own
+// bsp_interactive_test_step() call bsp_button_monitor() itself, every tick,
+// unconditionally -- see that file.
+#define BSP_INTERACTIVE_LAUNCHER 1
 

@@ -1,3 +1,70 @@
+# [0.7.0] - 2026-08-16
+
+**新增 Settings 启动器 + BLE 遥控**（`docs/BLE_INPUT_AND_UI_ROADMAP.md` Phase 5，
+比 `epaper_154` 更进一步收窄范围）：`BSP_INTERACTIVE_LAUNCHER=1`，
+`boards/geek/interactive_test.cpp`；后台静默自检 + Home → Settings
+{WiFi, About & HW Diag} → WifiModal/AboutModal。
+
+**级别判定**：MINOR。新增能力宏 `BSP_INTERACTIVE_LAUNCHER`（0→1），
+无引脚/几何改动，不影响 v0.6.3 定案的 LCD 探针成果。
+
+### 与其它板不同的两处取舍
+
+- **本板 LCD 上不出现菜单文字。** `board.cpp` 的 `bsp_ui_printf/bsp_ui_clear`
+  从一开始就只写 Serial（没有字库，只有探针批量模式用的手搓 3x5 数字字模），
+  在承载着六批盲测才定死的几何/偏移常数的 `board.cpp` 之上现加通用字体渲染，
+  重新验证的代价大于收益。Settings/About/WiFi 的内容因此走 Serial（本板一贯
+  的交互渠道）与 BLE（配对的 Cardputer 在**自己的屏幕**上把
+  `app_state_json`/`text_prompt` 渲成文字，这本来就是这个功能存在的目的）。
+  本地屏幕仍会在 `bsp_ui_clear()` 时变黑，但不显示菜单文字——这是已知、
+  接受的缺口，不是遗漏。
+- **本地 BOOT 键不被启动器占用做导航。** 本板只有一颗按键，且已经绑定给
+  既有的「重画校准图 + 触发外部接口复测」流程（`board.cpp` 的
+  `bsp_button_monitor()`，内部还挂着 `geek_probe_poll()` —— 驱动
+  `docs/hardware_config.md` 里 A/B/C/D/E 五套可视边界盲测的串口状态机，
+  是本板迄今最重要的验证工具）。因此 Settings/WiFi 导航**只走 BLE**，
+  BOOT 语义完全不变。
+
+### 一个几乎重演 PWR 关机 bug 的坑，这次在写代码时就挡住了
+
+`bsp_interactive_test_active()` 永远返回 `true` 会让 `src/main.cpp` 的
+`loop()` 在到达 `bsp_button_monitor()` 之前就 `return`——这正是
+`lcd_085`/`amoled_206` 那次 PWR 长按关机失效的同一个失效模式，但这次会
+更狠：连带炸掉的是 `geek_probe_poll()`，本板目前唯一的实机验证入口。
+修法与 PWR 那次同构：`bsp_interactive_test_step()` 自己每 tick 无条件调用
+`bsp_button_monitor()`。已用串口发 `p` 直接验证过 探针子系统仍可正常进入
+（见下方验证快照）。
+
+### 验证快照
+
+- 工具链：PlatformIO / esp32-arduino，`pio run -e geek` 编译通过。
+- 实机：GEEK，COM11，MAC `8C:FD:49:93:77:F1`，`ECO-geek-49FD8C`。
+- 开机自检：`9 PASS / 3 WARN / 0 FAIL`（WARN 为 ADC 悬空、I2C 空扫、UART 空
+  loopback，均为需要外接条件的既有 WARN，非本次改动引入）。
+- 启动器：Serial 确认 Home → Settings → WifiModal（触发扫描）→ back →
+  Settings（焦点移动）→ AboutModal（`9 PASS/3 WARN/0 FAIL`，与自检行一致）
+  全部通过 BLE `input.key` 驱动，`state.get` 的 `app.page`/`app.settings_focus`
+  同步正确。
+- **探针子系统未被启动器顶掉**：串口发 `p` 后仍观察到
+  `[probe] 四边(A) 套开始：共 12 个试次…`，确认 `geek_probe_poll()` 仍在
+  `bsp_button_monitor()` 里被每 tick 调用。
+- `python tools/ble_protocol_regression.py --address 8C:FD:49:93:77:F1
+  --expect-type geek`：`PASS`（`config.volume.set`/`config.brightness.set`/
+  `input.imu`/`led.set` 均正确报 `UNSUPPORTED`，与本板未声明这些能力宏一致）。
+- `python tools/check_layering.py` / `check_status_sync.py`：均 PASS。
+
+### 未验证 / 遗留
+
+- 本地 BOOT 是否仍能正确触发校准图重画 + 外部接口复测，只做了串口探针
+  子系统这一项的验证；BOOT 物理按键本身这次没有额外手动复按（该路径代码
+  本身未改动，风险认为低，但未独立复核）。
+- WiFi 扫描列表在实机上的完整渲染（含多个 SSID 与 `*` 加密标记）只在 Serial
+  日志里看到过「Scanning...」阶段，未等到扫描完成后的完整列表落地确认——
+  逻辑与 `epaper_154`/`lcd_085` 完全同构且各自已实机验证过，判定为低风险，
+  但本板自己没有单独跑完整个扫描-选择-连接闭环。
+- 密码明文输入框、WiFi 连接成功/失败两态，均未在本板上实际连接一次真实
+  AP 验证——同上，判定为低风险但未独立复核。
+
 # [0.6.3] - 2026-08-07
 
 **LCD 几何定案：可视窗口 raw-x[40,279] y[53,187] = 240x135。**
