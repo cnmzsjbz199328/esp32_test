@@ -1,3 +1,36 @@
+# [0.18.6] - 2026-08-16
+
+修复长按 PWR 键关机自本板首次接入交互式启动器（v0.13.0 一带）起就一直
+失效的问题——是在给 `lcd_085` 移植同一套模式时，用户实机复测发现的。
+
+### Level decision
+
+PATCH（修正不影响参数的实现 bug，无 `BSP_HAS_*`/`BSP_CAP_*`/引脚变化）。
+
+### 修复
+
+- `src/main.cpp`（共享代码，非本板专属改动）：`bsp_interactive_test_active()`
+  恒真 + `loop()` 提前 `return` 的组合，使挂在 `#if BSP_UI_REALTIME` 块
+  末尾的 PWR 长按关机代码永远执行不到。本板从第一次加入交互式启动器起就
+  是这个状态，只是从未有人实际长按 PWR 复测过，才没被发现。修复方式是把
+  PWR 长按检测挪到 `loop()` 最前面、任何 app/启动器 `return` 之前无条件
+  执行；`boards/amoled_206/interactive_test.cpp` 本身不需要改动，因为它
+  从未实现过 PWR 处理——修好的是共享代码路径，不是本板专属逻辑。
+
+### 验证快照
+
+本轮**未在 amoled_206 实机上复测**——手边只有 `lcd_085`。已在 `lcd_085`
+实机上确认「长按 PWR 触发 BYE 画面」（见该板 CHANGELOG [0.12.1]），本板
+走的是同一份共享 `src/main.cpp` 代码路径，逻辑上应同样生效，但按
+`docs/VERSIONING.md` 的要求如实标注：**这不是一条 `Verified-On: amoled_206`
+的改动**。
+
+### 未验证 / 遗留
+
+- PWR 长按关机在本板实机上尚未复测，仅逻辑推断（同一份共享代码，
+  `lcd_085` 已实测通过）。下次接触到 amoled_206 实物时应补测。
+- 既有遗留项不因本次修复关闭。
+
 # [0.18.5] - 2026-08-16
 
 **Level decision**: PATCH — pure internal rename, zero behavior change.

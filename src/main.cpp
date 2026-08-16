@@ -248,6 +248,50 @@ void loop()
 #endif
     esp_task_wdt_reset();  // Feed the watchdog
 
+    /* PWR long-press power-off. Runs unconditionally, before any app or
+     * launcher below gets a chance to `return` early -- battery-powered
+     * boards must never lose their only shutdown path to whatever happens
+     * to own loop() (see the identical reasoning already given for
+     * BSP_DEMO_GRAVITY a little further down: "the only shutdown method
+     * being blocked by a demo is not acceptable").
+     *
+     * This used to live only inside the BSP_UI_REALTIME block below, which
+     * was fine as long as nothing upstream of it ever `return`ed early. Once
+     * BSP_INTERACTIVE_LAUNCHER boards started doing exactly that (their
+     * bsp_interactive_test_active() is permanently true, so the launcher
+     * owns loop() for the rest of the session), this code became
+     * unreachable on every one of them -- amoled_206 has shipped that way
+     * since the launcher was first added, lcd_085 inherited the same gap
+     * when it got its own launcher. Hoisting it here, once, fixes it for
+     * every board using this pattern instead of requiring each board's
+     * interactive_test.cpp to remember to reimplement it. The duplicate
+     * blocks further down (inside BSP_UI_REALTIME) are removed by this same
+     * change -- this is now the only PWR-power-off implementation. */
+    {
+        static uint32_t pwr_down_at = 0;
+        if (bsp_button_pressed(BSP_BTN_PWR)) {
+            if (pwr_down_at == 0) pwr_down_at = millis();
+            else if (millis() - pwr_down_at > 2000) {
+                bsp_ui_clear();
+                bsp_ui_printf("BYE\n");
+#if BSP_HAS_RGB_LED
+                bsp_led_clear();
+#endif
+                bsp_ui_flush();  // no-op on realtime LCD boards; the actual flush on e-paper
+                delay(400);
+                bsp_power_off();
+                delay(2000);
+                pwr_down_at = 0;
+                bsp_ui_clear();
+                bsp_ui_printf("USB powered:\nlatch off has\nno effect\n");
+                bsp_ui_flush();
+                delay(1500);
+            }
+        } else {
+            pwr_down_at = 0;
+        }
+    }
+
     /* Deliberately outside the BSP_UI_REALTIME guard below: that flag gates
      * continuous ambient behavior (LED rainbow, mic meter, gravity demo)
      * that doesn't belong on a board like epaper_154 (BSP_UI_REALTIME=0).
@@ -270,23 +314,8 @@ void loop()
 #if BSP_DEMO_BENCH
     bsp_bench_poll();
 #endif
-    static uint32_t pwr_down_at = 0;
-    if (bsp_button_pressed(BSP_BTN_PWR)) {
-        if (pwr_down_at == 0) pwr_down_at = millis();
-        else if (millis() - pwr_down_at > 2000) {
-            bsp_ui_clear();
-            bsp_ui_printf("BYE\n");
-            delay(400);
-            bsp_power_off();
-            delay(2000);
-            pwr_down_at = 0;
-            bsp_ui_clear();
-            bsp_ui_printf("USB powered:\nlatch off has\nno effect\n");
-            delay(1500);
-        }
-    } else {
-        pwr_down_at = 0;
-    }
+    // PWR long-press power-off is now handled unconditionally above, before
+    // this block, so nothing app-specific is needed here anymore.
     return;
 }
 #endif
@@ -346,26 +375,8 @@ void loop()
     }
     key_prev = key_now;
 
-    static uint32_t pwr_down_at = 0;
-    if (bsp_button_pressed(BSP_BTN_PWR)) {
-        if (pwr_down_at == 0) pwr_down_at = millis();
-        else if (millis() - pwr_down_at > 2000) {
-            bsp_ui_clear();
-            bsp_ui_printf("BYE\n");
-#if BSP_HAS_RGB_LED
-            bsp_led_clear();
-#endif
-            delay(400);
-            bsp_power_off();
-            delay(2000);
-            pwr_down_at = 0;
-            bsp_ui_clear();
-            bsp_ui_printf("USB powered:\nlatch off has\nno effect\n");
-            delay(1500);
-        }
-    } else {
-        pwr_down_at = 0;
-    }
+    // PWR long-press power-off is now handled unconditionally near the top
+    // of loop(), before any app/launcher can return early.
 
 #if BSP_HAS_BATTERY
     static uint32_t last = 0;
