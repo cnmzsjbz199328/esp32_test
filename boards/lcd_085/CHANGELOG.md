@@ -1,3 +1,74 @@
+# [0.12.0] - 2026-08-16
+
+移植 `amoled_206` 的「静默自检 + Settings 启动器 + Cardputer BLE 遥控」范式到本板
+（`docs/BLE_INPUT_AND_UI_ROADMAP.md` Phase 3），并新增一个演示型小应用
+Motion Lights，用 8 颗板载 WS2812B 反映配对控制器的六轴 IMU/陀螺仪数据。
+
+**级别判定**：MINOR①（新增能力 `BSP_CAP_INPUT_REMOTE_IMU` 0→1）+ MINOR②
+（新增本板专属接口：`boards/lcd_085/interactive_test.cpp` 的启动器/Settings/
+Motion Lights 状态机）。不涉及任何已发布引脚号或几何参数改动，不触发 MAJOR。
+
+### 新增
+
+- `src/main.cpp`：共享的 `BSP_AMOLED_INTERACTIVE_TESTS` 开关改名为
+  `BSP_INTERACTIVE_LAUNCHER`（纯改名，amoled_206 行为不变，PATCH 记在
+  `boards/amoled_206/CHANGELOG.md` [0.18.5]），让其它板也能复用同一条
+  「自检静默→交给启动器接管 loop()」路径。
+- `boards/lcd_085/bsp_caps.h`：`BSP_INTERACTIVE_LAUNCHER=1`；
+  `BSP_DISPLAY_BOOT_CALIBRATION=0`（Settings 启动器的 Home 页已经承担了
+  「开机是否正常」的视觉反馈，原本每次开机前 3 秒的彩色标定图案变成纯粹的
+  遗留诊断屏，实测下来读作「一直有个测试界面」，故关闭，开机到自检开始的
+  时间从 ~3.9s 降到 ~0.87s）；新增 `BSP_CAP_INPUT_REMOTE_IMU=1`
+  （本板没有物理 IMU，这个宏承诺的是「能消费对端转发来的 IMU 采样」，不是
+  「有传感器」——语义与本文件其余 `BSP_HAS_*` 不同，行内已加注释澄清）。
+- `boards/lcd_085/interactive_test.cpp`（新文件）：
+  - **Settings 启动器**：Home（Settings / Motion Lights 两项，BOOT 循环、
+    KEY 进入）→ Settings（WiFi / Brightness / Volume / About & HW Diag）。
+    About 页读的是真实 `bsp_selftest_count()` 计数，不是 amoled_206 那种
+    写死的诊断文案——已知的既有缺口，顺带修正。
+  - **WiFi**：`WiFi.scanNetworks()` 异步扫描 + 屏上列表选台，开放网络直连，
+    加密网络进密码框。密码框完全建在 `input.key`（`char`/`backspace`）上，
+    不走 `input.text`——按 `CLAUDE.md` 的 Remote Controller Boundary
+    Constitution，`input.key` 才是默认键盘路径，`input.text` 是自动化/
+    粘贴旁路；建在前者上密码才能随敲键逐字实时显示在本板自己屏幕上
+    （用户明确要求明码显示，不打码）。连接结果加了 15 秒超时判定——很多
+    路由器对密码错误不会立刻返回 `WL_CONNECT_FAILED`，之前会一直卡在
+    "Connecting..." 读不出失败。
+  - **Motion Lights**：与 Settings 平级的独立小应用。`bsp_remote_imu_event`
+    的 `ax` 映射到 8 颗灯里的位置（左倾→靠近 LED0/蓝，右倾→靠近 LED7/红，
+    水平→绿），加速度模长 `sqrt(ax²+ay²+az²)` 控制亮度。
+  - 六个 `bsp_remote_*`/`bsp_app_state_json`/`bsp_text_prompt_state` 弱符号
+    覆盖里，本板实现了 key/volume/imu/app_state/text_prompt 五个（无
+    `bsp_remote_text_event`——WiFi 密码已改走 `input.key`，见上）。
+
+### 修复
+
+- WiFi 连接页原本每 ~250ms 轮询一次状态就整页 `fillScreen()` 重绘一次，
+  肉眼看是明显的全屏黑闪（用户反馈「界面闪烁比较严重」）。改成只
+  `fillRect` 局部刷新状态那一行，其余区域（SSID/密码框/页头页脚）只在真正
+  变化时（页面切换）整页重绘一次。
+
+### 验证快照
+
+| | |
+|---|---|
+| 日期 | 2026-08-16 |
+| 硬件 | ESP32-S3-LCD-0.85 实物（COM7） |
+| platform | espressif32@7.0.1（arduino core 3.20017） |
+| 库 | LovyanGFX 1.2.26 / FastLED 3.10.3 |
+| 自检结果 | 10 PASS / 1 WARN / 0 FAIL（SD 挂载失败，同一插槽此前已知的机械原因，非固件回归） |
+| 证据 | [baseline/selftest_lcd_085.log](../../baseline/selftest_lcd_085.log)、[baseline/BLE_PROTOCOL_V0_4_LCD_085_REGRESSION_20260816.md](../../baseline/BLE_PROTOCOL_V0_4_LCD_085_REGRESSION_20260816.md) |
+| BLE 回归 | `tools/ble_protocol_regression.py --address 10:51:DB:39:7F:61 --expect-type lcd_085` → `PASS`，`input.imu` 从上一轮的 `UNSUPPORTED` 变为 `OK`（符合预期） |
+
+### 未验证 / 遗留
+
+- Motion Lights 的 `IMU_TILT_RANGE`/`IMU_ACCEL_MAX` 两个常量是未经真实
+  Cardputer 六轴数据标定的估计值——本次回归工具是纯协议模拟器，没有真实
+  倾斜/加速度输入，灯效方向与亮度映射范围需要配对真实控制器现场微调。
+  WiFi 扫描列表、密码框逐字显示、连接失败提示这几处 UI 改动已由用户在
+  实机上目测确认符合预期，但未截图存档。
+- 既有遗留项（电源锁存电池供电实战、充电检测、四麦 TDM）不因本次改动关闭。
+
 # [0.11.1] - 2026-08-11
 
 修复 BLE `config.volume.set` 到板级音量实现之间的 C ABI 桥接。

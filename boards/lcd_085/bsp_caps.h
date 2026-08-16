@@ -13,8 +13,8 @@
  * 仍停在 draft 的原因换成了另一条 —— BSP_HAS_PWR_LATCH=1 但电池供电下的
  * 断电从未实测（VERSIONING.md §4 verified 准入条件①）。见 CHANGELOG.md [0.11.0]。*/
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     11
-#define BSP_BOARD_VER_PATCH     1
+#define BSP_BOARD_VER_MINOR     12
+#define BSP_BOARD_VER_PATCH     0
 
 /* 本板实现的契约主版本，与 BSP_API_VERSION_MAJOR 不符会编译失败 */
 #define BSP_BOARD_API_MAJOR     1
@@ -38,12 +38,31 @@
 #define BSP_HAS_PWR_LATCH       1
 #define BSP_HAS_WIFI            1
 
-// BLE v0.4 Capabilities (No IMU capability advertised)
+// BLE v0.4 Capabilities.
+// BSP_CAP_INPUT_REMOTE_IMU: this board has no physical IMU (BSP_HAS_IMU is
+// not declared anywhere in this file) -- the cap means "can consume
+// input.imu samples forwarded from a connected peer", not "has a sensor".
+// See boards/lcd_085/interactive_test.cpp's Motion Lights app, which lights
+// the 8 onboard WS2812B LEDs from bsp_remote_imu_event.
 #define BSP_CAP_INPUT_REMOTE_KEY  1
 #define BSP_CAP_INPUT_REMOTE_TEXT 1
+#define BSP_CAP_INPUT_REMOTE_IMU  1
 #define BSP_CAP_CONFIG_WIFI       1
 #define BSP_CAP_CONFIG_VOLUME     1
 #define BSP_CAP_CONFIG_BRIGHTNESS 1
 #define BSP_CAP_UI_NAV            1
 #define BSP_CAP_APP_DEMO          1
+
+// Enables the shared silent-selftest + Settings-launcher flow in
+// src/main.cpp (same switch amoled_206 uses, see boards/lcd_085/interactive_test.cpp).
+#define BSP_INTERACTIVE_LAUNCHER 1
+
+// The launcher's Home screen now carries the "did boot go OK" visual, so the
+// generic startup ruler/color-bar pattern (src/main.cpp, default-on when
+// undefined) is redundant screen time before every boot -- same reasoning
+// epaper_154 used to turn it off. Without this, users see ~3s of diagnostic
+// ruler lines before the Settings launcher appears, which reads as a
+// leftover "test screen" rather than the clean silent boot the launcher is
+// meant to provide.
+#define BSP_DISPLAY_BOOT_CALIBRATION 0
 

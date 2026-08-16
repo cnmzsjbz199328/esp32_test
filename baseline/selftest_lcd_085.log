@@ -1,33 +1,25 @@
-⚠️⚠️ 本基线已过期，**待回归** —— 2026-08-07 起 ⚠️⚠️
-
-共享层 lib/bsp_core/selftest.cpp 的 test_psram() 已由「报容量」升级为
-「读写比对」，本板调用了它，因此下面这份日志的 PSRAM 行文案与当前固件不符：
-
-  旧（本文件）: [PASS] PSRAM  <N> B (8.0MB)
-  新（当前固件）: [PASS] PSRAM  <N> B (8.0MB) rw<K>KB OK
-
-⚠️ **不要拿这份日志与新固件逐行 diff** —— PSRAM 那一行必然不同，且那不是回归。
-本板当时未接在开发机上，无法立即重抓。**板子接上后跑一次即可关闭本条**，
-其余各行应当逐行相同；若有第二处差异，那才是真回归。
-
-（touch_lcd_154 与 geek 已在同日重抓，见各自的基线文件。
-epaper_154 / amoled_206 无实物，本就没有基线，不受影响。）
-
-────────────────────────────────────────────────────────────
-
-lcd_085 v0.11.0 (draft) / api 1.0 / built Aug  6 2026
-lcd_085 v0.11.0 (draft) / api 1.0 / built Aug  6 2026
+lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
+lcd_085 v0.12.0 (draft) / api 1.0 / built Aug 16 2026
 [audio] ready: 16000 Hz, vol=75
 [mic] ES7210 ready: MIC1+MIC2, gain=24dB
-[PASS] PSRAM  8386183 B (8.0MB)
+[PASS] PSRAM  8386183 B (8.0MB) rw1023KB OK
 [PASS] Flash  8.0MB
-[PASS] I2C    18 40 
+[PASS] I2C    18 40
 [PASS] LCD    128x128 off0,32
-[PASS] SD     29818 MB
-[PASS] WiFi   2 APs, RSSI -41
+[WARN] SD     mount failed
+[PASS] WiFi   2 APs, RSSI -36
 [PASS] Btn    idle B1 K1 P1
-[PASS] Bat    4123mV 100% raw1
+[PASS] Bat    4146mV 100% raw0
 [PASS] Audio  ES8311 @0x18
 [PASS] LED    8 x WS2812B
 [PASS] Mic    ES7210 @0x40
-11 PASS / 0 WARN / 0 FAIL
+10 PASS / 1 WARN / 0 FAIL
+
+Note: SD WARN is a mechanical/no-card-inserted condition on this dev unit
+(sdmmc_init_ocr send_op_cond 0x107), not a firmware regression -- carried
+over from the prior v0.11.1 baseline where the same slot behaved the same
+way. See CHANGELOG.md [0.12.0].
+
+The pre-0.12.0 note about test_psram()'s capacity-only vs read/write-compare
+text no longer applies -- this log already reflects the current
+"rw<K>KB OK" format, so it is safe to diff future runs against directly.

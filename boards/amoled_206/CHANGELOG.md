@@ -1,3 +1,15 @@
+# [0.18.5] - 2026-08-16
+
+**Level decision**: PATCH — pure internal rename, zero behavior change.
+
+### Changed
+
+- `bsp_caps.h`: renamed the `src/main.cpp` launcher-enable macro from `BSP_AMOLED_INTERACTIVE_TESTS` to `BSP_INTERACTIVE_LAUNCHER`. `src/main.cpp` is shared code compiled into every board's build, so an AMOLED-specific macro name was misleading now that `boards/lcd_085/` needs the same silent-selftest + Settings-launcher switch. `src/main.cpp`'s four gating sites were updated in lockstep; no functional change on this board.
+
+### Verification
+
+- `pio run -e amoled_206` compiles clean (no-op rename, no on-device retest needed).
+
 # [0.18.4] - 2026-08-15
 
 On-device playtesting round on real amoled_206 hardware (COM13, fingerprint-confirmed: 32MB flash / 8MB PSRAM matching the baseline log) closed out Runner/Racing rendering bugs found by playtesting, replaced manual WiFi SSID typing with a scan-select flow per user feedback, and ran the full BLE protocol regression against real hardware for the first time (a prior attempt had actually connected to touch_lcd_154 running amoled_206 firmware, invalidating that result). Also folds in the previously-uncommitted I2C pre-scan diagnostics fix from earlier the same day.

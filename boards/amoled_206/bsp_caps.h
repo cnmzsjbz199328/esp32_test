@@ -6,7 +6,7 @@
 
 #define BSP_BOARD_VER_MAJOR     0
 #define BSP_BOARD_VER_MINOR     18
-#define BSP_BOARD_VER_PATCH     4
+#define BSP_BOARD_VER_PATCH     5
 
 #define BSP_BOARD_API_MAJOR     1
 #define BSP_BOARD_MATURITY      "draft"
@@ -27,7 +27,11 @@
 #define BSP_HAS_WIFI            1
 #define BSP_HAS_IMU             1
 #define BSP_UI_STATUS_LINE      12
-#define BSP_AMOLED_INTERACTIVE_TESTS 1
+// Renamed from BSP_AMOLED_INTERACTIVE_TESTS in v0.18.5: src/main.cpp is
+// shared code compiled for every board, so the enabling macro's name being
+// AMOLED-specific was misleading once lcd_085 needed the same launcher
+// switch. Pure rename, zero behavior change for this board.
+#define BSP_INTERACTIVE_LAUNCHER 1
 
 // BLE v0.4 Capabilities
 #define BSP_CAP_INPUT_REMOTE_KEY  1
