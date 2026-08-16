@@ -1,3 +1,45 @@
+# [0.7.1] - 2026-08-16
+
+**Settings/About/WiFi 菜单现在真的在屏幕上显示文字了。** v0.7.0 上线后立刻
+被用户实机指出「屏幕没有信息显示」——那一版的取舍是菜单文字只走 Serial/BLE，
+本地 LCD 只在 `bsp_ui_clear()` 时变黑，不画文字（当时的理由见 v0.7.0 条目：
+不想为了一个 Settings 菜单去动承载着几何探针成果的 `board.cpp`）。这个取舍
+对用户来说不成立：本地屏幕理应能看，不能只靠配对 Cardputer 才看得见菜单。
+
+**级别判定**：PATCH。补完 v0.7.0 已声明的 Settings 界面，未新增能力宏。
+
+### 做法：纯加法的 5x7 点阵字库
+
+`board.cpp` 新增 `FONT5X7`（手写点阵表，覆盖大写字母 + 数字 + 菜单实际用到
+的符号，未覆盖小写——渲染前统一转大写）+ `gfx_char()`/`geek_gfx_text()`/
+`geek_gfx_fill()`/`geek_gfx_fill_rect()`，全部建立在既有的 `lcd_pixel()` 之上，
+**不改动** `lcd_init()`、几何表（`BSP_LCD_OFFSET_X/Y`、`MADCTL`）、
+`lcd_window_native()` 等任何一行——与 v0.6.3 七批盲测定死的成果完全不相交。
+新增 `boards/geek/gfx.h` 把这几个函数暴露给 `interactive_test.cpp`。
+
+`interactive_test.cpp` 的 `render_*()` 系列改为直接调用 `geek_gfx_text()`
+画字（选中项整行反色高亮），不再经过 `bsp_ui_printf()`——原因与其它用
+LovyanGFX 的板子绕开 `bsp_ui_*` 一样：需要真正的坐标/高亮控制。Serial 输出
+保留（`draw_line()` 里同步 `Serial.println`），继续作为本板一贯的调试通道。
+
+### 验证快照
+
+- 工具链：`pio run -e geek` 编译通过。
+- 实机：GEEK，COM11。刷入后**由用户在物理屏幕上直接确认看到了内容**
+  （文字非乱码，Home 页 "GEEK" / "> SETTINGS" 等清晰可读）——这是本条目
+  唯一真正要紧的验证，字库手写、无法靠串口日志替代目视确认。
+- `pio run -e geek` 之外未重跑完整 selftest/BLE 回归（改动不触碰选型/BLE
+  路径，判定为低风险；上一条目 v0.7.0 的 9 PASS/3 WARN/0 FAIL 与 BLE PASS
+  仍然适用）。
+
+### 未验证 / 遗留
+
+- 字库只覆盖大写字母、数字与菜单用到的约 20 个符号；WiFi SSID 若含未收录
+  符号（如逗号、引号）会被渲染成空格而非报错——静默降级，尚未在实机上刻意
+  用这类 SSID 触发过。
+- 选中项反色高亮只验证过 Settings 页两个条目、WiFi 列表首项，未逐条翻遍
+  多 SSID 场景下的高亮条对齐。
+
 # [0.7.0] - 2026-08-16
 
 **新增 Settings 启动器 + BLE 遥控**（`docs/BLE_INPUT_AND_UI_ROADMAP.md` Phase 5，
