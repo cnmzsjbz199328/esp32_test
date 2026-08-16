@@ -5,7 +5,7 @@
 #define BSP_BOARD_MODULE        "ESP32-S3R8 (16MB Flash / 8MB PSRAM)"
 
 #define BSP_BOARD_VER_MAJOR     0
-#define BSP_BOARD_VER_MINOR     22
+#define BSP_BOARD_VER_MINOR     23
 #define BSP_BOARD_VER_PATCH     0
 
 #define BSP_BOARD_API_MAJOR     1
@@ -38,3 +38,12 @@
 #define BSP_DEMO_BENCH          1
 #define BSP_BENCH_ONLY          0
 #define BSP_UI_STATUS_LINE      16
+
+// Settings screen + BLE remote control (docs/BLE_INPUT_AND_UI_ROADMAP.md
+// Phase 5), same shared src/main.cpp switch amoled_206/lcd_085/epaper_154
+// use. Absorbs the pre-existing BSP_DEMO_GRAVITY tool as a Home entry --
+// see boards/touch_lcd_154/interactive_test.cpp's file header for why that
+// was necessary (bsp_interactive_test_active() being permanently true makes
+// the old BOOT-edge #if BSP_DEMO_GRAVITY block in src/main.cpp unreachable,
+// same failure mode the PWR-power-off fix addressed).
+#define BSP_INTERACTIVE_LAUNCHER 1

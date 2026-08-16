@@ -221,8 +221,14 @@ void setup()
     }
 
     /* 判读工具得让人知道它在。**放在汇总行之后**，别插进自检行里 ——
-     * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。 */
-#if BSP_DEMO_GRAVITY
+     * 汇总行是 EVALUATION.md B2/B3 的锚点，它前面多一行就要多解释一行。
+     *
+     * 只在没有交互式启动器接管 BOOT 键时打这行：BSP_INTERACTIVE_LAUNCHER
+     * 打开时，BOOT 在 Home 页是「移动焦点」，不再是「直接进 demo」——
+     * 得从 Home 菜单选中 Gravity Ball Demo 才能进去（见对应板的
+     * interactive_test.cpp）。两种入口方式不一样，提示语跟着分开，
+     * 免得像 v0.22.0 之前那样把「按 BOOT 进」印出来但其实不成立。 */
+#if BSP_DEMO_GRAVITY && !(defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER)
     Serial.println("[demo] 按 BOOT 进入重力小球（点屏生成球，倾斜看它往哪边滚）");
 #endif
 
