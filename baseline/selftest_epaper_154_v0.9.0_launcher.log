@@ -1,0 +1,109 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x15 (USB_UART_CHIP_RESET),boot:0x8 (SPI_FAST_FLASH_BOOT)
+Saved PC:0x420b6662
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce3808,len:0x4bc
+load:0x403c9700,len:0xbd8
+load:0x403cc700,len:0x2a0c
+entry 0x403c98d0
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+[audio] ES8311 ready: 16000 Hz vol75 id8311
+[mic] ES8311 ADC ready: gain request 24dB
+[touch] FT6336 ready: n0 int1
+[PASS] PSRAM  8386231 B (8.0MB) rw1023KB OK
+[PASS] Flash  8.0MB
+[WARN] EPD    pwr0 rst1 cs1 busy0 no-refresh
+[probe] I2C lines boot             raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines epd_pwr_on       raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_off         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines vbat_on          raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines touch_reset      raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C vbat0 100k: 38 51 70
+[probe] I2C vbat1 100k: 38 51 70
+[probe] I2C vbat1 400k: 38 51 70
+[probe] I2C lines pre 100k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 100k     18 38 51 70
+[probe] I2C lines pre 400k         raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan pre 400k     18 38 51 70
+[probe] I2C unwedge done SDA1 SCL1
+[probe] I2C lines post_unwedge     raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C lines post 100k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 100k    18 38 51 70
+[probe] I2C lines post 400k        raw SDA1 SCL1 | pu SDA1 SCL1
+[probe] I2C scan post 400k    18 38 51 70
+[PASS] I2C    38 51 70| miss:-
+[probe] Touch raw00 00 00 00 00 00 00 00 idA3=00 A6=00 A8=00 int1
+[PASS] Touch  n0 g00 x0 y0 id00/00/00 int1
+[probe] TouchPress: touch/hold the panel for 8s
+[probe] TouchPress seen0 n0 g00 x0 y0 ok0 fail0
+[WARN] TouchP no-press-seen
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+Touch4
+Tap four corners
+20s window
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
+[probe] Touch4: tap each corner within 20s
+[WARN] Touch4 mask0 last n0 x0 y0
+[probe] RTC raw 47 56 15 03 03 09 25 -> 48 56 15 03 03 09 25 delta1 os0
+[PASS] RTC    15:56:48 d03 m09 y25 +1s os0
+[probe] SHTC3 id0887 crc1 rawT6619 rawH7910 T24.8 RH47.3 crc11
+[PASS] SHTC3  id0887 24.8C 47.3% crc111
+[probe] ES8311 id 83 11 ver01
+[PASS] ES8311 id8311 ver01
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+Audio
+1k tone, then speak
+record 3s + replay
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
+[probe] Audio: listen for 1kHz tone
+[probe] AudioRec: speak toward the board for 3s
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+Audio REC
+Speak now
+3s then replay
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
+[probe] AudioRec got48000 peak990 avg29
+[probe] AudioReplay: listen for recorded voice
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+Audio PLAY
+Replaying capture
+listen now
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
+[probe] AudioReplay played48000 id8311
+[PASS] Audio  id8311 tone+replay heard
+[PASS] Mic    got48000 peak990 avg29 replay
+[probe] BAT adc off raw2204 mv1843 on raw2202 mv1845
+[PASS] BatADC off2204/1843mV on2202/1845mV
+[probe] SD rw ok typeSDHC size29818MB
+[PASS] SD     SDHC 29818MB rwOK
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+Buttons
+Press BOOT + PWR
+12s window
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
+[probe] Buttons: press BOOT and PWR/BAT_KEY within 12s
+[probe] Buttons dynamic boot0 pwr0 idle BOOT1 PWR1
+[WARN] BtnDyn BOOT0 PWR0
+[PASS] WiFi   3 APs, RSSI -54
+[PASS] Btn    idle BOOT1 PWR1
+13 PASS / 4 WARN / 0 FAIL
+[ 65542][E][Preferences.cpp:483] getString(): nvs_get_str len fail: wifi_ssid NOT_FOUND
+[ 65550][E][Preferences.cpp:483] getString(): nvs_get_str len fail: wifi_pass NOT_FOUND
+[ 65560][I][ECP] advertising name=ECO-epaper_154-6E27AC service=7e0d0001-7b83-4b74-9d5c-6b5851120001
+[interactive] launcher active - local input and BLE remote both drive the same UI
+epaper_154 v0.9.0 (draft) / api 1.0 / built Aug 16 2026
+epaper_154
+
+> Settings
+
+PWR:open BOOT:move
+[probe] UI init ok swreset-busy5ms spi40M buf=psram
+[probe] UI flush done busy1755ms
