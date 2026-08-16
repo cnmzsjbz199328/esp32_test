@@ -247,11 +247,24 @@ void loop()
     ecp_ble_loop();
 #endif
     esp_task_wdt_reset();  // Feed the watchdog
-#if BSP_UI_REALTIME
+
+    /* Deliberately outside the BSP_UI_REALTIME guard below: that flag gates
+     * continuous ambient behavior (LED rainbow, mic meter, gravity demo)
+     * that doesn't belong on a board like epaper_154 (BSP_UI_REALTIME=0).
+     * The launcher itself is event-driven, not continuous -- it only touches
+     * the display on an actual state change (button/BLE key), so it's safe
+     * and meaningful on non-realtime boards too. epaper_154's own
+     * bsp_interactive_test_step() must stay cheap on every idle tick and
+     * only call bsp_ui_flush() (a ~1.7s+ blocking EPD refresh) in direct
+     * response to a key event, never on a timer -- see
+     * docs/BLE_INPUT_AND_UI_ROADMAP.md Phase 4 and the watchdog-starvation
+     * history in boards/epaper_154/bsp_caps.h. */
 #if defined(BSP_INTERACTIVE_LAUNCHER) && BSP_INTERACTIVE_LAUNCHER
     bsp_interactive_test_step();
     if (bsp_interactive_test_active()) return;
 #endif
+
+#if BSP_UI_REALTIME
 #if defined(BSP_BENCH_ONLY) && BSP_BENCH_ONLY
 {
 #if BSP_DEMO_BENCH
